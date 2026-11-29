@@ -370,6 +370,13 @@ impl App {
                         self.show_screen(Box::new(s));
                     }
                 }
+                Cmd::Shop(key) => {
+                    if let Some(i) = self.game_index(&key) {
+                        let info = self.games[i];
+                        let s = screens::shop::ShopScreen::new(self.menu_base(), info, Some(key));
+                        self.show_screen(Box::new(s));
+                    }
+                }
                 Cmd::ReturnFromReplay => match self.parked.take() {
                     Some(g) => self.show_screen(g),
                     None => self.back_to_menu(),
@@ -632,6 +639,20 @@ impl App {
         achievements::on_highscore(b.key, hs, false);
         achievements::check_stats(false);
         Self::match_speichern(game, rekord, leaving);
+        Self::coins_buchen(game);
+    }
+
+    /// `_coins_buchen(game)` - Skin-Shop: im Spiel verdiente Waehrung
+    /// gutschreiben (genau einmal).
+    ///
+    /// Der Puffer (`GameBase::earn`) wird geleert, darum kann ein zweiter
+    /// Aufruf (Game Over und danach Verlassen) nichts doppelt buchen.
+    fn coins_buchen(game: &mut dyn Game) {
+        let b = game.base_mut();
+        let shown = b.book_coins();
+        if shown != 0 && b.game_over {
+            b.coins_shown += shown;
+        }
     }
 
     /// `_match_speichern(game, rekord, leaving)` - Match-Historie: das Match
@@ -710,6 +731,36 @@ impl App {
             draw::rect_r(&mut s, p.gold, banner, 1, bh / 2);
         }
         s.blr(&img, img.get_rect().center_at(banner.center()));
+    }
+
+    /// `_draw_coins_overlay(game, above_banner)` - Skin-Shop: "+N Aepfel" bei
+    /// Game Over (ueber dem Highscore-Banner).
+    fn draw_coins_overlay(&mut self, above_banner: bool) {
+        let Some(cur) = self.current.as_ref() else { return };
+        let b = cur.base();
+        if !pgz_core::skins::has_shop(b.key) {
+            return;
+        }
+        let waehrung = pgz_core::skins::currency(b.key);
+        let p = ui::pal();
+        let mut s = self.canvas.clone();
+        let fnt = ui::fb(15);
+        let img = fnt.render(
+            &tf("shop.earned", &[("n", &b.coins_shown.to_string()), ("cur", &t(&format!("cur.{waehrung}")))]),
+            true,
+            p.text,
+        );
+        let r = 6.max(py::fdiv32(img.h(), 2) - 1);
+        let (bw, bh) = (img.w() + 2 * r + 34, img.h() + 10);
+        let mut bottom = self.game_h - 10;
+        if above_banner {
+            bottom -= ui::fb(18).get_height() + 14 + 6;
+        }
+        let chip = Rect::new(py::fdiv32(self.game_w, 2) - py::fdiv32(bw, 2), bottom - bh, bw, bh);
+        ui::draw_panel_ex(&mut s, chip, None, None, Some(py::fdiv32(bh, 2)), false, None);
+        draw::rect_r(&mut s, p.gold, chip, 1, py::fdiv32(bh, 2));
+        screens::shop::draw_currency(&mut s, chip.x + 14 + r, chip.centery(), r, waehrung);
+        s.blr(&img, img.get_rect().midleft_at((chip.x + 22 + 2 * r, chip.centery())));
     }
 
     // ----- Ein Bild -------------------------------------------------------
@@ -802,6 +853,7 @@ impl App {
             b.was_over = true;
         } else {
             b.hs_saved = false;
+            b.coins_shown = 0;
             if b.resume_same_game {
                 b.resume_same_game = false;
                 b.was_over = false;
@@ -818,8 +870,12 @@ impl App {
             }
         }
         let show = game.base().game_over && !is_menu && game.show_highscore_banner();
+        let chip = game.base().game_over && !is_menu && game.base().coins_shown > 0;
         if show {
             self.draw_highscore_overlay();
+        }
+        if chip {
+            self.draw_coins_overlay(show);
         }
     }
 

@@ -383,6 +383,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Trgovina i izgledi",
+      "keywords": [
+        "trgovina",
+        "izgledi",
+        "skinovi",
+        "valuta",
+        "kupi",
+        "izgled",
+        "stanje"
+      ],
+      "sections": [
+        {
+          "h": "Pregled",
+          "body": [
+            "14 igara ima vlastitu trgovinu izgleda s vlastitom valutom - jabuke u igri Snake, kosti u T-Rex Runner, krhotine u Geometry Dash i tako dalje.",
+            "Valutu zarađuješ samo u njezinoj igri i trošiš samo u trgovini te igre. Izgledi mijenjaju samo izgled, nikad samu igru.",
+            "Igre s trgovinom: Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Trener nišanjenja, T-Rex Runner, Dame, Šah, Bilijar, Minigolf, Bowling i Geometry Dash."
+          ]
+        },
+        {
+          "h": "Kupnja i odabir",
+          "body": [
+            "Gumb Trgovina na zaslonu prije igre otvara trgovinu: gore svih 8 izgleda s pregledom, dolje tvoje stanje i gumb Kupi ili Odaberi.",
+            "- Strelice ili miš biraju, [Enter] kupuje ili odabire, [Esc] vraća natrag. Kupljeni izgled odmah se oblači.",
+            "- Cijene: 30, 60, 100, 150, 225, 325 i 450. Prvi izgled (dosadašnji) je besplatan, a u T-Rex Runner i četiri stare boje."
+          ]
+        },
+        {
+          "h": "Zarada",
+          "body": [
+            "Što donosi koliko, piše na wiki stranici svake igre u odjeljku Trgovina i izgledi - npr. 1 jabuka po jabuci u igri Snake, 1 kristal po retku u Tetrisu ili 3/8/20 zastavica po pobjedi u Minesweeper.",
+            "Zarada se pripisuje na kraju runde ili pri izlasku; na kraju igre žeton pokazuje koliko je stiglo.",
+            "U igri za više igrača svaki profil zarađuje za sebe. Gost ne zarađuje ništa i igra sa zadanim izgledom."
+          ]
+        },
+        {
+          "h": "Više igrača, snimke i spremanje",
+          "body": [
+            "Snake, Tetris, Minigolf i Bowling svakom igraču prikazuju njegov izgled; društvene igre i igre na stolu prikazuju izgled igrača 1.",
+            "Snimke prikazuju izgled s kojim su snimljene - starije snimke zadani.",
+            "Stanje i izgledi pripadaju profilu (mem.json, odjeljak skins). Četiri postignuća nagrađuju skupljanje: Novi izgled, Modni zaljubljenik, Garderoba i Ikona stila."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Postignuća, rijetkost i razina",
@@ -544,6 +592,14 @@
             "- S uključenim prolazom možeš pobjeći preko ruba kad se sam zatvoriš.",
             "- U natjecateljskom se ljubičaste jabuke najviše isplate kad imaš viška duljine za ulog."
           ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: jabuke - 1 za svaku pojedenu jabuku, zlatna jabuka 5; u igri za više igrača svatko zarađuje za sebe.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boja i uzorak zmije (pruge, duga, zlato), i u 3D načinu.",
+            "U dvoje svatko ima svoj izgled. Ako je igrač 2 gost ili ima isti izgled, njegova zmija dobiva vlastitu boju."
+          ]
         }
       ]
     },
@@ -695,6 +751,13 @@
             "- Provlači lopticu uz bočne zidove iza bloka cigli - ondje gore sama sve raščisti.",
             "- Štit hvata točno jedan proboj: sačuvaj ga za rizične faze s više loptica."
           ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: cigle - 1 za svakih 10 razbijenih cigli, zlatna cigla +3, svaka prijeđena razina +5.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: reket (drvo, metal, neon, laser, lava, duga, zlato)."
+          ]
         }
       ]
     },
@@ -781,6 +844,14 @@
             "- Koristi spremište da sačuvaš I za Tetris ili skloniš kocku koja ne odgovara.",
             "- U versusu se Back-to-Back isplati: dva Tetrisa zaredom šalju 4 + 5 redova.",
             "- Postignuća: Tetris! (4 reda odjednom), Majstor okreta (T-Spin Double), Savršeno čisto (Perfect Clear), Sprinter (Sprint 40 ispod 2:00). Udvoje nema postignuća."
+          ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: kristali - 1 po retku, Tetris +4, T-spin +3; pobjeda protiv UI-ja 5 × (razina UI-ja + 1).",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boje sedam komada i stil blokova (reljef, staklo, piksel, ravno).",
+            "U dvoje svaki igrač ima svoj izgled; gost igra sa zadanim."
           ]
         }
       ]
@@ -930,6 +1001,13 @@
             "- Kratki, redoviti dodiri drže putanju leta smirenijom od rijetkih dugih.",
             "- Težina postavlja veličinu praznine i brzinu - praznina se sužava kako rezultat raste."
           ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: pera - 1 za svake 3 preletjele cijevi, svaki skupljeni novčić +1, medalja na kraju: Bronca 2, Srebro 4, Zlato 7, Platina 12.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: ptica (boje, pruge, sjaj, mašna, sunčane naočale, kruna)."
+          ]
         }
       ]
     },
@@ -1052,6 +1130,13 @@
             "- Pomiči uglavnom u dva smjera - ploča tako ostaje uredna.",
             "- U utrci s vremenom važna je brzina: spajaj rano i drži pločice zajedno u jednom kutu."
           ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: pločice - 1 za svakih 250 bodova (poništavanje se ne broji dvaput), prva pločica 2048 u partiji +20.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boje pločica do 2048 i ploča."
+          ]
         }
       ]
     },
@@ -1087,6 +1172,13 @@
           "body": [
             "- Kreni od brojeva na rubu otvorenih područja - obrasci su ondje jednoznačni.",
             "- Broj 1 u kutu sa samo jednim pokrivenim susjedom uvijek je sigurna zastavica."
+          ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: zastavice - za svaku pobjedu: Početnik 3, Srednje 8, Stručnjak 20.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: polja i boje brojeva (retro, livada, led, lava ...)."
           ]
         }
       ]
@@ -1383,6 +1475,13 @@
             "- Mali, smireni pokreti miša pogađaju bolje od naglih trzaja - pogled prati 1:1.",
             "- Niska osjetljivost za preciznost, viša za refleks i pokretne mete.",
             "- Udaljene mete imaju malu granicu praštanja - drži mirno umjesto da prekorigiraš."
+          ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: prstenovi - 1 za svakih 10 pogodaka; +3 na kraju runde uz preciznost od barem 80 % na 20 ili više hitaca.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: nišan (križ, točka, krug, oblik T, otvoreni, prsten) i njegova boja."
           ]
         }
       ]
@@ -1886,6 +1985,14 @@
             "- Kratko kucanje čuva visinu za brze dvostruke prepreke.",
             "- Nakon sudara nastavi odmah tipkom [Enter]/[Space]."
           ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: kosti - 1 za svakih 100 bodova u trčanju.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boja i dodaci dinosaura (mašna, kapa, kostur, kruna).",
+            "[C] na početnom zaslonu mijenja tvoje izglede. Četiri stare boje (siva, zelena, narančasta, plava) su besplatne, a prije odabrana boja ostaje."
+          ]
         }
       ]
     },
@@ -1927,6 +2034,13 @@
             "Za jednog igrača nudi tri jačine umjetne inteligencije (minimax + alfa-beta), odaberi ih u postavkama tipkama [<]/[>].",
             "Rekord broji tvoje pobjede protiv umjetne inteligencije u ovoj sesiji; više igrača se ne boduje.",
             "Nakon igre: [Enter] nova runda, [S] natrag na postavke."
+          ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: krune - pobjeda protiv UI-ja 5 × (razina + 1); partija u dvoje donosi obojici po 2.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: ploča i figure."
           ]
         }
       ]
@@ -2059,6 +2173,13 @@
             "- U zadacima najprije traži šahove, uzimanja i prijetnje.",
             "- Sa satom ne razmišljaj predugo - dodatak kod 3+2 i 10+5 spasit će mnogu završnicu."
           ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: pješaci - pobjeda protiv UI-ja 5 × (razina + 1), remi protiv UI-ja nakon najmanje 30 polupoteza 2, svaki novi riješeni zadatak 3. Partije u dvoje ne donose ništa.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: ploča i figure."
+          ]
         }
       ]
     },
@@ -2184,6 +2305,13 @@
             "Postoje tri snage UI; udvoje udarate naizmjence za istim računalom.",
             "Rekord broji partije dobivene protiv UI, a u načinu vježbe ubačene kugle.",
             "Nakon partije: [Enter] nova partija, [S] natrag u pripremu."
+          ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: kreda - 1 za svaku vlastitu ubačenu kuglu (8-ball) odnosno svaku ubačenu kuglu (9-ball); pobjeda protiv UI-ja 5 × (razina + 1), pobjeda u dvoboju 3. Način vježbe ne donosi ništa.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: suknu, rubove i štap."
           ]
         }
       ]
@@ -2537,6 +2665,14 @@
             "Svaka staza donosi 600 bodova plus 300 za svaki udarac ispod para (i 300 manje za svaki iznad, nikad ispod 100).",
             "Hole in one donosi dodatnih 500 bodova. Zbroj svih staza je tvoj rekord; uz to se sprema najmanji broj udaraca po terenu."
           ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: tiji - za svaku pogođenu rupu (par − udarci + 1) × 2, hole-in-one +10, cijela staza +5 - svaki igrač za sebe.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: loptica i njezin trag (nogometna lopta, sjaj, dugin trag).",
+            "U dvoje svaki igrač ima svoj izgled; gost igra sa zadanim."
+          ]
         }
       ]
     },
@@ -2695,6 +2831,14 @@
           "body": [
             "Deset čunjeva su krugovi s pravom masom: kugla ih pogađa, a oni obaraju jedan drugoga. Strike je dakle rezultat fizike, a ne sreće.",
             "Zbroj igre je tvoj rekord; uz to se sprema najbolji rezultat za svaku težinu."
+          ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: čunjevi - strike 3, spare 2, na kraju bodovi ÷ 30 - svaki igrač za sebe.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: kugla (mramor, vrtlog, zvijezde, lamine mrlje).",
+            "U dvoje svaki igrač ima svoj izgled; gost igra sa zadanim."
           ]
         }
       ]
@@ -2872,6 +3016,13 @@
             "Tvoj rekord je ukupan broj zvjezdica (najviše 135) i može samo rasti. Za svaku razinu igra pamti najbolji postotak u Normalnom načinu i Vježbi, pronađene novčiće i pokušaje.",
             "- Postignuća: \"U ritmu\" za prvu prijeđenu razinu, \"Lovac na novčiće\" za sva tri novčića u razini, \"Ubojica demona\" za Lama Inferno - i prekretnica kod 20 zvjezdica.",
             "Na kartici RAZINE gradiš, igraš i dijeliš vlastite razine - pogledaj stranicu \"Vlastite razine (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Trgovina i izgledi",
+          "body": [
+            "Valuta: krhotine - 2 za svaku novu oznaku od 10 % u običnom načinu; prvi prelazak razine: zvjezdice × 5 (razine iz Više: 5), poslije 2; svaki novi novčić 10. Način vježbe ne donosi ništa.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boje i lice kocke (za sve oblike)."
           ]
         }
       ]

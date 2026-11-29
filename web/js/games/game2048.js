@@ -217,8 +217,21 @@
     return out;
   }
 
-  const tileColor = (v) => TILE_COLORS[v] || COL_TILE_BEYOND;
-  const tileTextColor = (v) => (v <= 4 ? COL_TEXT_DARK : TILE_COLORS[v] ? COL_TEXT_LIGHT : COL_TEXT_BEYOND);
+  /** Kachelfarbe; mit Skin (skins.py "2048") gelten dessen Farben bis 2048. */
+  const tileColor = (v, sk) => {
+    if (sk && sk.tiles && v >= 2 && v <= WIN_TILE && TILE_COLORS[v]) return sk.tiles[Math.round(Math.log2(v)) - 1];
+    return TILE_COLORS[v] || COL_TILE_BEYOND;
+  };
+  const tileTextColor = (v, sk) => {
+    if (sk && sk.text === "lum" && v >= 2 && v <= WIN_TILE && TILE_COLORS[v]) {
+      const [r, g, b] = tileColor(v, sk);
+      return 299 * r + 587 * g + 114 * b > 160000 ? COL_TEXT_DARK : COL_TEXT_LIGHT;
+    }
+    return v <= 4 ? COL_TEXT_DARK : TILE_COLORS[v] ? COL_TEXT_LIGHT : COL_TEXT_BEYOND;
+  };
+  // Skin-Shop: Standardwerte (= klassischer Look) ohne Skin.
+  const SKIN_FALLBACK = { tiles: [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048].map((v) => TILE_COLORS[v]),
+    board: COL_BOARD, empty: COL_EMPTY, text: "classic" };
   function fmtTime(sec) {
     sec = Math.max(0, Math.ceil(sec - 1e-6));
     return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
@@ -234,6 +247,28 @@
   //  Das Spiel
   // ===========================================================================
   class Game2048 extends PG.Game {
+    /** Skin-Shop: Kachelfarben, Brett und Ziffernregel (skins.py "2048"). */
+    sk48() {
+      const sk = this.skin();
+      return sk && sk.tiles ? sk : SKIN_FALLBACK;
+    }
+
+    /** Shop-Vorschau: ein Brettstreifen mit den Kacheln 2, 8, 128 und 2048. */
+    static skinPreview(ctx, rect, sk, anim) {
+      const vals = [2, 8, 128, 2048];
+      const gap = Math.max(2, Math.floor(rect.w / 40));
+      const c = Math.max(8, Math.trunc(Math.min((rect.w - 5 * gap) / 4.0, rect.h * 0.62)));
+      const w = 4 * c + 5 * gap;
+      const bx = rect.centerx - Math.floor(w / 2), by = rect.centery - Math.floor((c + 2 * gap) / 2);
+      draw.rect(ctx, sk.board, [bx, by, w, c + 2 * gap], 0, Math.max(3, Math.floor(c / 6)));
+      const fnt = ui.font(Math.max(8, Math.trunc(c * 0.34)), true);
+      vals.forEach((v, i) => {
+        const r = new PG.Rect(bx + gap + i * (c + gap), by + gap, c, c);
+        draw.rect(ctx, tileColor(v, sk), r, 0, Math.max(2, Math.floor(c / 10)));
+        ui.text(ctx, String(v), r.centerx, r.centery, fnt, tileTextColor(v, sk), "center");
+      });
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.score = 0;
@@ -270,6 +305,8 @@
       this.continued = false;
       this.peak = 0;
       this.maxTile = 0;
+      this._earnMark = 0; // Skin-Shop: schon vergütete 250er-Punkte
+      this._earn2048 = false;
       this.timeLeft = TIME_LIMIT;
       this.clockOn = false;
       this.elapsed = 0;
@@ -421,6 +458,8 @@
         this.reached = sv.reached;
         this.continued = sv.continued;
         this.peak = sv.peak;
+        this._earnMark = Math.floor(this.points / 250);
+        this._earn2048 = !!this.reached;
         this.timeLeft = sv.time_left;
         this.clockOn = sv.clock_on;
         this.elapsed = sv.elapsed;
@@ -808,6 +847,17 @@
       } else this.playSound("move");
 
       this.maxTile = maxTile(this.grid);
+      // Skin-Shop: 1 Kachel je 250 Punkte (Rückgängig zählt nicht doppelt),
+      // die erste 2048-Kachel der Partie bringt 20.
+      const units = Math.floor(this.points / 250);
+      if (units > this._earnMark) {
+        this.earn(units - this._earnMark);
+        this._earnMark = units;
+      }
+      if (this.maxTile >= WIN_TILE && !this._earn2048) {
+        this._earn2048 = true;
+        this.earn(20);
+      }
       const newPeak = this.maxTile > this.peak;
       this.peak = Math.max(this.peak, this.maxTile);
 
@@ -883,13 +933,13 @@
           if (v >= 128) {
             const [x, y] = this.cellPos(r, c);
             const cx = x + this.cell / 2, cy = y + this.cell / 2;
-            this.burst(cx, cy, tileColor(v), Math.min(22, 4 + Math.floor(Math.log2(v))), this.cell * 2.6);
-            if (v >= WIN_TILE) this.rings.push([cx, cy, 0, tileColor(v)]);
+            this.burst(cx, cy, tileColor(v, this.sk48()), Math.min(22, 4 + Math.floor(Math.log2(v))), this.cell * 2.6);
+            if (v >= WIN_TILE) this.rings.push([cx, cy, 0, tileColor(v, this.sk48())]);
           }
         }
         if (sl.spawn) this.spawns.set(sl.spawn[0] * 16 + sl.spawn[1], 0);
         if (sl.flash) {
-          this.flash = [String(sl.flash), 0, tileColor(sl.flash)];
+          this.flash = [String(sl.flash), 0, tileColor(sl.flash, this.sk48())];
           this.playSound("powerup");
         }
       }
@@ -900,7 +950,7 @@
         this.panelT0 = ui.now();
         const br = this.boardRect;
         for (let i = 0; i < 3; i++) {
-          this.burst(br.centerx + PG.rand.uniform(-br.w * 0.3, br.w * 0.3), br.centery + PG.rand.uniform(-br.h * 0.3, br.h * 0.3), tileColor(WIN_TILE), 18, this.cell * 3.2);
+          this.burst(br.centerx + PG.rand.uniform(-br.w * 0.3, br.w * 0.3), br.centery + PG.rand.uniform(-br.h * 0.3, br.h * 0.3), tileColor(WIN_TILE, this.sk48()), 18, this.cell * 3.2);
         }
         this.playSound("win");
         this.rumble(180);
@@ -1048,7 +1098,7 @@
       let entry = this.tileCache.get(key);
       if (entry) return entry;
       const cell = this.cell;
-      const col = tileColor(v);
+      const col = tileColor(v, this.sk48());
       const rad = Math.max(3, Math.floor(cell / 10));
       const glow = v >= 128;
       const pad = glow ? Math.max(2, Math.floor(cell / 7)) : 0;
@@ -1072,7 +1122,7 @@
       const text = String(v);
       const px = Math.max(7, Math.floor(cell * (DIGIT_SCALE[text.length] || 0.2)));
       const f = this.fitFont(text, px, cell * 0.84, true, 6);
-      ui.text(c, text, pad + cell / 2, pad + (cell - depth) / 2, f, tileTextColor(v), "center");
+      ui.text(c, text, pad + cell / 2, pad + (cell - depth) / 2, f, tileTextColor(v, this.sk48()), "center");
       entry = { cv, pad, size };
       if (this.tileCache.size > 120) this.tileCache.clear();
       this.tileCache.set(key, entry);
@@ -1103,14 +1153,14 @@
           c.shadowColor = "rgba(0,0,0,0.45)";
           c.shadowBlur = pad * 2;
           c.shadowOffsetY = pad / 2;
-          draw.rect(c, COL_BOARD, [pad, pad, br.w, br.h], 0, rad);
+          draw.rect(c, this.sk48().board, [pad, pad, br.w, br.h], 0, rad);
           c.restore();
         }
-        draw.rect(c, COL_BOARD, [pad, pad, br.w, br.h], 0, rad);
+        draw.rect(c, this.sk48().board, [pad, pad, br.w, br.h], 0, rad);
         const crad = Math.max(3, Math.floor(this.cell / 10));
         for (let r = 0; r < this.size; r++) {
           for (let cc = 0; cc < this.size; cc++) {
-            draw.rect(c, COL_EMPTY, [pad + this.gap + cc * (this.cell + this.gap), pad + this.gap + r * (this.cell + this.gap), this.cell, this.cell], 0, crad);
+            draw.rect(c, this.sk48().empty, [pad + this.gap + cc * (this.cell + this.gap), pad + this.gap + r * (this.cell + this.gap), this.cell, this.cell], 0, crad);
           }
         }
         this.boardCache = { cv, pad, size };
@@ -1266,7 +1316,7 @@
           vw = this.value(ctx, String(this.maxTile), right, cy, ui.TEXT);
           const sq = Math.max(6, Math.floor(fh * 0.62));
           const rc = [right - vw - sq - 5, cy - sq / 2, sq, sq];
-          draw.rect(ctx, tileColor(Math.max(2, this.maxTile)), rc, 0, Math.max(2, Math.floor(sq / 4)));
+          draw.rect(ctx, tileColor(Math.max(2, this.maxTile), this.sk48()), rc, 0, Math.max(2, Math.floor(sq / 4)));
           if (this.maxTile && !TILE_COLORS[this.maxTile]) draw.rect(ctx, COL_TEXT_BEYOND, rc, 1, Math.max(2, Math.floor(sq / 4)));
           vw += sq + 5;
         } else if (kind === "undo") {
@@ -1338,7 +1388,7 @@
       const r = this.timeRect;
       if (r.h <= 0) return;
       const rad = Math.floor(r.h / 2);
-      draw.rect(ctx, COL_EMPTY, r, 0, rad);
+      draw.rect(ctx, this.sk48().empty, r, 0, rad);
       const frac = Math.max(0, Math.min(1, this.timeLeft / TIME_LIMIT));
       let col = frac > 0.5 ? ui.GREEN : frac > 0.2 ? ui.GOLD : ui.RED;
       if (this.timeLeft < 15 && this.clockOn && !this.gameOver) col = ui.mix(ui.RED, [255, 255, 255], 0.35 * ui.pulse(8, 0, 1));
@@ -1361,7 +1411,7 @@
         for (const [cx, cy, tt, col] of this.rings) {
           const p = tt / 0.55;
           const wid = Math.max(1, Math.floor(Math.max(2, Math.floor(this.cell / 14)) * (1 - p)) + 1);
-          draw.circle(ctx, ui.mix(ui.mix(col, [255, 255, 255], 0.3), COL_BOARD, p), [cx, cy], this.cell * (0.55 + 0.45 * easeOutCubic(p)), wid);
+          draw.circle(ctx, ui.mix(ui.mix(col, [255, 255, 255], 0.3), this.sk48().board, p), [cx, cy], this.cell * (0.55 + 0.45 * easeOutCubic(p)), wid);
         }
         ctx.restore();
       }

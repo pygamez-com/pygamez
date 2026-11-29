@@ -311,6 +311,8 @@
       } else {
         this.buttons.push([t("pregame.single"), () => app.launchGame(entry, "single")]);
       }
+      // Skin-Shop (eigene Währung je Spiel, siehe skins.js)
+      if (PG.skins && PG.skins.hasShop(entry.meta.key)) this.buttons.push([t("pregame.shop"), () => app.openShop(entry)]);
       // Match-Historie dieses Spiels (Letzte Matches / Alle Matches).
       this.buttons.push([t("pregame.matches"), () => app.openMatches(entry)]);
       this.buttons.push([t("pregame.lamawiki"), () => app.openWiki(entry.id)]);
@@ -572,6 +574,17 @@
     }
 
     /** Match-Historie eines Spiels (Knopf "Matches" im Vorspiel-Screen). */
+    /** Skin-Shop eines Spiels (Knopf "Shop" im Vorspiel-Screen). */
+    openShop(entry) {
+      this.leaveGame();
+      this.entry = entry;
+      this.current = new PG.ShopScreen(this, entry, () => this.openPreGame(entry));
+      this.canvas.style.cursor = "";
+      ui.beginTransition();
+      this.markActive();
+      this.canvas.focus();
+    }
+
     openMatches(entry) {
       this.leaveGame();
       this.entry = entry;
@@ -658,6 +671,18 @@
       PG.ach.checkStats();
       this.refreshScores();
       this.matchSave(g, record, leaving);
+      this.coinsBook(g);
+    }
+
+    /**
+     * Skin-Shop: im Spiel verdiente Währung gutschreiben (genau einmal, wie
+     * main.App._coins_buchen). Der Puffer (Game.earn) wird geleert, darum
+     * kann ein zweiter Aufruf (Game Over und danach Verlassen) nichts doppelt
+     * buchen. Der Chip "+N" erscheint nur bei Game Over.
+     */
+    coinsBook(g) {
+      const shown = g.bookCoins ? g.bookCoins() : 0;
+      if (shown && g.gameOver) g._coinsShown = (g._coinsShown || 0) + shown;
     }
 
     /**
@@ -799,6 +824,7 @@
         if (g.gameOver) g._wasOver = true;
         else {
           g._hsSaved = false;
+          g._coinsShown = 0;
           if (g._resumeSameGame) {
             g._resumeSameGame = false;
             g._wasOver = false;
@@ -814,7 +840,9 @@
           }
         }
         // Modi, die nicht in den Highscore zählen (Sprint, Übung ...), blenden ihn aus.
-        if (g.gameOver && g.showHighscoreBanner !== false) this.drawHighscoreBanner(ctx, g);
+        const banner = g.gameOver && g.showHighscoreBanner !== false;
+        if (banner) this.drawHighscoreBanner(ctx, g);
+        if (g.gameOver && g._coinsShown > 0) this.drawCoinsChip(ctx, g, banner);
         this.manageCapture(ctx, g);
         if (g.paused) this.drawPause(ctx);
       }
@@ -874,6 +902,27 @@
       } else {
         ui.text(ctx, str, r.centerx, r.centery, fnt, ui.TEXT_DIM, "center");
       }
+    }
+
+    /** Skin-Shop: "+N Äpfel" bei Game Over (über dem Highscore-Banner, wie main._draw_coins_overlay). */
+    drawCoinsChip(ctx, g, aboveBanner) {
+      let cur;
+      try {
+        cur = PG.skins.currency(g.highscoreKey);
+      } catch (e) {
+        return;
+      }
+      const fnt = ui.font(15, true);
+      const str = t("shop.earned", { n: g._coinsShown, cur: t("cur." + cur) });
+      const r = Math.max(6, Math.floor(fnt.height / 2) - 1);
+      const bw = fnt.width(str) + 2 * r + 34, bh = fnt.height + 10;
+      let bottom = H - 10;
+      if (aboveBanner) bottom -= ui.font(18, true).height + 14 + 6;
+      const chip = new PG.Rect(Math.floor(W / 2) - Math.floor(bw / 2), bottom - bh, bw, bh);
+      ui.drawPanel(ctx, chip, { radius: Math.floor(bh / 2), shadow: false });
+      draw.rect(ctx, ui.GOLD, chip, 1, Math.floor(bh / 2));
+      PG.drawCurrency(ctx, chip.x + 14 + r, chip.centery, r, cur);
+      ui.text(ctx, str, chip.x + 22 + 2 * r, chip.centery, fnt, ui.TEXT, "midleft");
     }
 
     drawPause(ctx) {

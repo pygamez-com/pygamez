@@ -10,6 +10,7 @@
 //! [`GameBase`] - `self.b.play_sound("eat")` statt `self.play_sound("eat")`.
 
 use pgz_core::settings::Settings;
+use pgz_core::skins::{self, Skin};
 
 use crate::pg::{Color, Font, RectExt, SurfExt, Surface};
 use crate::{audio, ui};
@@ -173,7 +174,17 @@ pub struct GameBase {
     pub match_time: f64,
     /// `_match_replace` - naechster Eintrag ersetzt den letzten (Rueckgaengig).
     pub match_replace: bool,
+    /// `_skin_cache` - Skin je (Sitzplatz, player_ids), erst beim ersten
+    /// Zugriff geladen (Skin-Shops, `skins.py`).
+    pub skin_cache: std::cell::RefCell<Vec<SkinHit>>,
+    /// `_coins_run` - verdiente, noch nicht gebuchte Spielwaehrung je Sitz.
+    pub coins_run: [i64; 2],
+    /// `_coins_shown` - bei Game Over gebuchte Summe (Chip "+N").
+    pub coins_shown: i64,
 }
+
+/// Ein Eintrag von `_skin_cache`: `((Sitz, player_ids), (skin_id, params))`.
+pub type SkinHit = ((usize, [Option<String>; 2]), (Option<String>, Skin));
 
 impl GameBase {
     /// Basisdaten fuer ein Spiel mit Schluessel `key` und Klassenname `class_name`.
@@ -214,6 +225,9 @@ impl GameBase {
             match_vs: None,
             match_time: 0.0,
             match_replace: false,
+            skin_cache: std::cell::RefCell::new(Vec::new()),
+            coins_run: [0, 0],
+            coins_shown: 0,
         }
     }
 
@@ -369,6 +383,136 @@ impl GameBase {
             pgz_core::stats::record_duel(self.key, &p1, winner == 1, Some(&p2));
         }
         pgz_core::achievements::check_stats(false);
+    }
+
+    // ----- Skin-Shops (skins.py) ------------------------------------------
+
+    /// `_seat_skin(seat)` - `(skin_id, params)`, gecacht je (Sitz, player_ids).
+    fn seat_skin(&self, seat: usize) -> (Option<String>, Skin) {
+        let key = (seat, self.player_ids.clone());
+        if let Some((_, hit)) = self.skin_cache.borrow().iter().find(|(k, _)| *k == key) {
+            return hit.clone();
+        }
+        let hit = if skins::has_shop(self.key) {
+            let (id, p) = skins::seat_skin(self.key, &self.player_ids, seat);
+            (Some(id), p)
+        } else {
+            (None, Skin::empty())
+        };
+        self.skin_cache.borrow_mut().push((key, hit.clone()));
+        hit
+    }
+
+    /// `skin(seat)` - Zeichen-Parameter des gewaehlten Skins eines
+    /// Sitzplatzes (`{}` ohne Shop).
+    ///
+    /// Wird erst beim ersten Zugriff geladen (reset() laeuft, bevor die App
+    /// das Profil von Spieler 2 setzt) und danach je Sitzplatz gecacht.
+    pub fn skin(&self, seat: usize) -> Skin {
+        self.seat_skin(seat).1
+    }
+
+    /// `skin_id(seat)` - Id des Skins eines Sitzplatzes (Cache-Schluessel,
+    /// Replays); `None` ohne Shop.
+    pub fn skin_id(&self, seat: usize) -> Option<String> {
+        self.seat_skin(seat).0
+    }
+
+    /// `self.__dict__.pop("_skin_cache", None)` - Skins neu laden.
+    pub fn skin_cache_clear(&self) {
+        self.skin_cache.borrow_mut().clear();
+    }
+
+    /// `replay_skin_ids()` - Skin-Ids fuer die Replay-Kopfdaten (`"sk"`):
+    /// Spieler 1 [, Spieler 2].
+    pub fn replay_skin_ids(&self) -> Vec<String> {
+        let mut out = vec![self.skin_id(0)];
+        if self.multiplayer {
+            out.push(self.skin_id(1));
+        }
+        out.into_iter().flatten().collect()
+    }
+
+    /// `replay_skin_ids()` als JSON-Liste (fuer `rec.result(..., sk=...)`).
+    pub fn replay_skin_json(&self) -> serde_json::Value {
+        serde_json::Value::Array(self.replay_skin_ids().into_iter().map(serde_json::Value::String).collect())
+    }
+
+    /// `replay_use_skins(rep)` - Wiedergabe: die aufgenommenen Skins zeigen
+    /// (alte Replays: Standard; Sitz 2 ohne Eintrag: Ausweich-Look).
+    pub fn replay_use_skins(&mut self, rep: &serde_json::Value) {
+        let key = self.key;
+        if !skins::has_shop(key) {
+            return;
+        }
+        let sk: Vec<serde_json::Value> = rep
+            .get("meta")
+            .and_then(|m| m.as_object())
+            .and_then(|m| m.get("sk"))
+            .and_then(|v| v.as_array())
+            .cloned()
+            .unwrap_or_default();
+        let look = skins::p2_look(key);
+        let mut cache = self.skin_cache.borrow_mut();
+        cache.clear();
+        for seat in 0..2usize {
+            let sid = sk.get(seat).and_then(|v| v.as_str());
+            let hit = if seat == 1 && sid == Some(skins::P2_LOOK_ID) && look.is_some() {
+                (Some(skins::P2_LOOK_ID.to_string()), Skin(look.map(|l| l.0).unwrap_or_else(|| Skin::empty().0)))
+            } else if let Some(s) = sid.filter(|s| skins::item(key, s).is_some()) {
+                (Some(s.to_string()), skins::params(key, s))
+            } else if seat == 1 && look.is_some() {
+                (Some(skins::P2_LOOK_ID.to_string()), Skin(look.map(|l| l.0).unwrap_or_else(|| Skin::empty().0)))
+            } else {
+                let did = skins::default_id(key);
+                (Some(did.to_string()), skins::params(key, did))
+            };
+            cache.push(((seat, self.player_ids.clone()), hit));
+        }
+    }
+
+    /// `earn(n, seat)` - verdient n Einheiten der Spielwaehrung (Skin-Shop)
+    /// fuer einen Sitzplatz.
+    ///
+    /// Nur gesammelt - gutgeschrieben wird einmal bei Game Over bzw. beim
+    /// Verlassen (App `highscore_speichern` -> [`GameBase::book_coins`]).
+    /// Der Gast (Spieler 2 ohne Profil) verdient nichts.
+    pub fn earn(&mut self, n: i64, seat: usize) {
+        if self.is_menu || n <= 0 || seat > 1 {
+            return;
+        }
+        if seat == 1 && !self.multiplayer {
+            return;
+        }
+        self.coins_run[seat] += n;
+    }
+
+    /// `book_coins()` - schreibt den Puffer gut (genau einmal) und gibt die
+    /// Summe des aktiven Profils zurueck. Die App ruft das bei Game Over /
+    /// Verlassen; Spiele ohne Game Over (Geometry Dash) koennen es selbst.
+    pub fn book_coins(&mut self) -> i64 {
+        let buf = self.coins_run;
+        if buf == [0, 0] {
+            return 0;
+        }
+        self.coins_run = [0, 0];
+        let p1 = self.player_ids[0].clone().filter(|p| !p.is_empty()).unwrap_or_else(pgz_core::profiles::active_id);
+        let mut amounts: Vec<(Option<String>, i64)> = vec![(Some(p1), buf[0])];
+        if let Some(p2) = self.player_ids[1].clone().filter(|p| !p.is_empty()) {
+            if buf[1] != 0 && p2 != pgz_core::profiles::GUEST {
+                if let Some(slot) = amounts.iter_mut().find(|(k, _)| k.as_deref() == Some(p2.as_str())) {
+                    slot.1 += buf[1];
+                } else {
+                    amounts.push((Some(p2), buf[1]));
+                }
+            }
+        }
+        skins::book(self.key, &amounts)
+    }
+
+    /// `coins_pending(seat)` - schon verdient, aber noch nicht gutgeschrieben.
+    pub fn coins_pending(&self, seat: usize) -> i64 {
+        self.coins_run.get(seat).copied().unwrap_or(0)
     }
 
     /// `ach_event(event_id, value)` - Erfolgs-Ereignis.

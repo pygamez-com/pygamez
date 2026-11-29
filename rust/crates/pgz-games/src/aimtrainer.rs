@@ -9,8 +9,94 @@
 
 use std::f64::consts::TAU;
 
+use pgz_core::skins::Skin;
 use pgz_engine::prelude::*;
 use serde_json::Value;
+
+// Skin-Shop: 1 Ring je 10 Treffer, Genauigkeit >= 80 % (ab 20 Schuessen) +3.
+const EARN_HITS: i64 = 10;
+const EARN_ACC: i64 = 3;
+
+/// `draw_crosshair(s, cx, cy, shape, col, kick, scale)` - Fadenkreuz eines
+/// Skins (skins.py "aim") um (cx, cy).
+///
+/// shape: cross (bisheriger Look) / dot / circle / tee / gap / ring; kick
+/// (0..1) spreizt die Arme beim Rueckstoss, scale vergroessert fuer die
+/// Shop-Vorschau.
+fn draw_crosshair(s: &mut Surface, cx: i32, cy: i32, shape: &str, col: Rgb, kick: f64, scale: f64) {
+    let ext = (4.0 * kick * scale) as i32;
+    let w = 1.max(py::roundi(2.0 * scale));
+    let dot = 1.max(py::roundi(2.0 * scale));
+    let arms = |s: &mut Surface, gap: i32, arm: i32, dirs: &[(i32, i32)]| {
+        for &(dx, dy) in dirs {
+            draw::line(s, col, (cx + dx * gap, cy + dy * gap), (cx + dx * (gap + arm), cy + dy * (gap + arm)), w);
+        }
+    };
+    let faint_ring = |s: &mut Surface, r: i32, alpha: i32| {
+        let size = 2 * r + 2;
+        let mut ring = pg::surface_alpha(size, size);
+        draw::circle(&mut ring, rgba(col.0, col.1, col.2, alpha), (r + 1, r + 1), r, 1.max(w / 2));
+        s.bl(&ring, (cx - r - 1, cy - r - 1));
+    };
+    const ALL: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+    match shape {
+        "dot" => {
+            let r = 2.max(py::roundi(3.0 * scale)) + ext / 2;
+            draw::circle(s, (10, 10, 14), (cx, cy), r + 1.max(w / 2), 0);
+            draw::circle(s, col, (cx, cy), r, 0);
+        }
+        "circle" => {
+            let r = py::roundi(9.0 * scale) + ext;
+            draw::circle(s, col, (cx, cy), r, w);
+            draw::circle(s, col, (cx, cy), dot, 0);
+        }
+        "tee" => {
+            let (gap, arm) = (py::roundi(5.0 * scale), py::roundi(9.0 * scale) + ext);
+            arms(s, gap, arm, &[(1, 0), (-1, 0), (0, 1)]);
+            draw::circle(s, col, (cx, cy), dot, 0);
+        }
+        "gap" => {
+            let (gap, arm) = (py::roundi(8.0 * scale) + ext, py::roundi(7.0 * scale));
+            arms(s, gap, arm, &ALL);
+        }
+        "ring" => {
+            let r = py::roundi(8.0 * scale) + ext;
+            draw::circle(s, col, (cx, cy), r, w);
+            faint_ring(s, r + py::roundi(5.0 * scale), 150);
+            draw::circle(s, col, (cx, cy), dot, 0);
+        }
+        _ => {
+            // "cross" - bisheriger Look
+            let (gap, arm) = (py::roundi(5.0 * scale), py::roundi(9.0 * scale) + ext);
+            arms(s, gap, arm, &ALL);
+            draw::circle(s, col, (cx, cy), dot, 0);
+            faint_ring(s, py::roundi(14.0 * scale), 120);
+        }
+    }
+}
+
+/// Farbe des Skins (`None` = Akzent des Themes).
+fn skin_col(sk: Skin, fallback: Rgb) -> Rgb {
+    sk.rgb("col").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(fallback)
+}
+
+/// `AimTrainerGame.skin_preview(s, rect, sk, anim)` - das Fadenkreuz gross
+/// vor einem Stueck Sternenhimmel.
+pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, anim: f64) {
+    let th = &THEMES[0];
+    let side = (rect.w.min(rect.h) as f64 * 0.92) as i32;
+    let bx = Rect::new(0, 0, side, side).center_at(rect.center());
+    draw::rect_r(s, th.sky.1, bx, 0, 4.max(side / 8));
+    let mut rnd = py::Random::new(7);
+    for _ in 0..14 {
+        let x = bx.x as i64 + rnd.randint(4, 5.max(side - 4) as i64);
+        let y = bx.y as i64 + rnd.randint(4, 5.max(side - 4) as i64);
+        draw::circle(s, (150, 160, 200), (x as i32, y as i32), 1, 0);
+    }
+    let col = skin_col(sk, th.accent);
+    let kick = py::pow(0f64.max((anim * 2.2).sin()), 6.0);
+    draw_crosshair(s, bx.centerx(), bx.centery(), sk.text("shape", "cross"), col, kick, 1f64.max(side as f64 / 34.0));
+}
 
 type V3 = (f64, f64, f64);
 type Rgb = (i32, i32, i32);
@@ -594,6 +680,9 @@ impl AimTrainerGame {
         if self.shots >= 20 && self.hits == self.shots {
             self.b.ach_event("aim_perfect", None);
         }
+        if self.shots >= 20 && self.hits * 100 >= self.shots * 80 {
+            self.b.earn(EARN_ACC, 0); // Skin-Shop: Genauigkeit >= 80 %
+        }
         self.b.game_over = true;
         self.capture = false;
         self.b.play_sound("win");
@@ -834,6 +923,9 @@ impl AimTrainerGame {
 
     fn register_hit(&mut self, ti: usize, pos: V3, dist: f64) {
         self.hits += 1;
+        if self.hits % EARN_HITS == 0 {
+            self.b.earn(1, 0); // Skin-Shop: 1 Ring je 10 Treffer
+        }
         self.combo += 1;
         self.max_combo = self.max_combo.max(self.combo);
         self.last_hit_t = self.play_t;
@@ -1226,16 +1318,12 @@ impl AimTrainerGame {
 
     fn draw_crosshair(&self, s: &mut Surface) {
         let (cx, cy) = (self.scx as i32, self.scy as i32);
-        let col = if self.hitmark > 0.0 { (255, 255, 255) } else { self.th().accent };
-        let ext = (4.0 * self.kick) as i32;
-        let (gap, arm) = (5, 9 + ext);
-        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-            draw::line(s, col, (cx + dx * gap, cy + dy * gap), (cx + dx * (gap + arm), cy + dy * (gap + arm)), 2);
+        let sk = self.b.skin(0);
+        let mut col = skin_col(sk, self.th().accent);
+        if self.hitmark > 0.0 {
+            col = if col != (255, 255, 255) { (255, 255, 255) } else { self.th().body };
         }
-        draw::circle(s, col, (cx, cy), 2, 0);
-        let mut ring = pg::surface_alpha(30, 30);
-        draw::circle(&mut ring, rgba(col.0, col.1, col.2, 120), (15, 15), 14, 1);
-        s.bl(&ring, (cx - 15, cy - 15));
+        draw_crosshair(s, cx, cy, sk.text("shape", "cross"), col, self.kick, 1.0);
     }
 
     // ===== HUD / Ergebnis

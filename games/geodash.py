@@ -595,8 +595,8 @@ class GeometryDashGame(Game):
     def _on_death(self):
         self.dead_t = 0.0
         px, py = self._player_blocks()
-        self._burst(px + 0.5, py + 0.5, gdraw.COL_P1, 34)
-        self._burst(px + 0.5, py + 0.5, gdraw.COL_P2, 18)
+        self._burst(px + 0.5, py + 0.5, self.renderer.p1, 34)
+        self._burst(px + 0.5, py + 0.5, self.renderer.p2, 18)
         self.shock = (px + 0.5, py + 0.5, self.t)
         self.play_sound("explode")
         self.rumble(160)
@@ -604,6 +604,7 @@ class GeometryDashGame(Game):
         self._gd_best_pct = max(getattr(self, "_gd_best_pct", 0), int(pct))
         if self._record_best(pct):
             self.new_best = (pct, self.t)
+        self.book_coins()                          # Skin-Shop: Splitter sichern
         if not self.practice:
             audio.music_stop(self)
 
@@ -615,6 +616,9 @@ class GeometryDashGame(Game):
         best = self.best.setdefault(key, [0, 0])
         idx = 1 if self.practice else 0
         if pct > best[idx]:
+            if idx == 0 and self.cur_kind in ("main", "extra"):
+                # Skin-Shop: 2 Splitter je neu erreichter 10-%-Marke.
+                self.earn(2 * (int(pct) // 10 - int(best[idx]) // 10))
             best[idx] = pct
             self._dirty = True
             self._save_progress()
@@ -628,7 +632,7 @@ class GeometryDashGame(Game):
         self.play_sound("win")
         self.rumble(220)
         px, py = self._player_blocks()
-        for c in (gdraw.COL_P1, gdraw.COL_P2, gdraw.COL_COIN):
+        for c in (self.renderer.p1, self.renderer.p2, gdraw.COL_COIN):
             self._burst(px + 0.5, py + 0.5, c, 26)
         ui.spawn_confetti(self.width, self.height)
         info = {"attempts": self.session_attempts, "jumps": self.session_jumps,
@@ -670,6 +674,15 @@ class GeometryDashGame(Game):
                 info["verified"] = True
                 if self.editor is not None:
                     self.editor.mark_verified()
+        # Skin-Shop: geschafft = Sterne x 5 beim ersten Mal (Bibliothek 5),
+        # danach 2; jede neue Münze 10 Splitter. Sofort gutschreiben.
+        if self.cur_kind in ("main", "extra") and not self.practice and not self.start_block:
+            if new_record:
+                self.earn(5 * max(1, int(self.cur.get("stars", 1))) if self.cur_kind == "main" else 5)
+            else:
+                self.earn(2)
+            self.earn(10 * info["new_coins"])
+        info["shards"] = self.book_coins()
         self._save_progress()
         self.complete_info = info
         audio.music_set_volume(0.45)
@@ -1015,8 +1028,20 @@ class GeometryDashGame(Game):
         self.play_sound("click")
 
     # ===================================================== Zeichnen
+    @classmethod
+    def skin_preview(cls, s, rect, p, anim):
+        """Shop-Vorschau: der Würfel mit Farben und Gesicht des Skins."""
+        ren = gdraw.Renderer()
+        ts = max(8, int(min(rect.w, rect.h) * 0.62))
+        ren.resize(rect.w, rect.h, ts)
+        ren.set_skin(p, "preview")
+        surf = ren._player_surface(core.CUBE, 0.0, 1)
+        s.blit(surf, surf.get_rect(center=rect.center))
+
     def draw(self):
         s = self.surface
+        # Skin-Shop: Spieler-Skin erst hier (Profil von Spieler 2 steht fest).
+        self.renderer.set_skin(self.skin(), self.skin_id())
         if self.state == EDIT and self.editor is not None:
             ui.draw_background(s, self.width, self.height)
             self.editor.draw(s)
@@ -1197,6 +1222,8 @@ class GeometryDashGame(Game):
             extra.append(t("gd.stars_won", n=info["stars"]))
         if info["new_coins"]:
             extra.append(t("gd.coins_won", n=info["new_coins"]))
+        if info.get("shards"):
+            extra.append(t("shop.earned", n=info["shards"], cur=t("cur.shard")))
         if info["verified"]:
             extra.append(t("gd.verified_now"))
         if info["practice"]:
@@ -1372,7 +1399,7 @@ class GeometryDashGame(Game):
 
     def _thumb(self, d, w, h):
         """Vorschau der ersten Blöcke eines Levels (gecacht je Größe)."""
-        key = (d["id"], w, h)
+        key = (d["id"], w, h, self.skin_id())
         cache = getattr(self, "_thumbs", None)
         if cache is None or len(cache) > 24:
             cache = self._thumbs = {}
@@ -1381,6 +1408,7 @@ class GeometryDashGame(Game):
             lv = core.Level(d)
             gdraw.block_masks(lv)
             ren = gdraw.Renderer()
+            ren.set_skin(self.skin(), self.skin_id())
             rows = 7.5
             ren.resize(w, h, max(8, int(h / rows)))
             img = pygame.Surface((w, h))

@@ -10,6 +10,7 @@
 use std::collections::HashMap;
 use std::f64::consts::{PI, TAU};
 
+use pgz_core::skins::Skin;
 use pgz_core::{achievements, highscore, store};
 use pgz_engine::prelude::*;
 use serde_json::{json, Map, Value};
@@ -70,11 +71,25 @@ fn tile_known(v: i64) -> Option<(i32, i32, i32)> {
     })
 }
 
-fn tile_color(v: i64) -> (i32, i32, i32) {
+/// `tile_color(v, sk)` - Kachelfarbe; mit Skin (skins.py "2048") gelten
+/// dessen Farben bis 2048.
+fn tile_color(v: i64, sk: Skin) -> (i32, i32, i32) {
+    if !sk.is_empty() && (2..=WIN_TILE).contains(&v) && tile_known(v).is_some() {
+        let tiles = sk.rgbs("tiles");
+        let i = (64 - v.leading_zeros()) as usize - 2;
+        if let Some(c) = tiles.get(i) {
+            return (c.0 as i32, c.1 as i32, c.2 as i32);
+        }
+    }
     tile_known(v).unwrap_or(COL_TILE_BEYOND)
 }
 
-fn tile_text_color(v: i64) -> (i32, i32, i32) {
+/// `tile_text_color(v, sk)` - Ziffernfarbe ("lum": dunkel auf hellen Kacheln).
+fn tile_text_color(v: i64, sk: Skin) -> (i32, i32, i32) {
+    if !sk.is_empty() && sk.text("text", "") == "lum" && (2..=WIN_TILE).contains(&v) && tile_known(v).is_some() {
+        let (r, g, b) = tile_color(v, sk);
+        return if 299 * r + 587 * g + 114 * b > 160000 { COL_TEXT_DARK } else { COL_TEXT_LIGHT };
+    }
     if v <= 4 {
         return COL_TEXT_DARK;
     }
@@ -446,6 +461,9 @@ pub struct Game2048 {
     continued: bool,
     peak: i64,
     max_tile: i64,
+    /// Skin-Shop: schon verguetete 250er-Punkte / 2048 schon belohnt.
+    earn_mark: i64,
+    earn_2048: bool,
     time_left: f64,
     clock_on: bool,
     elapsed: f64,
@@ -511,6 +529,25 @@ pub struct Game2048 {
     start_rect: Rect,
 }
 
+/// `Game2048.skin_preview(s, rect, sk, anim)` - ein Brettstreifen mit den
+/// Kacheln 2, 8, 128 und 2048.
+pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
+    let vals = [2i64, 8, 128, 2048];
+    let gap = 2.max(py::fdiv32(rect.w, 40));
+    let c = 8.max(((rect.w - 5 * gap) as f64 / 4.0).min(rect.h as f64 * 0.62) as i32);
+    let w = 4 * c + 5 * gap;
+    let (bx, by) = (rect.centerx() - py::fdiv32(w, 2), rect.centery() - py::fdiv32(c + 2 * gap, 2));
+    let board = sk.rgb("board").map(|c| c.c()).unwrap_or(COL_BOARD.c());
+    draw::rect_r(s, board, Rect::new(bx, by, w, c + 2 * gap), 0, 3.max(c / 6));
+    let fnt = ui::fb(8.max((c as f64 * 0.34) as i32));
+    for (i, &v) in vals.iter().enumerate() {
+        let r = Rect::new(bx + gap + i as i32 * (c + gap), by + gap, c, c);
+        draw::rect_r(s, tile_color(v, sk), r, 0, 2.max(c / 10));
+        let img = fnt.render(&v.to_string(), true, tile_text_color(v, sk));
+        s.blr(&img, img.get_rect().center_at(r.center()));
+    }
+}
+
 impl Game2048 {
     /// `Game2048(...)`
     pub fn new(b: GameBase) -> Box<dyn Game> {
@@ -538,6 +575,8 @@ impl Game2048 {
             reached: false,
             continued: false,
             peak: 0,
+            earn_mark: 0,
+            earn_2048: false,
             max_tile: 0,
             time_left: TIME_LIMIT,
             clock_on: false,
@@ -616,6 +655,8 @@ impl Game2048 {
         self.continued = false;
         self.peak = 0;
         self.max_tile = 0;
+        self.earn_mark = 0; // Skin-Shop: schon verguetete 250er-Punkte
+        self.earn_2048 = false;
         self.time_left = TIME_LIMIT;
         self.clock_on = false;
         self.elapsed = 0.0;
@@ -823,6 +864,8 @@ impl Game2048 {
             self.time_left = sv.time_left;
             self.clock_on = sv.clock_on;
             self.elapsed = sv.elapsed;
+            self.earn_mark = py::fdiv(self.points, 250);
+            self.earn_2048 = self.reached;
             self.stack = sv.stack.clone();
             if self.undo_rule == "off" {
                 self.stack.clear();
@@ -1212,6 +1255,17 @@ impl Game2048 {
             self.b.play_sound("move");
         }
         self.max_tile = max_tile(&self.grid);
+        // Skin-Shop: 1 Kachel je 250 Punkte (Rueckgaengig zaehlt nicht doppelt),
+        // die erste 2048-Kachel der Partie bringt 20.
+        let units = py::fdiv(self.points, 250);
+        if units > self.earn_mark {
+            self.b.earn(units - self.earn_mark, 0);
+            self.earn_mark = units;
+        }
+        if self.max_tile >= WIN_TILE && !self.earn_2048 {
+            self.earn_2048 = true;
+            self.b.earn(20, 0);
+        }
         let new_peak = self.max_tile > self.peak;
         self.peak = self.peak.max(self.max_tile);
         if !self.reached && self.max_tile >= WIN_TILE {
@@ -1311,9 +1365,9 @@ impl Game2048 {
                     let (x, y) = self.cell_pos(r, c);
                     let (cx, cy) = (x as f64 + self.cell as f64 / 2.0, y as f64 + self.cell as f64 / 2.0);
                     let n = 22.min(4 + (v as f64).log2() as usize);
-                    self.burst(cx, cy, tile_color(v), n, self.cell as f64 * 2.6);
+                    self.burst(cx, cy, tile_color(v, self.b.skin(0)), n, self.cell as f64 * 2.6);
                     if v >= WIN_TILE {
-                        self.rings.push((cx, cy, 0.0, tile_color(v)));
+                        self.rings.push((cx, cy, 0.0, tile_color(v, self.b.skin(0))));
                     }
                 }
             }
@@ -1321,7 +1375,7 @@ impl Game2048 {
                 Self::set_anim(&mut self.spawns, (sp.0, sp.1), 0.0);
             }
             if let Some(v) = sl.flash {
-                self.flash = Some((v.to_string(), 0.0, tile_color(v)));
+                self.flash = Some((v.to_string(), 0.0, tile_color(v, self.b.skin(0))));
                 self.b.play_sound("powerup");
             }
         }
@@ -1334,7 +1388,7 @@ impl Game2048 {
             for _ in 0..3 {
                 let x = br.centerx() as f64 + py::uniform(-br.w as f64 * 0.3, br.w as f64 * 0.3);
                 let y = br.centery() as f64 + py::uniform(-br.h as f64 * 0.3, br.h as f64 * 0.3);
-                self.burst(x, y, tile_color(WIN_TILE), 18, self.cell as f64 * 3.2);
+                self.burst(x, y, tile_color(WIN_TILE, self.b.skin(0)), 18, self.cell as f64 * 3.2);
             }
             self.b.play_sound("win");
             self.b.rumble(180);
@@ -1419,7 +1473,7 @@ impl Game2048 {
             return s.clone();
         }
         let cell = self.cell;
-        let col = tile_color(v);
+        let col = tile_color(v, self.b.skin(0));
         let rad = 3.max(cell / 10);
         let glow = v >= 128;
         let pad = if glow { 2.max(cell / 7) } else { 0 };
@@ -1442,7 +1496,7 @@ impl Game2048 {
         let text = v.to_string();
         let px = 7.max((cell as f64 * digit_scale(text.len())) as i32);
         let fnt = self.fit_font(&text, px, cell as f64 * 0.84, true, 6);
-        let img = fnt.render(&text, true, tile_text_color(v));
+        let img = fnt.render(&text, true, tile_text_color(v, self.b.skin(0)));
         surf.blr(&img, img.get_rect().center_at((pad as f64 + cell as f64 / 2.0, pad as f64 + (cell - depth) as f64 / 2.0)));
         if self.tile_cache.len() > 120 {
             self.tile_cache.clear();
@@ -1486,11 +1540,12 @@ impl Game2048 {
             let small = transform::smoothscale(&sh, 1.max(sw / 6), 1.max(shh / 6));
             surf.bl(&transform::smoothscale(&small, sw, shh), (0, 0));
         }
-        draw::rect_r(&mut surf, COL_BOARD, Rect::new(pad, pad, br.w, br.h), 0, rad);
+        let sk = self.b.skin(0);
+        draw::rect_r(&mut surf, sk.rgb("board").map(|c| c.c()).unwrap_or(COL_BOARD.c()), Rect::new(pad, pad, br.w, br.h), 0, rad);
         let crad = 3.max(self.cell / 10);
         for r in 0..self.size as i32 {
             for c in 0..self.size as i32 {
-                draw::rect_r(&mut surf, COL_EMPTY, Rect::new(pad + self.gap + c * (self.cell + self.gap), pad + self.gap + r * (self.cell + self.gap), self.cell, self.cell), 0, crad);
+                draw::rect_r(&mut surf, sk.rgb("empty").map(|c| c.c()).unwrap_or(COL_EMPTY.c()), Rect::new(pad + self.gap + c * (self.cell + self.gap), pad + self.gap + r * (self.cell + self.gap), self.cell, self.cell), 0, crad);
             }
         }
         self.board_cache = Some((key, surf.clone(), pad));
@@ -1656,7 +1711,7 @@ impl Game2048 {
                     let mut vw = self.blit_value(s, &self.max_tile.to_string(), right, cy, p.text);
                     let sq = 6.max((fh as f64 * 0.62) as i32);
                     let rc = Rect::new(right - vw - sq - 5, cy - sq / 2, sq, sq);
-                    draw::rect_r(s, tile_color(2.max(self.max_tile)), rc, 0, 2.max(sq / 4));
+                    draw::rect_r(s, tile_color(2.max(self.max_tile), self.b.skin(0)), rc, 0, 2.max(sq / 4));
                     if tile_known(self.max_tile).is_none() && self.max_tile != 0 {
                         draw::rect_r(s, COL_TEXT_BEYOND, rc, 1, 2.max(sq / 4));
                     }
@@ -1751,7 +1806,7 @@ impl Game2048 {
             return;
         }
         let rad = r.h / 2;
-        draw::rect_r(s, COL_EMPTY, r, 0, rad);
+        draw::rect_r(s, self.b.skin(0).rgb("empty").map(|c| c.c()).unwrap_or(COL_EMPTY.c()), r, 0, rad);
         let frac = 0f64.max(1f64.min(self.time_left / TIME_LIMIT));
         let mut col = if frac > 0.5 {
             p.green
@@ -1782,7 +1837,8 @@ impl Game2048 {
                 let pp = tt / 0.55;
                 let rad = (self.cell as f64 * (0.55 + 0.45 * ease_out_cubic(pp))) as i32;
                 let wid = 1.max((2.max(self.cell / 14) as f64 * (1.0 - pp)) as i32) + 1;
-                draw::circle(s, ui::mix(ui::mix(col, (255, 255, 255), 0.3), COL_BOARD, pp), (cx as i32, cy as i32), rad, wid);
+                let board = self.b.skin(0).rgb("board").map(|c| c.c()).unwrap_or(COL_BOARD.c());
+                draw::circle(s, ui::mix(ui::mix(col, (255, 255, 255), 0.3), board, pp), (cx as i32, cy as i32), rad, wid);
             }
             s.set_clip(None);
         }

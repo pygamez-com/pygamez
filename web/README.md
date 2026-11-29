@@ -17,6 +17,10 @@ Man kann den Ordner `web/` auch 1:1 auf einen Webspace (z. B. GitHub Pages) hoch
 * Startbildschirm, Vorspiel-Screen und Pause wie in der Desktop-Version
 * **Favoriten**: Stern rechts in der Spieleliste (je Profil), im Startbildschirm vorne und größer;
   „Favoriten oben“ in der Karte Einstellungen stellt sie an den Anfang der Liste
+* **Skin-Shops** für 14 Spiele (Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer, T-Rex,
+  Dame, Schach, Billard, Minigolf, Bowling, Geometry Dash): jede mit eigener Währung, die man nur
+  im Spiel verdient; Knopf **Shop** im Vorspiel-Screen, je 8 Skins (reine Optik), Guthaben je Profil
+  (`pygamez.<profil>.skins`, dasselbe Objekt wie der mem.json-Abschnitt `skins` der Desktop-Version)
 * Highscores, Einstellungen und Statistik werden im Browser gespeichert (localStorage)
 * 14 Sprachen (identisch zu `lang/`), LamaWiki als Hilfe (identisch zu `lamawiki/`)
 * alle 10 UI-Designs (UI v4.2 Midnight Glass (Standard), UI v4.1, v4.1.1–v4.1.4, UI v4, UI v3 Classic, UI v2, UI v1)

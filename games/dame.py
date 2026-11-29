@@ -262,6 +262,32 @@ def _count(board):
     return a, bcnt
 
 
+# Skin-Shop (skins.py "dame"): Brett + Steinpaar.
+_SKIN_FALLBACK = {"light": COL_LIGHT, "dark": COL_DARK, "plate": COL_PLATE,
+                  "p0": COL_P0, "p0_hi": COL_P0_HI, "p1": COL_P1, "p1_hi": COL_P1_HI,
+                  "king": COL_KING}
+
+
+def draw_stone(s, cx, cy, pr, o, king, sk):
+    """Ein Spielstein (Besitzer o, Radius pr) in den Farben des Skins."""
+    base = tuple(sk["p0"] if o == 0 else sk["p1"])
+    hi = tuple(sk["p0_hi"] if o == 0 else sk["p1_hi"])
+    dark = tuple(int(x * 0.55) for x in base)
+    kcol = tuple(sk["king"])
+    pygame.draw.circle(s, (10, 8, 6), (cx, cy + 2), pr)
+    pygame.draw.circle(s, dark, (cx, cy), pr)
+    pygame.draw.circle(s, base, (cx, cy), int(pr * 0.86))
+    pygame.draw.circle(s, hi, (cx - pr // 3, cy - pr // 3), max(2, pr // 5))
+    if king:
+        pygame.draw.circle(s, kcol, (cx, cy), int(pr * 0.5), 2)
+        # kleine Krone
+        kr = int(pr * 0.34)
+        pts = [(cx - kr, cy + kr // 2), (cx - kr, cy - kr // 2),
+               (cx - kr // 2, cy), (cx, cy - kr), (cx + kr // 2, cy),
+               (cx + kr, cy - kr // 2), (cx + kr, cy + kr // 2)]
+        pygame.draw.polygon(s, kcol, pts)
+
+
 class DameGame(Game):
     name = LocalizedName("Checkers", de="Dame", fr="Jeu de dames",
                          es="Damas", pt="Damas")
@@ -551,12 +577,15 @@ class DameGame(Game):
                 self.score = self.wins[0]
                 self.play_sound("win")
                 self.report_result(True)
+                self.earn(5 * (self.diff + 1))   # Skin-Shop: Kronen
             else:
                 self.play_sound("gameover")
                 self.report_result(False)
         else:
             self.report_duel(winner)
             self.play_sound("win")
+            self.earn(2, 0)                      # Skin-Shop: Partie beendet
+            self.earn(2, 1)
         self.game_over = True                    # main.py sichert den Score
 
     # ===================================================== KI
@@ -665,16 +694,17 @@ class DameGame(Game):
 
     def _draw_board(self, s):
         n = self.flags["size"]
+        sk = self._dsk()
         plate = pygame.Rect(self.bx - 8, self.by - 8, self.bw + 16, self.bh + 16)
-        pygame.draw.rect(s, COL_PLATE, plate, border_radius=10)
-        pygame.draw.rect(s, ui.mix(COL_PLATE, self.accent, 0.45), plate, 1,
+        pygame.draw.rect(s, tuple(sk["plate"]), plate, border_radius=10)
+        pygame.draw.rect(s, ui.mix(tuple(sk["plate"]), self.accent, 0.45), plate, 1,
                          border_radius=10)
         for r in range(n):
             for c in range(n):
                 x = self.bx + c * self.cell
                 y = self.by + r * self.cell
                 dark = (r + c) % 2 == 1
-                pygame.draw.rect(s, COL_DARK if dark else COL_LIGHT,
+                pygame.draw.rect(s, tuple(sk["dark"] if dark else sk["light"]),
                                  (x, y, self.cell, self.cell))
 
         human_turn = self.state == PLAY and (self.multiplayer or self.player == 0)
@@ -688,7 +718,7 @@ class DameGame(Game):
                                  (x + self.cell - 6, y + self.cell - 6), 2)
                 pygame.draw.line(s, COL_CAP, (x + self.cell - 6, y + 6),
                                  (x + 6, y + self.cell - 6), 2)
-            last_col = ui.mix(COL_DARK, self.accent,
+            last_col = ui.mix(tuple(sk["dark"]), self.accent,
                               0.55 + 0.35 * ui.pulse(1.6, 0.0, 1.0))
             for pos in (self.last_move["start"], self.last_move["end"]):
                 x = self.bx + pos[1] * self.cell
@@ -731,37 +761,39 @@ class DameGame(Game):
             pygame.draw.rect(s, (int(150 + 100 * k),) * 3,
                              (x + 1, y + 1, self.cell - 2, self.cell - 2), 2)
 
+    def _dsk(self):
+        """Skin-Shop: Brett- und Steinfarben (Skin von Spieler 1)."""
+        return self.skin() or _SKIN_FALLBACK
+
     def _draw_piece(self, s, r, c, v):
         cx = self.bx + c * self.cell + self.cell // 2
         cy = self.by + r * self.cell + self.cell // 2
-        o = owner(v)
-        base = COL_P0 if o == 0 else COL_P1
-        hi = COL_P0_HI if o == 0 else COL_P1_HI
-        dark = tuple(int(x * 0.55) for x in base)
-        pygame.draw.circle(s, (10, 8, 6), (cx, cy + 2), self.pr)
-        pygame.draw.circle(s, dark, (cx, cy), self.pr)
-        pygame.draw.circle(s, base, (cx, cy), int(self.pr * 0.86))
-        pygame.draw.circle(s, hi, (cx - self.pr // 3, cy - self.pr // 3),
-                           max(2, self.pr // 5))
-        if is_king(v):
-            pygame.draw.circle(s, COL_KING, (cx, cy), int(self.pr * 0.5), 2)
-            # kleine Krone
-            kr = int(self.pr * 0.34)
-            pts = [(cx - kr, cy + kr // 2), (cx - kr, cy - kr // 2),
-                   (cx - kr // 2, cy), (cx, cy - kr), (cx + kr // 2, cy),
-                   (cx + kr, cy - kr // 2), (cx + kr, cy + kr // 2)]
-            pygame.draw.polygon(s, COL_KING, pts)
+        draw_stone(s, cx, cy, self.pr, owner(v), is_king(v), self._dsk())
+
+    @classmethod
+    def skin_preview(cls, s, rect, sk, anim):
+        """Shop-Vorschau: zwei Felder mit je einem Stein (rechts eine Dame)."""
+        c = max(8, int(min(rect.w / 2.3, rect.h * 0.92)))
+        x0 = rect.centerx - c
+        y0 = rect.centery - c // 2
+        pygame.draw.rect(s, tuple(sk["plate"]), (x0 - 3, y0 - 3, 2 * c + 6, c + 6),
+                         border_radius=4)
+        pygame.draw.rect(s, tuple(sk["dark"]), (x0, y0, c, c))
+        pygame.draw.rect(s, tuple(sk["light"]), (x0 + c, y0, c, c))
+        pr = max(3, int(c * 0.38))
+        draw_stone(s, x0 + c // 2, y0 + c // 2, pr, 0, False, sk)
+        draw_stone(s, x0 + c + c // 2, y0 + c // 2, pr, 1, True, sk)
 
     def _draw_hud(self, s):
         panel = pygame.Rect(8, 6, self.width - 16, self.hud_h - 10)
         ui.draw_panel(s, panel, shadow=False, accent_top=self.accent)
         cy = panel.centery
         a, b = _count(self.board)
-        pygame.draw.circle(s, COL_P0, (panel.x + 18, cy), 9)
+        pygame.draw.circle(s, tuple(self._dsk()["p0"]), (panel.x + 18, cy), 9)
         pygame.draw.circle(s, ui.BORDER_LIGHT, (panel.x + 18, cy), 9, 1)
         img = self._small.render(str(a), True, ui.TEXT)
         s.blit(img, img.get_rect(midleft=(panel.x + 34, cy)))
-        pygame.draw.circle(s, COL_P1, (panel.right - 18, cy), 9)
+        pygame.draw.circle(s, tuple(self._dsk()["p1"]), (panel.right - 18, cy), 9)
         pygame.draw.circle(s, ui.BORDER_LIGHT, (panel.right - 18, cy), 9, 1)
         img = self._small.render(str(b), True, ui.TEXT)
         s.blit(img, img.get_rect(midright=(panel.right - 34, cy)))
@@ -785,7 +817,7 @@ class DameGame(Game):
         if self.multiplayer:
             head = self._huge.render(
                 t("common.player_wins_name", name=self.pname(self.winner)[:10]),
-                True, COL_P0 if self.winner == 0 else COL_P1)
+                True, tuple(self._dsk()["p0"] if self.winner == 0 else self._dsk()["p1"]))
         else:
             key = "dame.win_you" if self.winner == 0 else "dame.win_ai"
             head = self._huge.render(t(key), True,

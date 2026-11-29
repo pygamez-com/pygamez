@@ -57,6 +57,17 @@ Eintragen: `pub mod pong;` und `pong::INFO` in `all_games()` (Reihenfolge wie
 Optionale Hooks: `on_surface_changed`, `on_exit`, `wants_escape`,
 `wants_right_click`, `capture_mouse`, `show_highscore_banner`.
 
+Skin-Shops (`skins.py`): ein Shop-Spiel liest seine Zeichen-Parameter mit
+`self.b.skin(sitz)` (`pgz_core::skins::Skin` - `rgb(k)`, `text(k, vorgabe)`,
+`rgbs(k)`, `is_empty()`; Python: `sk["body"]`, `sk.get("pat", "plain")`),
+Cache-Schluessel mit `self.b.skin_id(sitz)`, verdient mit
+`self.b.earn(n, sitz)` (gebucht wird von der App bei Game Over/Verlassen,
+Geometry Dash bucht selbst mit `self.b.book_coins()`), schreibt in Replays
+`meta["sk"] = self.b.replay_skin_json()` und bietet eine freie Funktion
+`skin_preview(s, rect, p, anim)`, die in `pgz-games/src/skinprev.rs`
+eingetragen wird (Shop-Vorschau, geclippt). Der Katalog steht in
+`defs::SKINS_JSON` (erzeugt von `tools/export_defs.py` aus `skins.py`).
+
 Match-Historie (`matches.py`): `match_active` (Python-Standard
 `state != "setup"` - jedes Spiel mit Setup-Zustand setzt es um),
 `match_score`, `match_info`, `match_flags`; Spiele, deren Runden ohne Game
@@ -101,6 +112,7 @@ Info-Werts (`match_text`) stehen in `pgz-games/src/matchtext.rs`.
 | `store.load_section("x")` / `save_section` | `pgz_core::store::load_section("x")` / `save_section` |
 | `lamabank.bet_and_pay(b, w, KEY, "k", v)` | `lamabank::bet_and_pay(b, w, KEY, Some(("k", v)))` (ohne Zusatz `None`) |
 | `charts.line(...)` / `charts.bars(..., max_value=, label_size=)` / `charts.tooltip` | `pgz_engine::charts::line` (`line_ex` mit `fill`) / `bars_ex` / `tooltip` |
+| `self.skin(seat)` / `self.skin_id(seat)` / `self.earn(n, seat)` | `self.b.skin(seat)` / `self.b.skin_id(seat)` / `self.b.earn(n, seat)` |
 
 **Zahlen**: pygame schneidet Kommazahlen zur Null hin ab; die Fassade
 (`pg::Num`, `pg::Pt`, `pg::IntoRect`) tut dasselbe, also Koordinaten einfach

@@ -196,6 +196,10 @@ pub const GENERAL: &[(&str, &str, &str, Option<i64>, &str)] = &[
     ("profile_family", "person", "", Some(4), "rare"),
     ("statistician", "chart", "", None, "common"),
     ("wrapped", "chart", "", None, "common"),
+    ("skin_first", "heart", "", None, "common"),
+    ("skin_10", "gem", "", Some(10), "rare"),
+    ("skin_full3", "crown", "", Some(3), "epic"),
+    ("skin_all", "trophy", "", None, "legendary"),
     ("first_legend", "crown", "", None, "epic"),
     ("all_rarities", "gem", "", None, "rare"),
     ("completionist", "rocket", "", None, "legendary"),
@@ -1241,8 +1245,165 @@ pub const THEMES: &[Theme] = &[
 /// Standard-Design beim ersten Start.
 pub const DEFAULT_THEME: &str = "v42";
 
+/// Skin-Shops (`skins.py`): Katalog, Preise, Waehrungen, Sitzplatz-Regeln.
+///
+/// `games` = Anzeige-Reihenfolge, `catalog` = je Spiel Waehrung + Skins
+/// `{id, price, p}` (`p` = Zeichen-Parameter, die das Spiel liest),
+/// `per_seat` = Skin je Sitzplatz im lokalen Mehrspieler, `p2_look` =
+/// Ausweich-Look von Spieler 2 (`look`) und die damit verwechselbaren
+/// Skins (`clash`).
+pub const SKINS_JSON: &str = r##"{
+"games": ["snake", "breakout", "tetris", "flappy", "2048", "minesweeper", "aim", "trex", "dame", "chess", "billiard", "minigolf", "bowling", "geodash"],
+"prices": [0, 30, 60, 100, 150, 225, 325, 450],
+"per_seat": ["snake", "tetris", "minigolf", "bowling"],
+"p2_look_id": "_p2",
+"p2_look": {"snake": {"look": {"body": [90, 160, 240], "head": [160, 205, 255], "pat": "plain", "alt": [90, 160, 240], "mix": "shown"}, "clash": ["ocean"]}},
+"max_coins": 1000000000,
+"catalog": {
+"snake": {"cur": "apple", "items": [
+  {"id": "classic", "price": 0, "p": {"body": [80, 220, 120], "head": [150, 255, 180], "pat": "plain", "alt": [80, 220, 120], "mix": "shown"}},
+  {"id": "coral", "price": 30, "p": {"body": [240, 110, 100], "head": [255, 170, 150], "pat": "plain", "alt": [240, 110, 100]}},
+  {"id": "ocean", "price": 60, "p": {"body": [60, 140, 230], "head": [130, 200, 255], "pat": "plain", "alt": [60, 140, 230]}},
+  {"id": "sun", "price": 100, "p": {"body": [240, 200, 60], "head": [255, 235, 140], "pat": "plain", "alt": [240, 200, 60]}},
+  {"id": "night", "price": 150, "p": {"body": [140, 90, 220], "head": [200, 160, 255], "pat": "plain", "alt": [140, 90, 220]}},
+  {"id": "tiger", "price": 225, "p": {"body": [240, 150, 40], "head": [255, 200, 110], "pat": "stripes", "alt": [52, 36, 24]}},
+  {"id": "rainbow", "price": 325, "p": {"body": [255, 80, 80], "head": [255, 255, 255], "pat": "rainbow", "alt": [255, 80, 80]}},
+  {"id": "gold", "price": 450, "p": {"body": [212, 170, 60], "head": [255, 226, 120], "pat": "gold", "alt": [255, 244, 190]}}
+]},
+"breakout": {"cur": "brick", "items": [
+  {"id": "classic", "price": 0, "p": {"fill": null, "edge": null, "pat": "plain"}},
+  {"id": "wood", "price": 30, "p": {"fill": [170, 120, 70], "edge": [110, 70, 40], "pat": "wood"}},
+  {"id": "metal", "price": 60, "p": {"fill": [180, 186, 196], "edge": [110, 116, 130], "pat": "metal"}},
+  {"id": "neon", "price": 100, "p": {"fill": [20, 20, 30], "edge": [0, 240, 255], "pat": "neon"}},
+  {"id": "laser", "price": 150, "p": {"fill": [240, 60, 80], "edge": [255, 200, 200], "pat": "laser"}},
+  {"id": "lava", "price": 225, "p": {"fill": [230, 90, 30], "edge": [255, 200, 80], "pat": "lava"}},
+  {"id": "rainbow", "price": 325, "p": {"fill": [255, 255, 255], "edge": [255, 255, 255], "pat": "rainbow"}},
+  {"id": "gold", "price": 450, "p": {"fill": [240, 196, 70], "edge": [255, 240, 160], "pat": "gold"}}
+]},
+"tetris": {"cur": "crystal", "items": [
+  {"id": "classic", "price": 0, "p": {"cols": [[80, 210, 220], [240, 220, 90], [190, 110, 220], [110, 220, 120], [235, 100, 100], [100, 130, 230], [240, 160, 80]], "style": "bevel"}},
+  {"id": "pastel", "price": 30, "p": {"cols": [[160, 225, 230], [250, 236, 160], [214, 170, 232], [170, 232, 176], [244, 166, 166], [166, 182, 240], [248, 200, 150]], "style": "bevel"}},
+  {"id": "neon", "price": 60, "p": {"cols": [[0, 240, 255], [255, 240, 0], [220, 60, 255], [60, 255, 90], [255, 50, 90], [60, 110, 255], [255, 140, 0]], "style": "glass"}},
+  {"id": "retro", "price": 100, "p": {"cols": [[196, 220, 96], [160, 200, 70], [120, 170, 60], [88, 140, 60], [60, 110, 50], [140, 180, 110], [100, 150, 90]], "style": "pixel"}},
+  {"id": "glass", "price": 150, "p": {"cols": [[80, 210, 220], [240, 220, 90], [190, 110, 220], [110, 220, 120], [235, 100, 100], [100, 130, 230], [240, 160, 80]], "style": "glass"}},
+  {"id": "wood", "price": 225, "p": {"cols": [[200, 160, 110], [222, 190, 120], [160, 110, 80], [150, 170, 100], [180, 90, 70], [120, 100, 90], [210, 140, 80]], "style": "flat"}},
+  {"id": "metal", "price": 325, "p": {"cols": [[150, 200, 210], [210, 200, 150], [180, 160, 200], [160, 200, 160], [210, 160, 160], [150, 160, 210], [210, 180, 150]], "style": "pixel"}},
+  {"id": "gold", "price": 450, "p": {"cols": [[240, 240, 250], [255, 215, 80], [205, 127, 50], [180, 220, 140], [230, 120, 90], [150, 170, 220], [255, 180, 60]], "style": "glass"}}
+]},
+"flappy": {"cur": "feather", "items": [
+  {"id": "classic", "price": 0, "p": {"body": [250, 205, 60], "tail": [235, 180, 50], "belly": [255, 240, 200], "wing": [230, 180, 60], "beak": [250, 150, 40], "pat": "plain", "acc": "none"}},
+  {"id": "sky", "price": 30, "p": {"body": [90, 170, 245], "tail": [60, 125, 205], "belly": [225, 242, 255], "wing": [65, 135, 215], "beak": [250, 175, 60], "pat": "plain", "acc": "none"}},
+  {"id": "cherry", "price": 60, "p": {"body": [232, 72, 72], "tail": [185, 45, 50], "belly": [255, 205, 195], "wing": [200, 55, 60], "beak": [250, 190, 70], "pat": "plain", "acc": "none"}},
+  {"id": "penguin", "price": 100, "p": {"body": [44, 48, 62], "tail": [30, 32, 42], "belly": [245, 245, 248], "wing": [64, 70, 88], "beak": [250, 170, 50], "pat": "plain", "acc": "none"}},
+  {"id": "flamingo", "price": 150, "p": {"body": [250, 140, 190], "tail": [228, 98, 158], "belly": [255, 222, 236], "wing": [238, 118, 172], "beak": [60, 50, 60], "pat": "plain", "acc": "bow"}},
+  {"id": "parrot", "price": 225, "p": {"body": [80, 195, 90], "tail": [230, 75, 60], "belly": [250, 230, 110], "wing": [60, 130, 230], "beak": [70, 66, 74], "pat": "plain", "acc": "none"}},
+  {"id": "bee", "price": 325, "p": {"body": [250, 210, 60], "tail": [40, 38, 34], "belly": [252, 232, 150], "wing": [215, 232, 250], "beak": [60, 50, 40], "pat": "stripes", "acc": "shades", "alt": [40, 36, 30]}},
+  {"id": "gold", "price": 450, "p": {"body": [255, 212, 72], "tail": [220, 160, 40], "belly": [255, 246, 205], "wing": [240, 190, 60], "beak": [255, 236, 180], "pat": "shine", "acc": "crown"}}
+]},
+"2048": {"cur": "tile", "items": [
+  {"id": "classic", "price": 0, "p": {"tiles": [[238, 228, 218], [237, 224, 200], [242, 177, 121], [245, 149, 99], [246, 124, 95], [246, 94, 59], [237, 207, 114], [237, 204, 97], [237, 200, 80], [237, 197, 63], [237, 194, 46]], "board": [40, 44, 58], "empty": [55, 60, 78], "text": "classic"}},
+  {"id": "ocean", "price": 30, "p": {"tiles": [[220, 236, 246], [200, 226, 244], [150, 206, 240], [110, 186, 236], [80, 160, 226], [60, 130, 210], [80, 200, 200], [60, 180, 180], [40, 160, 170], [30, 140, 160], [20, 110, 150]], "board": [24, 40, 62], "empty": [36, 56, 84], "text": "lum"}},
+  {"id": "forest", "price": 60, "p": {"tiles": [[226, 238, 214], [208, 228, 190], [170, 210, 140], [140, 196, 110], [110, 176, 90], [86, 150, 70], [200, 190, 90], [180, 170, 70], [150, 150, 60], [120, 130, 50], [90, 110, 40]], "board": [30, 44, 30], "empty": [44, 62, 42], "text": "lum"}},
+  {"id": "sunset", "price": 100, "p": {"tiles": [[255, 236, 214], [255, 220, 190], [255, 186, 130], [255, 160, 110], [250, 130, 100], [240, 100, 110], [220, 90, 140], [190, 80, 160], [160, 70, 170], [120, 60, 170], [90, 50, 160]], "board": [48, 30, 48], "empty": [66, 44, 66], "text": "lum"}},
+  {"id": "neon", "price": 150, "p": {"tiles": [[70, 70, 110], [90, 80, 140], [0, 200, 255], [0, 230, 170], [120, 240, 60], [255, 230, 0], [255, 140, 0], [255, 60, 100], [255, 0, 200], [180, 60, 255], [250, 250, 255]], "board": [14, 14, 26], "empty": [30, 30, 50], "text": "lum"}},
+  {"id": "pastel", "price": 225, "p": {"tiles": [[250, 240, 245], [240, 230, 250], [220, 236, 250], [210, 244, 230], [250, 236, 200], [250, 210, 210], [230, 200, 240], [200, 220, 250], [190, 240, 220], [250, 220, 170], [250, 190, 200]], "board": [70, 66, 86], "empty": [96, 92, 114], "text": "lum"}},
+  {"id": "mono", "price": 325, "p": {"tiles": [[240, 240, 240], [220, 220, 220], [196, 196, 196], [170, 170, 170], [146, 146, 146], [122, 122, 122], [100, 100, 100], [80, 80, 80], [60, 60, 60], [40, 40, 40], [20, 20, 20]], "board": [52, 52, 56], "empty": [70, 70, 76], "text": "lum"}},
+  {"id": "candy", "price": 450, "p": {"tiles": [[255, 230, 240], [255, 210, 230], [255, 160, 200], [250, 120, 180], [200, 120, 250], [150, 140, 255], [100, 200, 255], [90, 230, 200], [255, 200, 90], [255, 150, 60], [255, 90, 120]], "board": [60, 36, 60], "empty": [84, 54, 84], "text": "lum"}}
+]},
+"minesweeper": {"cur": "flag", "items": [
+  {"id": "classic", "price": 0, "p": {"tile": [52, 60, 82], "hover": [64, 74, 100], "bev_l": [88, 99, 128], "bev_d": [30, 34, 48], "open": [33, 38, 54], "line": [24, 28, 40], "nums": "light"}},
+  {"id": "retro", "price": 30, "p": {"tile": [190, 190, 190], "hover": [205, 205, 205], "bev_l": [255, 255, 255], "bev_d": [120, 120, 120], "open": [176, 176, 176], "line": [140, 140, 140], "nums": "dark"}},
+  {"id": "meadow", "price": 60, "p": {"tile": [70, 150, 70], "hover": [86, 170, 86], "bev_l": [120, 200, 110], "bev_d": [36, 90, 36], "open": [150, 122, 84], "line": [120, 96, 64], "nums": "dark"}},
+  {"id": "ice", "price": 100, "p": {"tile": [120, 180, 220], "hover": [140, 198, 234], "bev_l": [200, 230, 250], "bev_d": [70, 120, 160], "open": [225, 238, 248], "line": [190, 210, 228], "nums": "dark"}},
+  {"id": "desert", "price": 150, "p": {"tile": [210, 170, 100], "hover": [225, 186, 116], "bev_l": [245, 214, 150], "bev_d": [150, 110, 60], "open": [236, 214, 170], "line": [200, 176, 130], "nums": "dark"}},
+  {"id": "lava", "price": 225, "p": {"tile": [90, 34, 30], "hover": [110, 44, 36], "bev_l": [160, 70, 44], "bev_d": [36, 12, 10], "open": [40, 20, 20], "line": [26, 12, 12], "nums": "light"}},
+  {"id": "neon", "price": 325, "p": {"tile": [24, 24, 48], "hover": [34, 34, 68], "bev_l": [0, 200, 255], "bev_d": [10, 10, 20], "open": [12, 12, 24], "line": [0, 90, 120], "nums": "light"}},
+  {"id": "wood", "price": 450, "p": {"tile": [150, 100, 60], "hover": [170, 116, 72], "bev_l": [200, 150, 100], "bev_d": [90, 56, 30], "open": [210, 180, 140], "line": [170, 140, 104], "nums": "dark"}}
+]},
+"aim": {"cur": "ring", "items": [
+  {"id": "cross", "price": 0, "p": {"shape": "cross", "col": null}},
+  {"id": "dot", "price": 30, "p": {"shape": "dot", "col": null}},
+  {"id": "circle", "price": 60, "p": {"shape": "circle", "col": null}},
+  {"id": "tee", "price": 100, "p": {"shape": "tee", "col": null}},
+  {"id": "gap", "price": 150, "p": {"shape": "gap", "col": [255, 255, 255]}},
+  {"id": "neon", "price": 225, "p": {"shape": "cross", "col": [200, 80, 255]}},
+  {"id": "ice", "price": 325, "p": {"shape": "circle", "col": [150, 230, 255]}},
+  {"id": "gold", "price": 450, "p": {"shape": "ring", "col": [255, 210, 70]}}
+]},
+"trex": {"cur": "bone", "items": [
+  {"id": "grey", "price": 0, "p": {"body": [94, 106, 122], "acc": "none"}},
+  {"id": "green", "price": 0, "p": {"body": [86, 200, 130], "acc": "none"}},
+  {"id": "orange", "price": 0, "p": {"body": [240, 150, 70], "acc": "none"}},
+  {"id": "blue", "price": 0, "p": {"body": [110, 160, 240], "acc": "none"}},
+  {"id": "pink", "price": 60, "p": {"body": [240, 120, 190], "acc": "bow"}},
+  {"id": "purple", "price": 150, "p": {"body": [150, 100, 220], "acc": "cap"}},
+  {"id": "bones", "price": 325, "p": {"body": [232, 228, 214], "acc": "bones"}},
+  {"id": "gold", "price": 450, "p": {"body": [232, 186, 60], "acc": "crown"}}
+]},
+"dame": {"cur": "crown", "items": [
+  {"id": "wood", "price": 0, "p": {"light": [222, 196, 150], "dark": [120, 84, 52], "plate": [40, 28, 20], "p0": [236, 230, 214], "p0_hi": [255, 255, 250], "p1": [188, 60, 60], "p1_hi": [232, 120, 120], "king": [245, 205, 90]}},
+  {"id": "bw", "price": 30, "p": {"light": [230, 230, 230], "dark": [70, 70, 76], "plate": [30, 30, 34], "p0": [250, 250, 250], "p0_hi": [255, 255, 255], "p1": [30, 30, 36], "p1_hi": [90, 90, 100], "king": [245, 205, 90]}},
+  {"id": "marble", "price": 60, "p": {"light": [226, 226, 232], "dark": [130, 134, 148], "plate": [50, 52, 60], "p0": [240, 236, 226], "p0_hi": [255, 255, 255], "p1": [60, 64, 80], "p1_hi": [120, 126, 150], "king": [245, 205, 90]}},
+  {"id": "green", "price": 100, "p": {"light": [230, 236, 200], "dark": [90, 130, 80], "plate": [30, 44, 26], "p0": [245, 240, 220], "p0_hi": [255, 255, 250], "p1": [40, 90, 50], "p1_hi": [90, 160, 100], "king": [245, 205, 90]}},
+  {"id": "blue", "price": 150, "p": {"light": [220, 230, 244], "dark": [70, 100, 160], "plate": [24, 34, 56], "p0": [245, 245, 250], "p0_hi": [255, 255, 255], "p1": [230, 120, 40], "p1_hi": [255, 180, 110], "king": [245, 205, 90]}},
+  {"id": "amber", "price": 225, "p": {"light": [240, 214, 160], "dark": [170, 110, 40], "plate": [60, 36, 14], "p0": [255, 236, 200], "p0_hi": [255, 250, 235], "p1": [120, 40, 20], "p1_hi": [180, 90, 60], "king": [255, 230, 120]}},
+  {"id": "neon", "price": 325, "p": {"light": [40, 40, 60], "dark": [20, 20, 34], "plate": [10, 10, 20], "p0": [0, 230, 255], "p0_hi": [150, 250, 255], "p1": [255, 40, 180], "p1_hi": [255, 150, 220], "king": [255, 255, 120]}},
+  {"id": "gold", "price": 450, "p": {"light": [240, 226, 190], "dark": [110, 80, 40], "plate": [30, 20, 10], "p0": [255, 224, 120], "p0_hi": [255, 246, 200], "p1": [90, 90, 100], "p1_hi": [170, 170, 184], "king": [255, 255, 255]}}
+]},
+"chess": {"cur": "pawn", "items": [
+  {"id": "wood", "price": 0, "p": {"light": [236, 222, 196], "dark": [160, 122, 90], "plate": [44, 36, 31], "coord": [214, 198, 172], "white": [248, 246, 240], "black": [40, 36, 44]}},
+  {"id": "marble", "price": 30, "p": {"light": [232, 232, 236], "dark": [150, 154, 166], "plate": [60, 62, 70], "coord": [220, 222, 230], "white": [255, 255, 255], "black": [54, 56, 66]}},
+  {"id": "tournament", "price": 60, "p": {"light": [238, 238, 210], "dark": [118, 150, 86], "plate": [40, 52, 32], "coord": [220, 230, 200], "white": [248, 246, 240], "black": [40, 36, 44]}},
+  {"id": "blue", "price": 100, "p": {"light": [222, 230, 240], "dark": [92, 130, 180], "plate": [30, 40, 60], "coord": [200, 214, 236], "white": [248, 248, 252], "black": [36, 40, 56]}},
+  {"id": "night", "price": 150, "p": {"light": [96, 102, 128], "dark": [50, 54, 74], "plate": [20, 22, 30], "coord": [150, 156, 180], "white": [232, 234, 246], "black": [22, 22, 30]}},
+  {"id": "rose", "price": 225, "p": {"light": [250, 226, 230], "dark": [214, 140, 160], "plate": [70, 40, 50], "coord": [250, 214, 220], "white": [255, 250, 250], "black": [70, 30, 50]}},
+  {"id": "ice", "price": 325, "p": {"light": [236, 246, 252], "dark": [140, 190, 220], "plate": [40, 70, 96], "coord": [210, 230, 246], "white": [255, 255, 255], "black": [30, 50, 80]}},
+  {"id": "ebony", "price": 450, "p": {"light": [240, 220, 160], "dark": [70, 54, 46], "plate": [24, 18, 14], "coord": [220, 190, 120], "white": [255, 236, 170], "black": [30, 24, 22]}}
+]},
+"billiard": {"cur": "chalk", "items": [
+  {"id": "green", "price": 0, "p": {"cloth": [26, 112, 72], "cloth_d": [20, 92, 58], "rail": [74, 48, 30], "rail_hi": [104, 70, 44], "stick": [208, 168, 96], "stick_d": [150, 116, 60]}},
+  {"id": "blue", "price": 30, "p": {"cloth": [30, 90, 170], "cloth_d": [22, 70, 140], "rail": [60, 44, 36], "rail_hi": [92, 68, 52], "stick": [220, 200, 160], "stick_d": [160, 140, 100]}},
+  {"id": "wine", "price": 60, "p": {"cloth": [130, 30, 50], "cloth_d": [104, 22, 40], "rail": [52, 32, 24], "rail_hi": [84, 56, 40], "stick": [230, 210, 170], "stick_d": [170, 150, 110]}},
+  {"id": "black", "price": 100, "p": {"cloth": [34, 36, 42], "cloth_d": [24, 26, 30], "rail": [120, 90, 50], "rail_hi": [160, 124, 70], "stick": [240, 240, 240], "stick_d": [160, 160, 160]}},
+  {"id": "purple", "price": 150, "p": {"cloth": [100, 50, 150], "cloth_d": [80, 38, 122], "rail": [40, 30, 46], "rail_hi": [70, 56, 80], "stick": [230, 190, 240], "stick_d": [160, 120, 180]}},
+  {"id": "oak", "price": 225, "p": {"cloth": [40, 130, 90], "cloth_d": [30, 108, 72], "rail": [170, 130, 80], "rail_hi": [206, 166, 110], "stick": [120, 80, 50], "stick_d": [80, 52, 30]}},
+  {"id": "ice", "price": 325, "p": {"cloth": [120, 180, 220], "cloth_d": [96, 154, 196], "rail": [210, 224, 236], "rail_hi": [246, 250, 255], "stick": [100, 160, 210], "stick_d": [60, 110, 160]}},
+  {"id": "gold", "price": 450, "p": {"cloth": [20, 80, 60], "cloth_d": [14, 62, 46], "rail": [200, 160, 60], "rail_hi": [250, 214, 110], "stick": [255, 220, 100], "stick_d": [190, 150, 50]}}
+]},
+"minigolf": {"cur": "tee", "items": [
+  {"id": "white", "price": 0, "p": {"ball": [248, 248, 244], "rim": [206, 210, 200], "pat": "plain", "trail": "tint"}},
+  {"id": "red", "price": 30, "p": {"ball": [235, 70, 70], "rim": [160, 40, 40], "pat": "plain", "trail": "tint"}},
+  {"id": "orange", "price": 60, "p": {"ball": [255, 150, 50], "rim": [190, 100, 30], "pat": "plain", "trail": "tint"}},
+  {"id": "neon", "price": 100, "p": {"ball": [220, 255, 60], "rim": [150, 190, 30], "pat": "plain", "trail": "tint"}},
+  {"id": "blue", "price": 150, "p": {"ball": [70, 140, 245], "rim": [40, 80, 170], "pat": "plain", "trail": "tint"}},
+  {"id": "soccer", "price": 225, "p": {"ball": [250, 250, 250], "rim": [40, 40, 44], "pat": "soccer", "trail": "tint"}},
+  {"id": "gold", "price": 325, "p": {"ball": [250, 205, 70], "rim": [180, 130, 30], "pat": "shine", "trail": "tint"}},
+  {"id": "rainbow", "price": 450, "p": {"ball": [255, 120, 200], "rim": [190, 80, 150], "pat": "shine", "trail": "rainbow"}}
+]},
+"bowling": {"cur": "pin", "items": [
+  {"id": "blue", "price": 0, "p": {"ball": [58, 74, 176], "hi": [120, 140, 236], "hole": [18, 22, 60], "pat": "plain", "pc": [58, 74, 176]}},
+  {"id": "marble", "price": 30, "p": {"ball": [190, 40, 50], "hi": [240, 120, 120], "hole": [60, 10, 14], "pat": "marble", "pc": [240, 200, 200]}},
+  {"id": "onyx", "price": 60, "p": {"ball": [30, 30, 36], "hi": [90, 90, 100], "hole": [0, 0, 0], "pat": "swirl", "pc": [230, 190, 70]}},
+  {"id": "galaxy", "price": 100, "p": {"ball": [40, 30, 90], "hi": [120, 100, 200], "hole": [10, 6, 30], "pat": "stars", "pc": [240, 240, 255]}},
+  {"id": "emerald", "price": 150, "p": {"ball": [20, 150, 90], "hi": [100, 230, 170], "hole": [6, 50, 30], "pat": "marble", "pc": [160, 255, 200]}},
+  {"id": "lava", "price": 225, "p": {"ball": [200, 60, 20], "hi": [255, 170, 60], "hole": [60, 10, 0], "pat": "swirl", "pc": [255, 210, 80]}},
+  {"id": "ice", "price": 325, "p": {"ball": [160, 220, 250], "hi": [240, 250, 255], "hole": [40, 90, 130], "pat": "marble", "pc": [255, 255, 255]}},
+  {"id": "llama", "price": 450, "p": {"ball": [246, 238, 216], "hi": [255, 255, 255], "hole": [90, 70, 50], "pat": "spots", "pc": [150, 110, 70]}}
+]},
+"geodash": {"cur": "shard", "items": [
+  {"id": "lama", "price": 0, "p": {"p1": [185, 242, 58], "p2": [58, 214, 242], "face": "lama"}},
+  {"id": "fire", "price": 30, "p": {"p1": [255, 120, 40], "p2": [255, 220, 60], "face": "smile"}},
+  {"id": "ice", "price": 60, "p": {"p1": [150, 230, 255], "p2": [40, 110, 220], "face": "visor"}},
+  {"id": "candy", "price": 100, "p": {"p1": [255, 110, 200], "p2": [255, 240, 250], "face": "lama"}},
+  {"id": "night", "price": 150, "p": {"p1": [120, 90, 240], "p2": [30, 240, 200], "face": "visor"}},
+  {"id": "toxic", "price": 225, "p": {"p1": [40, 200, 80], "p2": [200, 255, 60], "face": "star"}},
+  {"id": "shadow", "price": 325, "p": {"p1": [70, 70, 84], "p2": [230, 60, 80], "face": "smile"}},
+  {"id": "gold", "price": 450, "p": {"p1": [255, 200, 50], "p2": [255, 250, 210], "face": "star"}}
+]}
+}}"##;
+
 /// Gesamtzahl der Erfolge - Probe gegen die Python-Fassung.
-pub const TOTAL_ACHIEVEMENTS: usize = 274;
+pub const TOTAL_ACHIEVEMENTS: usize = 278;
 
 /// Gesamtzahl der Spiele - Probe gegen die Python-Fassung.
 pub const TOTAL_GAMES: usize = 50;

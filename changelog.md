@@ -8,6 +8,57 @@
 
 ## 🇩🇪 Deutsch
 
+### Skin-Shops: eigene Währung je Spiel – 2026-11-29
+
+14 Spiele haben jetzt einen eigenen **Skin-Shop** mit **eigener Währung**: Was du
+in Snake verdienst, gibst du nur im Snake-Shop aus – für neue Looks, die nur die
+Optik ändern, nie das Spiel. In Python, Web, Rust und auf pygamez.com, in 14
+Sprachen und im LamaWiki.
+
+#### Neu
+- **Skin-Shops** für Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim
+  Trainer, T-Rex Runner, Dame, Schach, Billard, Minigolf, Bowling und Geometry Dash – je
+  **8 Skins** für 30 bis 450, der bisherige Look ist gratis. Knopf **„Shop"** im
+  Vorspiel-Screen; Pfeile/Maus wählen, **Enter** kauft bzw. wählt aus.
+- **14 Währungen** mit eigenem Symbol: Äpfel, Ziegel, Kristalle, Federn, Kacheln,
+  Fahnen, Ringe, Knochen, Kronen, Bauern, Kreide, Tees, Kegel und Splitter.
+- **Verdienen** im Spiel, zum Beispiel: Snake 1 je Apfel (Goldapfel 5), Breakout
+  1 je 10 Steine (Goldstein +3, Level +5), Tetris 1 je Zeile (Tetris +4, T-Spin +3),
+  Flappy Bird 1 je 3 Röhren (Münze +1, Medaille 2 bis 12), 2048 1 je 250 Punkte (erste 2048-Kachel +20), Minesweeper 3/8/20 je Sieg, Aim
+  Trainer 1 je 10 Treffer (+3 ab 80 % Genauigkeit), T-Rex 1 je 100 Punkte, Schach,
+  Dame und Billard 5 × (Stufe + 1) für einen Sieg gegen die KI, Minigolf je Bahn,
+  Bowling je Strike/Spare, Geometry Dash für neue 10-%-Marken, Sterne und Münzen.
+  Die genauen Regeln stehen im LamaWiki.
+- Bei **Game Over** zeigt ein Chip über dem Highscore-Banner, wie viel dazukam
+  („+12 Äpfel").
+- **Was sich ändert**: Farbe und Muster der Schlange (auch in 3D), Steinfarben und
+  Blockstil in Tetris, der Vogel in Flappy Bird (bis zu Sonnenbrille und Krone),
+  Kachelfarben in 2048, Zellen in Minesweeper, das
+  Fadenkreuz im Aim Trainer, der Schläger in Breakout, Dino-Farbe mit Zubehör,
+  Würfel in Geometry Dash, Ball und Spur im Minigolf, die Bowlingkugel, Tuch und
+  Queue im Billard, Brett und Figuren in Schach und Dame.
+- **Mehrspieler**: Jedes Profil verdient für sich, der Gast nichts. Snake, Tetris,
+  Minigolf und Bowling zeigen jedem Spieler seinen eigenen Skin; in Snake bekommt
+  Spieler 2 bei gleichem Skin (oder als Gast) eine eigene Farbe.
+- **Replays** merken sich den Skin und zeigen ihn bei der Wiedergabe – ältere
+  Replays laufen mit dem Standard-Look.
+- **4 neue Erfolge**: Neuer Look, Modebewusst (10 Skins), Kleiderschrank (3 Shops
+  komplett) und Stilikone (alle 14 Shops). Jetzt **278 Erfolge**, höchstens
+  **11255 Punkte** (Level 52).
+- **LamaWiki**: neue Seite **Shop & Skins**, dazu auf allen 13 Spielseiten ein
+  Abschnitt mit Währung, Verdienst und Skins.
+- Guthaben und Skins gelten **je Profil** (mem.json-Abschnitt `skins`, Web:
+  `pygamez.<profil>.skins`, pygamez.com: im Konto-Spielstand) und kommen beim
+  Desktop-Import bzw. -Export von pygamez.com mit.
+
+#### Geändert
+- **T-Rex Runner**: Die Figur-Wahl mit **C** läuft jetzt über den Shop. Die vier
+  alten Farben bleiben gratis, und eine früher gewählte Farbe wird übernommen.
+- **Vorspiel-Screen**: In der kompakten Knopfreihe (kleine Auflösungen) stehen
+  jetzt fünf Knöpfe; zu lange Texte weichen einer Kurzform („Zurück", „Wiki").
+
+---
+
 ### Favoriten & Konto-Generatoren – 2026-11-28
 
 In der Spieleliste der Seitenleiste hat jedes Spiel jetzt rechts einen **Stern**:
@@ -1878,6 +1929,57 @@ einen einheitlichen Stand gebracht (Optik, Konsistenz, Übersetzungen, Bugfixes)
 <a name="-english"></a>
 
 ## 🇬🇧 English
+
+### Skin shops: a currency for every game – 2026-11-29
+
+14 games now have their own **skin shop** with **their own currency**: what you
+earn in Snake you spend only in the Snake shop – on new looks that only change the
+visuals, never the game. In Python, web, Rust and on pygamez.com, in 14 languages
+and in the LamaWiki.
+
+#### Added
+- **Skin shops** for Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer,
+  T-Rex Runner, Draughts, Chess, Billiards, Minigolf, Bowling and Geometry Dash –
+  **8 skins** each for 30 to 450, the old look is free. **"Shop"** button in the
+  pre-game screen; arrows/mouse pick, **Enter** buys or selects.
+- **14 currencies** with their own icon: apples, bricks, crystals, feathers, tiles, flags,
+  rings, bones, crowns, pawns, chalk, tees, pins and shards.
+- **Earning** in the game, for example: Snake 1 per apple (golden apple 5),
+  Breakout 1 per 10 bricks (gold brick +3, level +5), Tetris 1 per line (Tetris +4,
+  T-spin +3), Flappy Bird 1 per 3 pipes (coin +1, medal 2 to 12), 2048 1 per 250 points (first 2048 tile +20), Minesweeper 3/8/20 per
+  win, Aim Trainer 1 per 10 hits (+3 from 80% accuracy), T-Rex 1 per 100 points,
+  Chess, Draughts and Billiards 5 × (level + 1) for beating the AI, Minigolf per
+  hole, Bowling per strike/spare, Geometry Dash for new 10% marks, stars and coins.
+  The exact rules are in the LamaWiki.
+- On **game over** a chip above the high-score banner shows what you earned
+  ("+12 apples").
+- **What changes**: the snake's colour and pattern (also in 3D), piece colours and
+  block style in Tetris, the bird in Flappy Bird (up to sunglasses and a crown), tile
+  colours in 2048, cells in Minesweeper, the crosshair
+  in Aim Trainer, the paddle in Breakout, the dino's colour with accessories, the
+  cube in Geometry Dash, ball and trail in Minigolf, the bowling ball, cloth and cue
+  in Billiards, board and pieces in Chess and Draughts.
+- **Multiplayer**: every profile earns for itself, the guest earns nothing. Snake,
+  Tetris, Minigolf and Bowling show every player their own skin; in Snake player 2
+  gets a colour of their own when wearing the same skin (or as a guest).
+- **Replays** remember the skin and show it on playback – older replays use the
+  default look.
+- **4 new achievements**: New look, Fashionista (10 skins), Wardrobe (3 complete
+  shops) and Style icon (all 14 shops). Now **278 achievements**, at most
+  **11255 points** (level 52).
+- **LamaWiki**: new page **Shop & skins**, plus a section with currency, earnings
+  and skins on all 13 game pages.
+- Balance and skins are **per profile** (mem.json section `skins`, web:
+  `pygamez.<profile>.skins`, pygamez.com: in the account save) and come along
+  with the desktop import/export on pygamez.com.
+
+#### Changed
+- **T-Rex Runner**: picking the character with **C** now goes through the shop. The
+  four old colours stay free, and a colour you picked before is carried over.
+- **Pre-game screen**: the compact button row (small resolutions) now holds five
+  buttons; labels that are too long switch to a short form ("Back", "Wiki").
+
+---
 
 ### Favorites & account generators – 2026-11-28
 

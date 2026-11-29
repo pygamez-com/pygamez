@@ -3,10 +3,11 @@
 testdaten.py
 ============
 Baut einen gefuellten Datenordner fuer den Pruefstand (Fortschritt, Profile,
-Replays, Matches): drei Profile, freigeschaltete Erfolge, Highscores, Duelle, eine
-Statistik-Datei ueber rund 120 Tage bis heute und eine Match-Historie
-(``matches.pgzlamamatches``) - fester Zufall, also bei jedem
-Aufruf gleich (bis auf das heutige Datum, an dem die Tage haengen).
+Replays, Matches, Skin-Shops): drei Profile, freigeschaltete Erfolge, Highscores,
+Duelle, eine Statistik-Datei ueber rund 120 Tage bis heute, eine Match-Historie
+(``matches.pgzlamamatches``) und Skin-Shop-Daten (mem.json-Abschnitt ``skins``) -
+fester Zufall, also bei jedem Aufruf gleich (bis auf das heutige Datum, an dem
+die Tage haengen).
 
     .venv/Scripts/python.exe rust/tools/testdaten.py <zielordner>
 
@@ -192,6 +193,23 @@ def match_historie(heute):
     return json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
 
 
+def skins_abschnitt(auswahl, besitz=None, guthaben=None):
+    """mem.json-Abschnitt ``skins`` (skins.py) fuer alle 14 Shop-Spiele.
+
+    ``besitz`` = Liste der Katalog-Nummern, die gehoeren (``None`` = alle),
+    ``auswahl`` = Nummer des gewaehlten Skins, ``guthaben`` = Guthaben je Spiel
+    (``None`` = 40 + 37 * Spielnummer). Gratis-Skins ergaenzt skins._clean.
+    """
+    import skins
+    out = {}
+    for gi, g in enumerate(skins.GAMES):
+        ids = skins.ids(g)
+        own = [s for i, s in enumerate(ids) if besitz is None or i in besitz]
+        out[g] = {"c": 40 + 37 * gi if guthaben is None else guthaben, "e": 500 + 11 * gi,
+                  "own": own, "sel": ids[auswahl]}
+    return out
+
+
 def main():
     if len(sys.argv) < 2:
         raise SystemExit("Aufruf: testdaten.py <zielordner>")
@@ -243,6 +261,13 @@ def main():
         # aktive Profil zeigt sie im Startbildschirm gross und vorne.
         mem["players"][pid]["favorites"] = {"games": [["tetris", "snake", "lamacrash"],
                                                       ["chess"], []][i % 3]}
+        # Skin-Shops: das aktive Profil besitzt die Skins 0-3 und 5 (Auswahl 5)
+        # und hat 160 je Spiel (Skin 4 = 150 bezahlbar, 6/7 zu teuer); Profil 2
+        # besitzt alles (Auswahl 7), Profil 3 hat noch keinen Shop-Eintrag.
+        if i == 0:
+            mem["players"][pid]["skins"] = skins_abschnitt(5, [0, 1, 2, 3, 5], 160)
+        elif i == 1:
+            mem["players"][pid]["skins"] = skins_abschnitt(7, None, 0)
         stat["profiles"][pid] = {"games": games, "days": days, "hours": hours, "series": series,
                                  "events": events, "duel": duel,
                                  "streak": {"cur": 3, "best": 9, "first_day": min(days), "last_day": max(days)},

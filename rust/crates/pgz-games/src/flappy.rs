@@ -5,9 +5,11 @@
 //! Uebertragen aus `games/flappy.py`: Schwerkraft-Physik mit Neigung,
 //! Roehrenpaare, Muenzen und Schild, Tag/Nacht-Themen, drei Stufen, Medaillen,
 //! Crash mit Kamera-Wackeln. Zufall auch beim Zeichnen (Wackeln) - in
-//! derselben Reihenfolge wie Python.
+//! derselben Reihenfolge wie Python. Skin-Shop (skins.py "flappy"): Vogel
+//! mit Farben, Muster und Zubehoer; Federn je 3 Roehren, Muenze, Medaille.
 
 use pgz_core::highscore;
+use pgz_core::skins::Skin;
 use pgz_engine::prelude::*;
 
 const GRAV: f64 = 1550.0;
@@ -46,6 +48,103 @@ const MEDALS: [(i64, &str, C3); 4] = [
 
 const COL_COIN: C3 = (250, 205, 70);
 const COL_SHIELD: C3 = (120, 220, 255);
+
+/// Skin-Shop: Federn je Medaille am Ende einer Partie (`EARN_MEDAL`).
+fn earn_medal(medal: &str) -> i64 {
+    match medal {
+        "platin" => 12,
+        "gold" => 7,
+        "silber" => 4,
+        "bronze" => 2,
+        _ => 0,
+    }
+}
+
+/// 1 Feder je 3 durchflogene Roehren.
+const EARN_PIPES: i64 = 3;
+
+fn skin_c3(sk: Skin, key: &str, fallback: C3) -> C3 {
+    sk.rgb(key).map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(fallback)
+}
+
+/// `draw_bird(surf, cx, cy, r, wing, sk)` - der Vogel (Radius r,
+/// Fluegelversatz wing) im Skin sk mittig auf (cx, cy). "classic" ist der
+/// bisherige Vogel; Muster "stripes" (Streifenfarbe "alt") und "shine",
+/// Zubehoer bow/shades/crown. Ohne Skin der bisherige gelbe Vogel.
+fn draw_bird(surf: &mut Surface, cx: f64, cy: f64, r: f64, wing: f64, sk: Skin) {
+    let body = skin_c3(sk, "body", (250, 205, 60));
+    let tail = skin_c3(sk, "tail", (235, 180, 50));
+    draw::polygon(surf, tail, &[(cx - r, cy), (cx - r * 1.5, cy - r * 0.5), (cx - r * 1.5, cy + r * 0.5)], 0);
+    draw::ellipse(surf, body, (cx - r, cy - r * 0.85, r * 2.0, r * 1.7), 0);
+    draw::ellipse(surf, skin_c3(sk, "belly", (255, 240, 200)), (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9), 0);
+    let pat = sk.text("pat", "plain");
+    if pat == "stripes" {
+        let alt = if sk.has("alt") { skin_c3(sk, "alt", tail) } else { tail };
+        let w = 2.max((r * 0.22) as i32);
+        for dx in [-0.55, -0.1] {
+            let h = r * 0.85 * 0f64.max(1.0 - dx * dx).sqrt();
+            draw::rect(surf, alt, ((cx + dx * r - w as f64 / 2.0) as i32, (cy - h) as i32, w, (2.0 * h) as i32), 0);
+        }
+    }
+    draw::ellipse(surf, skin_c3(sk, "wing", (230, 180, 60)), (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6), 0);
+    draw::circle(surf, rgb(255, 255, 255), ((cx + r * 0.45) as i32, (cy - r * 0.32) as i32), (r * 0.32) as i32, 0);
+    draw::circle(surf, rgb(25, 25, 35), ((cx + r * 0.55) as i32, (cy - r * 0.32) as i32), (r * 0.15) as i32, 0);
+    draw::polygon(
+        surf,
+        skin_c3(sk, "beak", (250, 150, 40)),
+        &[(cx + r * 0.75, cy - r * 0.1), (cx + r * 1.35, cy), (cx + r * 0.75, cy + r * 0.25)],
+        0,
+    );
+    if pat == "shine" {
+        draw::ellipse(surf, rgb(255, 255, 255), (cx - r * 0.7, cy - r * 0.7, r * 0.55, r * 0.26), 0);
+        let (sx, sy, k) = (cx - r * 1.05, cy - r * 0.95, 2.max((r * 0.22) as i32) as f64);
+        draw::line(surf, rgb(255, 250, 220), (sx - k, sy), (sx + k, sy), 2);
+        draw::line(surf, rgb(255, 250, 220), (sx, sy - k), (sx, sy + k), 2);
+    }
+    match sk.text("acc", "none") {
+        "bow" => {
+            let (bx, by, k) = (cx + r * 0.1, cy - r * 0.8, r * 0.3);
+            draw::polygon(surf, rgb(255, 70, 150), &[(bx, by), (bx - k, by - k * 0.7), (bx - k, by + k * 0.7)], 0);
+            draw::polygon(surf, rgb(255, 70, 150), &[(bx, by), (bx + k, by - k * 0.7), (bx + k, by + k * 0.7)], 0);
+            draw::circle(surf, rgb(255, 190, 220), (bx as i32, by as i32), 1.max((r * 0.12) as i32), 0);
+        }
+        "shades" => {
+            draw::line(surf, rgb(25, 25, 35), (cx - r * 0.2, cy - r * 0.42), (cx + r * 0.2, cy - r * 0.34), 1.max((r * 0.1) as i32));
+            draw::rect_r(surf, rgb(25, 25, 35), (cx + r * 0.12, cy - r * 0.52, r * 0.78, r * 0.36), 0, 1.max((r * 0.12) as i32));
+            draw::line(surf, rgb(120, 130, 160), (cx + r * 0.25, cy - r * 0.44), (cx + r * 0.5, cy - r * 0.44), 1);
+        }
+        "crown" => {
+            let (bx, by) = (cx + r * 0.05, cy - r * 0.7);
+            let u = r * 0.1;
+            let pts = [
+                (bx - 4.0 * u, by),
+                (bx - 4.0 * u, by - 4.0 * u),
+                (bx - 2.0 * u, by - 2.0 * u),
+                (bx, by - 5.0 * u),
+                (bx + 2.0 * u, by - 2.0 * u),
+                (bx + 4.0 * u, by - 4.0 * u),
+                (bx + 4.0 * u, by),
+            ];
+            draw::polygon(surf, rgb(255, 214, 70), &pts, 0);
+            draw::polygon(surf, rgb(170, 120, 20), &pts, 1.max(u as i32));
+        }
+        _ => {}
+    }
+}
+
+/// `FlappyGame.skin_preview(s, rect, p, anim)` - der Vogel vor einem Stueck
+/// Himmel.
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, anim: f64) {
+    let side = (rect.w.min(rect.h) as f64 * 0.92) as i32;
+    let bx = Rect::new(0, 0, side, side).center_at(rect.center());
+    draw::rect_r(s, c3(THEMES[0][1]), bx, 0, 4.max(side / 8));
+    let r = 4.max((side as f64 * 0.24) as i32);
+    let wing = (anim * 6.0).sin() * r as f64 * 0.2;
+    let d = r * 3;
+    let mut surf = pg::surface_alpha(d, d);
+    draw_bird(&mut surf, (d / 2) as f64, (d / 2) as f64, r as f64, wing, p);
+    s.blr(&surf, surf.get_rect().center_at((bx.centerx() - r / 6, bx.centery())));
+}
 
 fn c3(c: C3) -> Color {
     rgb(c.0, c.1, c.2)
@@ -103,6 +202,8 @@ pub struct FlappyGame {
     start_rect: Rect,
     clouds: Vec<Cloud>,
     coins: i64,
+    /// Skin-Shop: durchflogene Roehren (`_earn_pipes`).
+    earn_pipes: i64,
     bird_y: f64,
     bird_v: f64,
     bird_a: f64,
@@ -144,6 +245,7 @@ impl FlappyGame {
             start_rect: z,
             clouds: Vec::new(),
             coins: 0,
+            earn_pipes: 0,
             bird_y: 0.0,
             bird_v: 0.0,
             bird_a: 0.0,
@@ -197,6 +299,7 @@ impl FlappyGame {
     fn new_game(&mut self) {
         self.b.score = 0;
         self.coins = 0;
+        self.earn_pipes = 0; // Skin-Shop: durchflogene Roehren
         self.b.game_over = false;
         self.bird_y = self.b.height as f64 * 0.45;
         self.bird_v = 0.0;
@@ -317,6 +420,10 @@ impl FlappyGame {
             if !self.pipes[i].passed && self.pipes[i].x + half < self.bird_x {
                 self.pipes[i].passed = true;
                 self.b.score += 1;
+                self.earn_pipes += 1;
+                if self.earn_pipes % EARN_PIPES == 0 {
+                    self.b.earn(1, 0); // Skin-Shop: 1 Feder je 3 Roehren
+                }
                 self.b.play_sound("point");
             }
         }
@@ -356,6 +463,7 @@ impl FlappyGame {
                 if pk.coin {
                     self.coins += 1;
                     self.b.score += 2;
+                    self.b.earn(1, 0); // Skin-Shop: Muenze = 1 Feder
                     self.b.play_sound("eat");
                 } else {
                     self.shield = true;
@@ -386,6 +494,9 @@ impl FlappyGame {
     fn finish(&mut self) {
         self.b.game_over = true;
         self.b.ach_event("flappy_gold", Some(self.b.score));
+        if let Some((medal, _)) = self.medal() {
+            self.b.earn(earn_medal(medal), 0); // Skin-Shop: Federn je Medaille
+        }
         self.new_best = self.b.score > self.highscore;
         self.highscore = self.highscore.max(self.b.score);
         self.over_t = self.anim_t;
@@ -528,19 +639,7 @@ impl FlappyGame {
     fn bird_surface(&self, r: f64, wing: f64) -> Surface {
         let d = (r * 3.0) as i32;
         let mut surf = pg::surface_alpha(d, d);
-        let (cx, cy) = ((d / 2) as f64, (d / 2) as f64);
-        draw::polygon(&mut surf, rgb(235, 180, 50), &[(cx - r, cy), (cx - r * 1.5, cy - r * 0.5), (cx - r * 1.5, cy + r * 0.5)], 0);
-        draw::ellipse(&mut surf, rgb(250, 205, 60), (cx - r, cy - r * 0.85, r * 2.0, r * 1.7), 0);
-        draw::ellipse(&mut surf, rgb(255, 240, 200), (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9), 0);
-        draw::ellipse(&mut surf, rgb(230, 180, 60), (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6), 0);
-        draw::circle(&mut surf, rgb(255, 255, 255), ((cx + r * 0.45) as i32, (cy - r * 0.32) as i32), (r * 0.32) as i32, 0);
-        draw::circle(&mut surf, rgb(25, 25, 35), ((cx + r * 0.55) as i32, (cy - r * 0.32) as i32), (r * 0.15) as i32, 0);
-        draw::polygon(
-            &mut surf,
-            rgb(250, 150, 40),
-            &[(cx + r * 0.75, cy - r * 0.1), (cx + r * 1.35, cy), (cx + r * 0.75, cy + r * 0.25)],
-            0,
-        );
+        draw_bird(&mut surf, (d / 2) as f64, (d / 2) as f64, r, wing, self.b.skin(0));
         surf
     }
 

@@ -9,9 +9,12 @@
 //! die Wiedergabe-Methoden fuer den Replay-Screen.
 
 use pgz_core::replay::{self, rnd, Recorder};
+use pgz_core::skins::Skin;
 use pgz_core::store;
 use pgz_engine::prelude::*;
 use serde_json::{json, Map, Value};
+
+use crate::skinprev::col;
 
 const COL_LANE: Color = Color::rgb(206, 164, 104);
 const COL_BOARD: Color = Color::rgb(196, 152, 96);
@@ -148,6 +151,63 @@ fn score_frames(rolls: &[i64]) -> Vec<Option<i64>> {
         }
     }
     out
+}
+
+/// `draw_skin_bowl(s, px, py, r, sk, roll)` - Bowlingkugel (Radius r) mit
+/// Muster (skins.py "bowling"); Muster und Loecher drehen mit `roll`.
+fn draw_skin_bowl(s: &mut Surface, px: f64, py_: f64, r: i32, sk: Skin, roll: f64) {
+    let ball = col(sk, "ball", COL_BALL);
+    let rf = r as f64;
+    draw::circle(s, ball, (px as i32, py_ as i32), r, 0);
+    let pat = sk.text("pat", "plain");
+    let pc = if sk.has("pc") { col(sk, "pc", ball) } else { ball };
+    if r >= 6 && pat != "plain" {
+        match pat {
+            "marble" => {
+                for k in 0..3 {
+                    let a = roll + k as f64 * 2.1 + 0.9;
+                    let p1 = ((px + a.cos() * rf * 0.2) as i32, (py_ + a.sin() * rf * 0.12) as i32);
+                    let p2 = ((px + (a + 0.8).cos() * rf * 0.8) as i32, (py_ + (a + 0.8).sin() * rf * 0.5) as i32);
+                    draw::line(s, pc, p1, p2, 1.max(r / 6));
+                }
+            }
+            "swirl" => {
+                let c = ((px + roll.cos() * rf * 0.15) as i32, (py_ + roll.sin() * rf * 0.1) as i32);
+                draw::circle(s, pc, c, (rf * 0.55) as i32, 1.max(r / 7));
+            }
+            "stars" => {
+                for k in 0..5 {
+                    let a = roll + k as f64 * 1.26;
+                    draw::circle(s, pc, ((px + a.cos() * rf * 0.6) as i32, (py_ + a.sin() * rf * 0.36) as i32), 1.max(r / 8), 0);
+                }
+            }
+            "spots" => {
+                for k in 0..3 {
+                    let a = roll + k as f64 * 2.1 + 1.0;
+                    draw::circle(s, pc, ((px + a.cos() * rf * 0.55) as i32, (py_ + a.sin() * rf * 0.33) as i32), 1.max(r / 4), 0);
+                }
+            }
+            _ => {}
+        }
+    }
+    draw::circle(s, col(sk, "hi", COL_BALL_HI), ((px - rf * 0.35) as i32, (py_ - rf * 0.35) as i32), 1.max((rf * 0.32) as i32), 0);
+    // Fingerloecher rotieren mit dem Ball
+    if r >= 6 {
+        let hole = col(sk, "hole", rgb(18, 22, 60));
+        for k in 0..3 {
+            let a = roll + k as f64 * 2.1;
+            let hx = px + a.cos() * rf * 0.45;
+            let hy = py_ + a.sin() * rf * 0.45 * 0.6;
+            draw::circle(s, hole, (hx as i32, hy as i32), 1.max((rf * 0.14) as i32), 0);
+        }
+    }
+}
+
+/// `BowlingGame.skin_preview(s, rect, p, anim)` - die Kugel mit Muster und
+/// Fingerloechern.
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+    let r = 6.max((rect.w.min(rect.h) as f64 * 0.36) as i32);
+    draw_skin_bowl(s, rect.centerx() as f64, rect.centery() as f64, r, p, 0.6);
 }
 
 fn total_score(rolls: &[i64]) -> i64 {
@@ -653,6 +713,7 @@ impl BowlingGame {
         let strike = knocked == 10 && self.pins_before == 10;
         let spare = !strike && standing == 0;
         let key = if strike {
+            self.b.earn(3, self.player); // Skin-Shop: Strike = 3 Kegel
             self.strike_run += 1;
             self.b.play_sound("win");
             if self.strike_run >= 3 {
@@ -660,6 +721,7 @@ impl BowlingGame {
             }
             "bowl.strike"
         } else if spare {
+            self.b.earn(2, self.player); // Skin-Shop: Spare = 2 Kegel
             self.strike_run = 0;
             self.b.play_sound("level");
             "bowl.spare"
@@ -771,9 +833,15 @@ impl BowlingGame {
         } else {
             self.b.report_result(fin >= 100);
         }
+        for seat in 0..self.players {
+            // Skin-Shop: Punkte // 30
+            let n = py::fdiv(total_score(&self.rolls[seat]), 30);
+            self.b.earn(n, seat);
+        }
         if let Some(mut r) = self.rec.take() {
             let mut meta = Map::new();
             meta.insert("score".into(), json!(fin));
+            meta.insert("sk".into(), self.b.replay_skin_json());
             self.replay = r.result(&t(&format!("bowl.diff.{}", self.diff)), &tf("bowl.final", &[("n", &fin.to_string())]), meta);
         }
         self.state = State::Over;
@@ -1017,16 +1085,7 @@ impl BowlingGame {
         let rf = r as f64;
         let sh = self.project(b.x, b.y, 0.0);
         draw::ellipse(s, rgb(120, 96, 60), (sh.0 - rf, sh.1 - rf * 0.4, rf * 2.0, rf * 0.8), 0);
-        draw::circle(s, COL_BALL, (px as i32, py_ as i32), r, 0);
-        draw::circle(s, COL_BALL_HI, ((px - rf * 0.35) as i32, (py_ - rf * 0.35) as i32), 1.max((rf * 0.32) as i32), 0);
-        if r >= 6 {
-            for k in 0..3 {
-                let a = b.roll + k as f64 * 2.1;
-                let hx = px + a.cos() * rf * 0.45;
-                let hy = py_ + a.sin() * rf * 0.45 * 0.6;
-                draw::circle(s, rgb(18, 22, 60), (hx as i32, hy as i32), 1.max((rf * 0.14) as i32), 0);
-            }
-        }
+        draw_skin_bowl(s, px, py_, r, self.b.skin(self.player), b.roll);
     }
 
     fn draw_controls(&self, s: &mut Surface) {
@@ -1035,7 +1094,8 @@ impl BowlingGame {
         let x0 = pos * (LW / 2.0 - BALL_R - 1.0);
         let p0 = self.project(x0, 0.0, 0.0);
         let r = 3.max((BALL_R * p0.2) as i32);
-        draw::circle(s, COL_BALL, (p0.0 as i32, (p0.1 - r as f64) as i32), r, 0);
+        let sk = self.b.skin(self.player);
+        draw::circle(s, col(sk, "ball", COL_BALL), (p0.0 as i32, (p0.1 - r as f64) as i32), r, 0);
         if self.guide && self.step >= 1 {
             let ang = py::radians(aim * 4.2);
             let mut pts = Vec::with_capacity(46);

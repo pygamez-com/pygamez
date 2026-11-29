@@ -63,6 +63,32 @@
   const GLYPH_LINE = { 1: "♙︎", 2: "♘︎", 3: "♗︎", 4: "♖︎", 5: "♕︎", 6: "♔︎" };
   const PIECE_FAMILY = '"Segoe UI Symbol", "DejaVu Sans", "Arial Unicode MS", "Noto Sans Symbols 2", FreeSerif, serif';
 
+  // Skin-Shop (skins.py "chess"): Brett- und Figurenfarben.
+  const SKIN_FALLBACK = { light: COL_LIGHT, dark: COL_DARK, plate: COL_PLATE, coord: COL_COORD, white: COL_WHITE, black: COL_BLACK };
+
+  /** Figur p (Typ | Farbe << 3) als Canvas der Größe size im Skin sk (ps = Pixelfaktor) - wie chess_draw.piece_surface. */
+  function pieceCanvas(p, size, sk, ps) {
+    const c = ui.makeCanvas(size * ps, size * ps);
+    const x = c.getContext("2d");
+    x.scale(ps, ps);
+    const px = Math.max(8, Math.floor(size * 0.8));
+    x.font = px + "px " + PIECE_FAMILY;
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    const typ = p & 7, white = !(p >> 3);
+    const cx = size / 2, cy = size / 2 + size * 0.05;
+    const o = Math.max(1, size / 36);
+    x.fillStyle = "rgba(0,0,0,0.27)";
+    x.fillText(GLYPH_FILL[typ], cx + o + 1, cy + o * 2);
+    x.fillStyle = ui.col(COL_OUTLINE);
+    for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) x.fillText(GLYPH_FILL[typ], cx + ox, cy + oy);
+    x.fillStyle = ui.col(white ? sk.white : sk.black);
+    x.fillText(GLYPH_FILL[typ], cx, cy);
+    x.fillStyle = ui.col(white ? COL_OUTLINE : [118, 110, 122]);
+    x.fillText(GLYPH_LINE[typ], cx, cy);
+    return c;
+  }
+
   // ----------------------------------------------------------------- Zustände
   const SETUP = "setup", PLAY = "play", OVER = "over", PUZ_MENU = "puz_menu", PUZ = "puz";
   const DIFFS = ["lvl0", "lvl1", "lvl2", "lvl3", "lvl4", "lvl5"];
@@ -100,6 +126,25 @@
   }
 
   class ChessGame extends PG.Game {
+    /** Skin-Shop: Brett- und Figurenfarben (skins.py "chess"). */
+    csk() {
+      const sk = this.skin();
+      return sk && sk.light ? sk : SKIN_FALLBACK;
+    }
+
+    /** Shop-Vorschau: zwei Felder mit weißem König und schwarzer Dame. */
+    static skinPreview(ctx, rect, sk, anim) {
+      const c = Math.max(8, Math.trunc(Math.min(rect.w / 2.3, rect.h * 0.92)));
+      const x0 = rect.centerx - c;
+      const y0 = rect.centery - Math.floor(c / 2);
+      draw.rect(ctx, sk.plate, [x0 - 3, y0 - 3, 2 * c + 6, c + 6], 0, 4);
+      draw.rect(ctx, sk.light, [x0, y0, c, c]);
+      draw.rect(ctx, sk.dark, [x0 + c, y0, c, c]);
+      const ps = Math.max(1, Math.min(3, (PG.app && PG.app.pixelScale) || 1));
+      ctx.drawImage(pieceCanvas(E.KING, c, sk, ps), x0, y0, c, c);
+      ctx.drawImage(pieceCanvas(8 | E.QUEEN, c, sk, ps), x0 + c, y0, c, c);
+    }
+
     get showHighscoreBanner() {
       return this.mode === "single";
     }
@@ -953,9 +998,12 @@
           this.reportResult(true);
           this.achEvent("chess_win");
           if (this.diff === 5) this.achEvent("chess_master");
+          this.earn(5 * (this.diff + 1)); // Skin-Shop: Bauern
         }
         this.playSound("win");
       } else if (winner === null) {
+        // Skin-Shop: Remis gegen die KI (erst nach 30 Halbzügen).
+        if (!this.assisted && this.moves.length >= 30) this.earn(2);
         this.playSound("select");
       } else {
         this.reportResult(false);
@@ -1332,6 +1380,7 @@
       if (!this.puzShown && !this.puzSolved.has(pid)) {
         this.puzSolved.add(pid);
         this.puzSaveProgress();
+        this.earn(3); // Skin-Shop: neues Rätsel
         this.achEvent("chess_puzzles", this.puzSolved.size);
       }
       this.playSound("win");
@@ -1413,28 +1462,12 @@
 
     pieceSprite(p, size) {
       const ps = this.pixelScale();
-      const key = p + "|" + size + "|" + ps;
+      const sk = this.csk();
+      const key = p + "|" + size + "|" + ps + "|" + sk.white.join(",") + "|" + sk.black.join(",");
       let c = this.pieceCache.get(key);
       if (c) return c;
       if (this.pieceCache.size > 200) this.pieceCache.clear();
-      c = ui.makeCanvas(size * ps, size * ps);
-      const x = c.getContext("2d");
-      x.scale(ps, ps);
-      const px = Math.max(8, Math.floor(size * 0.8));
-      x.font = px + "px " + PIECE_FAMILY;
-      x.textAlign = "center";
-      x.textBaseline = "middle";
-      const typ = p & 7, white = !(p >> 3);
-      const cx = size / 2, cy = size / 2 + size * 0.05;
-      const o = Math.max(1, size / 36);
-      x.fillStyle = "rgba(0,0,0,0.27)";
-      x.fillText(GLYPH_FILL[typ], cx + o + 1, cy + o * 2);
-      x.fillStyle = ui.col(COL_OUTLINE);
-      for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) x.fillText(GLYPH_FILL[typ], cx + ox, cy + oy);
-      x.fillStyle = ui.col(white ? COL_WHITE : COL_BLACK);
-      x.fillText(GLYPH_FILL[typ], cx, cy);
-      x.fillStyle = ui.col(white ? COL_OUTLINE : [118, 110, 122]);
-      x.fillText(GLYPH_LINE[typ], cx, cy);
+      c = pieceCanvas(p, size, sk, ps);
       this.pieceCache.set(key, c);
       return c;
     }
@@ -1451,30 +1484,31 @@
 
     boardSurface() {
       const ps = this.pixelScale();
-      const key = [this.cell, this.frame, this.viewBlack, ps, this.accent.join(",")].join("|");
+      const sk = this.csk();
+      const key = [this.cell, this.frame, this.viewBlack, ps, this.accent.join(","), this.skinId()].join("|");
       if (this.boardCache && this.boardKey === key) return this.boardCache;
       const pw = this.plate.w;
       const c = ui.makeCanvas(pw * ps, pw * ps);
       const x = c.getContext("2d");
       x.scale(ps, ps);
       const rad = Math.max(6, Math.floor(this.frame / 2));
-      draw.rect(x, COL_PLATE, [0, 0, pw, pw], 0, rad);
-      draw.rect(x, ui.mix(COL_PLATE, this.accent, 0.5), [0, 0, pw, pw], 1, rad);
+      draw.rect(x, sk.plate, [0, 0, pw, pw], 0, rad);
+      draw.rect(x, ui.mix(sk.plate, this.accent, 0.5), [0, 0, pw, pw], 1, rad);
       const f = this.frame, cell = this.cell;
       for (let dr = 0; dr < 8; dr++) {
         for (let dc = 0; dc < 8; dc++) {
           const sq = this.dispToSq(dr, dc);
           const light = ((sq >> 4) + (sq & 7)) % 2 === 1;
-          draw.rect(x, light ? COL_LIGHT : COL_DARK, [f + dc * cell, f + dr * cell, cell, cell]);
+          draw.rect(x, light ? sk.light : sk.dark, [f + dc * cell, f + dr * cell, cell, cell]);
         }
       }
-      draw.rect(x, ui.mix(COL_PLATE, [0, 0, 0], 0.4), [f - 1, f - 1, 8 * cell + 2, 8 * cell + 2], 1);
+      draw.rect(x, ui.mix(sk.plate, [0, 0, 0], 0.4), [f - 1, f - 1, 8 * cell + 2, 8 * cell + 2], 1);
       const cf = ui.font(Math.max(9, Math.floor(f * 0.62)), true);
       for (let i = 0; i < 8; i++) {
         const fileCh = this.viewBlack ? E.FILES[7 - i] : E.FILES[i];
-        ui.text(x, fileCh, f + i * cell + cell / 2, f + 8 * cell + f / 2, cf, COL_COORD, "center");
+        ui.text(x, fileCh, f + i * cell + cell / 2, f + 8 * cell + f / 2, cf, sk.coord, "center");
         const rankCh = this.viewBlack ? String(i + 1) : String(8 - i);
-        ui.text(x, rankCh, f / 2, f + i * cell + cell / 2, cf, COL_COORD, "center");
+        ui.text(x, rankCh, f / 2, f + i * cell + cell / 2, cf, sk.coord, "center");
       }
       this.boardCache = c;
       this.boardKey = key;
@@ -1618,7 +1652,7 @@
       const pad = 8;
       const cy1 = rect.y + pad + this.small.height / 2;
       const dot = Math.max(5, Math.floor(this.small.height / 3));
-      draw.circle(ctx, color === E.WHITE ? COL_WHITE : COL_BLACK, [rect.x + pad + dot, cy1], dot);
+      draw.circle(ctx, color === E.WHITE ? this.csk().white : this.csk().black, [rect.x + pad + dot, cy1], dot);
       draw.circle(ctx, ui.BORDER_LIGHT, [rect.x + pad + dot, cy1], dot, 1);
       let clockW = 0;
       if (this.clock) {
@@ -2061,7 +2095,7 @@
       y += 6;
       const color = this.puzPlayer === E.WHITE ? t("chess.white") : t("chess.black");
       const dot = Math.max(5, Math.floor(this.small.height / 3));
-      draw.circle(ctx, this.puzPlayer === E.WHITE ? COL_WHITE : COL_BLACK, [x + dot, y + this.small.height / 2], dot);
+      draw.circle(ctx, this.puzPlayer === E.WHITE ? this.csk().white : this.csk().black, [x + dot, y + this.small.height / 2], dot);
       draw.circle(ctx, ui.BORDER_LIGHT, [x + dot, y + this.small.height / 2], dot, 1);
       const you = t("chess.puz.you_play", { color });
       const yf = this.fit(you, wmax - 2 * dot - 6, this.small, this.tiny);

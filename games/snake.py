@@ -134,6 +134,47 @@ SNAKE_COLORS = [
 # Boost-Glow-Farbe je Schlange
 BOOST_GLOW = [(150, 255, 190), (170, 210, 255)]
 
+# Skin-Shop (skins.py): Farbfolge des Regenbogen-Musters (vom Kopf aus) und
+# Glanzwelle des Gold-Musters (Anteil der Glanzfarbe je Segment).
+SKIN_RAINBOW = [(255, 80, 80), (255, 150, 60), (255, 220, 60), (120, 220, 80),
+                (60, 200, 200), (80, 130, 255), (170, 100, 240), (240, 90, 200)]
+SKIN_GOLD_WAVE = [0, 20, 45, 70, 45, 20]          # Prozent
+
+
+def skin_segment_color(sk, body, head, i, n):
+    """Farbe des Segments i (0 = Schwanz, n-1 = Kopf) für einen Skin.
+
+    "plain" ist der bisherige Verlauf vom Kopf (hell) zum Schwanz (dunkler) -
+    zur angezeigten Kopffarbe ("mix": "shown", Standard-Skin wie bisher) oder
+    zur Kopffarbe des Skins; die Muster legen sich darüber: "stripes" (jedes
+    dritte Segment in der Zweitfarbe), "rainbow" (Farbfolge vom Kopf aus),
+    "gold" (wandernde Glanzwelle). Web/Rust rechnen bitgleich.
+    """
+    if i == n - 1:
+        return head
+    t = i / max(1, n - 1)
+    tip = head if sk.get("mix") == "shown" else tuple(sk.get("head", head))
+    col = tuple(int(k + (c - k) * (1 - t * 0.5)) for k, c in zip(tip, body))
+    pat = sk.get("pat", "plain")
+    k = n - 1 - i                                   # Abstand zum Kopf
+    if pat == "stripes":
+        if k % 3 == 0:
+            alt = sk.get("alt", body)
+            col = tuple((a * 3 + c) // 4 for a, c in zip(alt, col))
+    elif pat == "rainbow":
+        col = SKIN_RAINBOW[(k - 1) % len(SKIN_RAINBOW)]
+    elif pat == "gold":
+        w = SKIN_GOLD_WAVE[k % len(SKIN_GOLD_WAVE)]
+        alt = sk.get("alt", body)
+        col = tuple((c * (100 - w) + a * w) // 100 for a, c in zip(alt, col))
+    return col
+
+
+_SKIN_FALLBACK = [{"body": SNAKE_COLORS[0][0], "head": SNAKE_COLORS[0][1], "pat": "plain",
+                   "mix": "shown"},
+                  {"body": SNAKE_COLORS[1][0], "head": SNAKE_COLORS[1][1], "pat": "plain",
+                   "mix": "shown"}]
+
 # Portalfarben (Paare)
 PORTAL_COLORS = [(255, 140, 60), (180, 120, 255), (90, 220, 220)]
 
@@ -1034,7 +1075,7 @@ class SnakeGame(Game):
                 continue
             if i in tot:
                 sn.alive = False
-                self._spawn_particles(sn.body[-1], SNAKE_COLORS[i % 2][1], 12)
+                self._spawn_particles(sn.body[-1], self._skin_head(i), 12)
                 if self.view3d_active:
                     self._shake = 0.6            # Kamera-Wackler beim Crash
                 continue
@@ -1086,6 +1127,7 @@ class SnakeGame(Game):
             self.ach_event("snake_long")
         sn.stamina = min(STAMINA_MAX, sn.stamina + 0.12)
         sn.apples += gain
+        self.earn(gain, self._seat_of(sn))         # Skin-Shop: Äpfel
         if self.multiplayer:
             sn.score += gain * 10
         else:
@@ -1101,6 +1143,7 @@ class SnakeGame(Game):
         sn.stamina = STAMINA_MAX
         bonus = 3
         sn.apples += bonus
+        self.earn(5, self._seat_of(sn))            # Skin-Shop: Goldapfel = 5
         if self.multiplayer:
             sn.score += 50
         else:
@@ -1110,6 +1153,13 @@ class SnakeGame(Game):
         self._spawn_particles(sn.body[-1], COL_GOLD, 16)
         self.play_sound("point")
         self.rumble(80)
+
+    def _seat_of(self, sn):
+        """Sitzplatz (0/1) einer Schlange."""
+        for i, other in enumerate(self.snakes):
+            if other is sn:
+                return i % 2
+        return 0
 
     def _score_multiplier(self):
         """Punkte-Multiplikator: Competitive nutzt das Level, sonst Prestige."""
@@ -1460,7 +1510,8 @@ class SnakeGame(Game):
         self.replay = self.rec.result(
             title=i18n.t("snake.mode." + self.mode_key),
             sub=sub, score=self.score,
-            winner=-1 if self.winner is None else self.winner)
+            winner=-1 if self.winner is None else self.winner,
+            sk=self.replay_skin_ids())
         self.rec = None
 
     def _open_replay(self):
@@ -2044,18 +2095,55 @@ class SnakeGame(Game):
             self._draw_fx_ring(s, e["cell"], int(CELL * 0.32 + CELL * 0.5 * p),
                                COL_FOOD, int(150 * (1.0 - p)))
 
+    # Pfad der Vorschau-Schlange im Shop (Zellen, Schwanz -> Kopf).
+    _PREVIEW_PATH = [(0, 1), (1, 1), (2, 1), (3, 1), (3, 0), (4, 0), (5, 0)]
+
+    @classmethod
+    def skin_preview(cls, s, rect, p, anim):
+        """Shop-Vorschau: ein Stück Schlange mit dem Kopf des Spielers."""
+        path = cls._PREVIEW_PATH
+        c = max(4, int(min(rect.w / 6.4, rect.h / 2.6)))
+        ox = rect.centerx - 3 * c
+        oy = rect.centery - c
+        n = len(path)
+        head = ngb.head_color()
+        body = tuple(p["body"])
+        rad = max(1, c * 5 // CELL)
+        for i, (x, y) in enumerate(path):
+            col = skin_segment_color(p, body, head, i, n)
+            pygame.draw.rect(s, col, (ox + x * c + 1, oy + y * c + 1, c - 2, c - 2),
+                             border_radius=rad)
+        hx, hy = path[-1]
+        cx, cy = ox + hx * c + c / 2, oy + hy * c + c / 2
+        er = max(1, c * 3 // CELL)
+        for sign in (-1, 1):
+            ex, ey = cx + c * 3 / CELL, cy + sign * c * 4 / CELL
+            pygame.draw.circle(s, (250, 250, 250), (int(ex), int(ey)), er)
+            pygame.draw.circle(s, (20, 20, 30), (int(ex + c * 1.5 / CELL), int(ey)),
+                               max(1, er // 3))
+
+    def _snake_skin(self, idx):
+        """Skin-Parameter einer Schlange (Skin-Shop; Spieler 2 eigener Sitz)."""
+        return self.skin(idx % 2) or _SKIN_FALLBACK[idx % 2]
+
+    def _skin_head(self, idx):
+        """Kennfarbe einer Schlange für HUD/Partikel (Kopffarbe des Skins)."""
+        return tuple(self._snake_skin(idx)["head"])
+
     def _head_color(self, idx):
         """Kopffarbe einer Schlange. Spieler 1 nutzt die NGB-Personalisierung."""
         if idx == 0:
             return ngb.head_color()
-        return SNAKE_COLORS[idx % len(SNAKE_COLORS)][1]
+        return tuple(self._snake_skin(idx)["head"])
 
     def _draw_snake(self, s, sn, idx):
-        körper, kopf = SNAKE_COLORS[idx % len(SNAKE_COLORS)]
+        sk = self._snake_skin(idx)
+        körper = tuple(sk["body"])
         kopf = self._head_color(idx)
         if not sn.alive:
             körper = tuple(c // 2 for c in körper)
             kopf = körper
+            sk = {"pat": "plain"}
 
         n = len(sn.body)
         # Boost-Glow um den Kopf
@@ -2069,14 +2157,8 @@ class SnakeGame(Game):
                           hy * CELL + CELL // 2 - CELL * 3 // 2))
 
         for i, (x, y) in enumerate(sn.body):
-            is_head = (i == n - 1)
-            if is_head:
-                farbe = kopf
-            else:
-                # sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler)
-                t = i / max(1, n - 1)
-                farbe = tuple(int(k + (c - k) * (1 - t * 0.5))
-                              for k, c in zip(kopf, körper))
+            # sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler) + Muster
+            farbe = skin_segment_color(sk, körper, kopf, i, n)
             pygame.draw.rect(s, farbe,
                              (x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2),
                              border_radius=5)
@@ -2322,20 +2404,20 @@ class SnakeGame(Game):
 
     def _add_snake3d(self, items, sn, idx):
         """Die Schlange als Kette aus Quadern (Kopf größer und heller)."""
-        col_body, col_head = SNAKE_COLORS[idx % len(SNAKE_COLORS)]
+        sk = self._snake_skin(idx)
+        col_body = tuple(sk["body"])
         col_head = self._head_color(idx)
         if not sn.alive:
             col_body = tuple(c // 2 for c in col_body)
             col_head = col_body
+            sk = {"pat": "plain"}
         cells = self._interp_cells(sn)
         n = len(cells)
         for k, (gx, gz) in enumerate(cells):
+            farbe = skin_segment_color(sk, col_body, col_head, k, n)
             if k == n - 1:                           # Kopf
-                farbe, w, h = col_head, 0.92, 0.78
+                w, h = 0.92, 0.78
             else:
-                t = k / max(1, n - 1)
-                farbe = tuple(int(kc + (bc - kc) * (1 - t * 0.5))
-                              for kc, bc in zip(col_head, col_body))
                 w, h = 0.8, 0.58
             self._add_box(items, gx, gz, w, h, farbe,
                           tuple(c // 3 for c in farbe))
@@ -2499,9 +2581,9 @@ class SnakeGame(Game):
         if self.multiplayer:
             # Profilnamen statt "P1"/"P2" (in den Ecken knapp -> gekürzt).
             p1 = self.font.render(f"{self.pname(0)[:6]}: {self.snakes[0].score}",
-                                  True, SNAKE_COLORS[0][1])
+                                  True, self._skin_head(0))
             p2 = self.font.render(f"{self.pname(1)[:6]}: {self.snakes[1].score}",
-                                  True, SNAKE_COLORS[1][1])
+                                  True, self._skin_head(1))
             s.blit(p1, (10, 8))
             s.blit(p2, (self.width - p2.get_width() - 10, 8))
             self._draw_boost_bar(10, self.height - 22, 150, self.snakes[0], 0)
@@ -2709,7 +2791,7 @@ class SnakeGame(Game):
             else:
                 text = i18n.t("common.player_wins_name",
                               name=self.pname(self.winner)[:10])
-                farbe = SNAKE_COLORS[self.winner][1]
+                farbe = self._skin_head(self.winner)
             self.draw_center_text(text, self.big_font, farbe, -30)
             a0, a1 = self.snakes[0].apples, self.snakes[1].apples
             self.draw_center_text(i18n.t("snake.apples_pp", a0=a0, a1=a1),

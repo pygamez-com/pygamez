@@ -11,7 +11,7 @@
 //! | Variable | Wirkung |
 //! |---|---|
 //! | `PYGAMEZ_SHOT` | Zieldatei; mit `PYGAMEZ_GAME=all` ein Ordner |
-//! | `PYGAMEZ_SCREEN` | `menu`, `options`, `language`, `welcome`, `pregame:<spiel>`, `matches:<spiel>[:all]` |
+//! | `PYGAMEZ_SCREEN` | `menu`, `options`, `language`, `welcome`, `pregame:<spiel>`, `matches:<spiel>[:all]`, `shop:<spiel>` |
 //! | `PYGAMEZ_GAME` | Spiel-Schluessel oder `all` |
 //! | `PYGAMEZ_MODE` | Modus des Spiels (Standard `single`) |
 //! | `PYGAMEZ_THEME` / `PYGAMEZ_LANG` | Design / Sprache |
@@ -480,6 +480,14 @@ fn pruefstand() {
                     app.show_screen(Box::new(s));
                 }
                 "pregame" => shell::post(Cmd::PreGame(arg.unwrap_or_default())),
+                "shop" => {
+                    // shop:<spiel> - Skin-Shop wie vergleich.py (ohne Rueckweg)
+                    let arg = arg.unwrap_or_default();
+                    if let Some(info) = app.games.iter().find(|g| g.key == arg).copied() {
+                        let s = screens::shop::ShopScreen::new(app.menu_base(), info, None);
+                        app.show_screen(Box::new(s));
+                    }
+                }
                 "matches" => {
                     // matches:<spiel>[:reiter] - wie vergleich.py (ohne Rueckweg)
                     let arg = arg.unwrap_or_default();

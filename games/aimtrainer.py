@@ -108,6 +108,61 @@ def _dir_from(yaw, pitch):
     return (math.sin(yaw) * cp, math.sin(pitch), math.cos(yaw) * cp)
 
 
+# ----- Skin-Shop: Fadenkreuz -------------------------------------------------
+# Skin-Shop: 1 Ring je 10 Treffer, Genauigkeit >= 80 % (ab 20 Schüssen) +3.
+EARN_HITS = 10
+EARN_ACC = 3
+
+
+def draw_crosshair(s, cx, cy, shape, col, kick=0.0, scale=1.0):
+    """Zeichnet das Fadenkreuz eines Skins (skins.py "aim") um (cx, cy).
+
+    shape: cross (bisheriger Look) / dot / circle / tee / gap / ring;
+    kick (0..1) spreizt die Arme beim Rückstoß, scale vergrößert für die
+    Shop-Vorschau.
+    """
+    ext = int(4 * kick * scale)
+    w = max(1, int(round(2 * scale)))
+    dot = max(1, int(round(2 * scale)))
+
+    def arms(gap, arm, dirs=((1, 0), (-1, 0), (0, 1), (0, -1))):
+        for dx, dy in dirs:
+            pygame.draw.line(s, col, (cx + dx * gap, cy + dy * gap),
+                             (cx + dx * (gap + arm), cy + dy * (gap + arm)), w)
+
+    def faint_ring(r, alpha=120):
+        size = 2 * r + 2
+        ring = pygame.Surface((size, size), pygame.SRCALPHA)
+        pygame.draw.circle(ring, (*col, alpha), (r + 1, r + 1), r, max(1, w // 2))
+        s.blit(ring, (cx - r - 1, cy - r - 1))
+
+    if shape == "dot":
+        r = max(2, int(round(3 * scale))) + ext // 2
+        pygame.draw.circle(s, (10, 10, 14), (cx, cy), r + max(1, w // 2))
+        pygame.draw.circle(s, col, (cx, cy), r)
+    elif shape == "circle":
+        r = int(round(9 * scale)) + ext
+        pygame.draw.circle(s, col, (cx, cy), r, w)
+        pygame.draw.circle(s, col, (cx, cy), dot)
+    elif shape == "tee":
+        gap, arm = int(round(5 * scale)), int(round(9 * scale)) + ext
+        arms(gap, arm, ((1, 0), (-1, 0), (0, 1)))
+        pygame.draw.circle(s, col, (cx, cy), dot)
+    elif shape == "gap":
+        gap, arm = int(round(8 * scale)) + ext, int(round(7 * scale))
+        arms(gap, arm)
+    elif shape == "ring":
+        r = int(round(8 * scale)) + ext
+        pygame.draw.circle(s, col, (cx, cy), r, w)
+        faint_ring(r + int(round(5 * scale)), 150)
+        pygame.draw.circle(s, col, (cx, cy), dot)
+    else:                               # "cross" - bisheriger Look
+        gap, arm = int(round(5 * scale)), int(round(9 * scale)) + ext
+        arms(gap, arm)
+        pygame.draw.circle(s, col, (cx, cy), dot)
+        faint_ring(int(round(14 * scale)))
+
+
 class AimTrainerGame(Game):
     name = "Aim Trainer"
     highscore_key = "aim"
@@ -115,6 +170,24 @@ class AimTrainerGame(Game):
 
     MODES = [("precision", "aim.mode.precision"), ("reflex", "aim.mode.reflex"),
              ("moving", "aim.mode.moving"), ("chill", "aim.mode.chill")]
+
+    @classmethod
+    def skin_preview(cls, s, rect, sk, anim):
+        """Shop-Vorschau: das Fadenkreuz groß vor einem Stück Sternenhimmel."""
+        th = THEMES["space"]
+        side = int(min(rect.w, rect.h) * 0.92)
+        box = pygame.Rect(0, 0, side, side)
+        box.center = rect.center
+        pygame.draw.rect(s, th["sky"][1], box, border_radius=max(4, side // 8))
+        rnd = random.Random(7)
+        for _ in range(14):
+            x = box.x + rnd.randint(4, max(5, side - 4))
+            y = box.y + rnd.randint(4, max(5, side - 4))
+            pygame.draw.circle(s, (150, 160, 200), (x, y), 1)
+        col = tuple(sk.get("col") or th["accent"])
+        kick = max(0.0, math.sin(anim * 2.2)) ** 6
+        draw_crosshair(s, box.centerx, box.centery, sk.get("shape", "cross"), col,
+                       kick=kick, scale=max(1.0, side / 34.0))
 
     # ===================================================== Aufbau / Reset
     def reset(self):
@@ -354,6 +427,8 @@ class AimTrainerGame(Game):
         # 100% Genauigkeit bei einer echten Sitzung (min. 20 Schüsse).
         if self.shots >= 20 and self.hits == self.shots:
             self.ach_event("aim_perfect")
+        if self.shots >= 20 and self.hits * 100 >= self.shots * 80:
+            self.earn(EARN_ACC)         # Skin-Shop: Genauigkeit >= 80 %
         self.game_over = True
         self.capture_mouse = False
         self.play_sound("win")
@@ -589,6 +664,8 @@ class AimTrainerGame(Game):
 
     def _register_hit(self, tg, pos, dist):
         self.hits += 1
+        if self.hits % EARN_HITS == 0:
+            self.earn(1)                # Skin-Shop: 1 Ring je 10 Treffer
         self.combo += 1
         self.max_combo = max(self.max_combo, self.combo)
         self.last_hit_t = self.play_t
@@ -1032,18 +1109,11 @@ class AimTrainerGame(Game):
 
     def _draw_crosshair(self, s):
         cx, cy = int(self._scx), int(self._scy)
-        col = self._theme()["accent"]
+        sk = self.skin()
+        col = tuple(sk.get("col") or self._theme()["accent"])
         if self._hitmark > 0:
-            col = (255, 255, 255)
-        ext = int(4 * self._kick)
-        gap, arm = 5, 9 + ext
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            pygame.draw.line(s, col, (cx + dx * gap, cy + dy * gap),
-                             (cx + dx * (gap + arm), cy + dy * (gap + arm)), 2)
-        pygame.draw.circle(s, col, (cx, cy), 2)
-        ring = pygame.Surface((30, 30), pygame.SRCALPHA)
-        pygame.draw.circle(ring, (*col, 120), (15, 15), 14, 1)
-        s.blit(ring, (cx - 15, cy - 15))
+            col = (255, 255, 255) if col != (255, 255, 255) else self._theme()["body"]
+        draw_crosshair(s, cx, cy, sk.get("shape", "cross"), col, kick=self._kick)
 
     # ----- HUD / Ergebnis ---------------------------------------------------------
 

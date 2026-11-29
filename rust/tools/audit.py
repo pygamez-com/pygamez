@@ -16,7 +16,9 @@ und Sprachen liegt:
 3. **Spieleliste**: Jedes portierte Spiel muss in ``defs.rs`` stehen
    (gleicher Highscore-Schlüssel wie in Python).
 4. **Erzeugte Datei**: ``defs.rs`` muss zu den Python-Quellen passen - sonst
-   hat jemand ``export_defs.py`` nach einer Änderung nicht laufen lassen.
+   hat jemand ``export_defs.py`` nach einer Änderung nicht laufen lassen
+   (auch der Skin-Katalog ``SKINS_JSON`` gegen ``skins.py`` samt Skin-Namen
+   und Währungen in allen Sprachen).
 5. **Umlaute**: Im Rust-Quelltext sollen Kommentare ohne Umlaute auskommen
    (Projektkonvention: ae/oe/ue), sichtbare Texte kommen aus den Sprachdateien.
 
@@ -224,6 +226,37 @@ def pruefe_defs_aktuell():
         melde("defs.rs kennt %s Spiele, Python hat %d - export_defs.py laufen lassen"
               % (m.group(1), len(ALL_GAMES)))
     print("  defs.rs: %d Spiele, %d Erfolge" % (len(ALL_GAMES), len(achievements.all_defs())))
+
+    # Skin-Shops: der Katalog in defs.rs (SKINS_JSON) muss skins.py gleichen,
+    # und jeder Skin-Name/jede Waehrung muss in allen 14 Sprachen stehen.
+    import skins
+
+    def plain(v):
+        if isinstance(v, dict):
+            return {k: plain(x) for k, x in v.items()}
+        if isinstance(v, (list, tuple)):
+            return [plain(x) for x in v]
+        return v
+    m = re.search(r'SKINS_JSON: &str = r##"(.*?)"##;', text, re.S)
+    if not m:
+        melde("defs.rs hat keinen SKINS_JSON - export_defs.py laufen lassen")
+        return
+    roh = json.loads(m.group(1))
+    soll = {"games": list(skins.GAMES), "prices": list(skins.PRICES), "per_seat": list(skins.PER_SEAT),
+            "p2_look_id": skins.P2_LOOK_ID,
+            "p2_look": plain({g: {"look": look, "clash": list(clash)} for g, (look, clash) in skins.P2_LOOK.items()}),
+            "max_coins": skins.MAX_COINS, "catalog": plain(skins.CATALOG)}
+    if roh != soll:
+        melde("SKINS_JSON in defs.rs weicht von skins.py ab - export_defs.py laufen lassen")
+    sprachen = {code: load_lang(code) for code in CORE_LANGS + EXPANSION_LANGS}
+    keys = ["cur." + skins.currency(g) for g in skins.GAMES]
+    keys += ["skin.%s.%s" % (g, sid) for g in skins.GAMES for sid in skins.ids(g)]
+    for key in keys:
+        fehlt = [code for code, data in sprachen.items() if not data.get(key)]
+        if fehlt:
+            melde("Skin-Text %r fehlt in: %s" % (key, ", ".join(sorted(fehlt))))
+    print("  Skin-Katalog: %d Shop-Spiele, %d Skins, %d Texte je Sprache"
+          % (len(skins.GAMES), sum(len(skins.ids(g)) for g in skins.GAMES), len(keys)))
 
 
 def pruefe_umlaute():

@@ -383,6 +383,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Butik och skins",
+      "keywords": [
+        "butik",
+        "skins",
+        "valuta",
+        "köp",
+        "look",
+        "utseende",
+        "saldo"
+      ],
+      "sections": [
+        {
+          "h": "Översikt",
+          "body": [
+            "14 spel har en egen skinbutik med egen valuta - äpplen i Snake, ben i T-Rex Runner, skärvor i Geometry Dash och så vidare.",
+            "Valutan tjänar du bara i sitt spel och spenderar bara i spelets butik. Skins ändrar bara utseendet, aldrig själva spelet.",
+            "Spel med butik: Snake, Breakout, Tetris, Flappy Bird, 2048, Minröjare, Aim Trainer, T-Rex Runner, Damspel, Schack, Biljard, Minigolf, Bowling och Geometry Dash."
+          ]
+        },
+        {
+          "h": "Köpa & välja",
+          "body": [
+            "Knappen Butik på skärmen före spelet öppnar butiken: överst alla 8 skins med förhandsvisning, nederst ditt saldo och knappen Köp eller Välj.",
+            "- Pilar eller mus väljer, [Enter] köper eller väljer, [Esc] går tillbaka. Ett köpt skin tas på direkt.",
+            "- Priser: 30, 60, 100, 150, 225, 325 och 450. Det första skinnet (det gamla utseendet) är gratis, och i T-Rex Runner även de fyra gamla färgerna."
+          ]
+        },
+        {
+          "h": "Tjäna",
+          "body": [
+            "Vad som ger hur mycket står på spelets wikisida under Butik och skins - till exempel 1 äpple per äpple i Snake, 1 kristall per rad i Tetris eller 3/8/20 flaggor per vinst i Minröjare.",
+            "Intjäningen krediteras i slutet av en runda eller när du lämnar; vid game over visar en bricka hur mycket som tillkom.",
+            "I flerspelarläget tjänar varje profil för sig. Gästen tjänar inget och spelar med standardskinnet."
+          ]
+        },
+        {
+          "h": "Flerspelare, repriser & sparande",
+          "body": [
+            "Snake, Tetris, Minigolf och Bowling visar varje spelare sitt eget skin; bräd- och bordsspel visar spelare 1:s skin.",
+            "Repriser visar skinnet de spelades in med - äldre repriser standarden.",
+            "Saldo och skins hör till profilen (mem.json, avsnittet skins). Fyra prestationer belönar samlandet: Ny stil, Modemedveten, Garderob och Stilikon."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Prestationer, sällsynthet och nivå",
@@ -544,6 +592,14 @@
             "- Med omslag aktiverat kan du fly över kanten när du stänger in dig själv.",
             "- I tävling lönar sig lila äpplen bäst när du har extra längd att satsa."
           ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: äpplen - 1 per uppätet äpple, guldäpple 5; i flerspelarläget tjänar var och en för sig.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för ormens färg och mönster (ränder, regnbåge, guld), även i 3D-läget.",
+            "Två spelare har var sitt skin. Är spelare 2 gäst eller har samma skin får ormen en egen färg."
+          ]
         }
       ]
     },
@@ -695,6 +751,13 @@
             "- Spela bollen längs sidoväggarna bakom tegelblocket - där uppe rensar den av sig själv.",
             "- Skölden fångar exakt ett genombrott: spara den till riskabla multiboll-faser."
           ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: tegelstenar - 1 per 10 krossade tegelstenar, guldsten +3, varje klarad nivå +5.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för racket (trä, metall, neon, laser, lava, regnbåge, guld)."
+          ]
         }
       ]
     },
@@ -781,6 +844,14 @@
             "- Använd reserven för att spara ett I till en Tetris eller parkera en bit som inte passar.",
             "- I versus lönar sig Back-to-Back: två Tetris i rad skickar 4 + 5 rader.",
             "- Prestationer: Tetris! (4 rader på en gång), Snurra in (T-Spin Double), Skinande rent (Perfect Clear), Sprinter (Sprint 40 under 2:00). För två spelare finns inga prestationer."
+          ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: kristaller - 1 per rad, Tetris +4, T-spin +3; vinst mot AI:n 5 × (AI-nivå + 1).",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för de sju bitarnas färger och blockstilen (relief, glas, pixel, platt).",
+            "Två spelare visar var sitt skin; gästen spelar med standarden."
           ]
         }
       ]
@@ -930,6 +1001,13 @@
             "- Korta, regelbundna tryck håller flygbanan lugnare än sällsynta långa.",
             "- Svårighetsgraden bestämmer öppningens storlek och hastigheten - öppningen smalnar av när din poäng växer."
           ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: fjädrar - 1 per 3 passerade rör, varje insamlat mynt +1, medalj i slutet: Brons 2, Silver 4, Guld 7, Platina 12.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för fågeln (färger, ränder, glans, rosett, solglasögon, krona)."
+          ]
         }
       ]
     },
@@ -1052,6 +1130,13 @@
             "- Skjut mest åt två håll - då förblir brädet sorterat.",
             "- I tidsattack gäller det att vara snabb: slå ihop tidigt och håll brickorna samlade i ett hörn."
           ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: brickor - 1 per 250 poäng (ångra räknas inte dubbelt), den första 2048-brickan i en omgång +20.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för brickfärgerna upp till 2048 och brädet."
+          ]
         }
       ]
     },
@@ -1087,6 +1172,13 @@
           "body": [
             "- Börja med talen i kanten av öppna områden - mönstren där är entydiga.",
             "- En 1:a i ett hörn med bara en täckt granne är alltid en säker flagga."
+          ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: flaggor - per vinst: Nybörjare 3, Mellan 8, Expert 20.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för rutorna och sifferfärgerna (retro, äng, is, lava ...)."
           ]
         }
       ]
@@ -1383,6 +1475,13 @@
             "- Små, lugna musrörelser träffar bättre än frenetiska svep - vyn följer 1:1.",
             "- Låg känslighet för precision, högre för reflex och rörliga mål.",
             "- Avlägsna mål har en liten förlåtelsemarginal - håll stadigt istället för att överkorrigera."
+          ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: ringar - 1 per 10 träffar; +3 i slutet av rundan med minst 80 % träffsäkerhet på 20 skott eller fler.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för hårkorset (kors, prick, cirkel, T-form, öppet, ring) och dess färg."
           ]
         }
       ]
@@ -1886,6 +1985,14 @@
             "- Att trycka kort sparar höjd för snabba dubbla hinder.",
             "- Efter en krasch, fortsätt direkt med [Enter]/[Space]."
           ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: ben - 1 per 100 poäng i ett lopp.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för dinons färg och tillbehör (rosett, keps, skelett, krona).",
+            "[C] på startskärmen växlar mellan dina skins. De fyra gamla färgerna (grå, grön, orange, blå) är gratis, och en tidigare vald färg behålls."
+          ]
         }
       ]
     },
@@ -1927,6 +2034,13 @@
             "En spelare erbjuder tre AI-nivåer (minimax + alfa-beta), välj dem i inställningarna med [<]/[>].",
             "Rekordet räknar dina vinster mot AI:n denna session; flerspelarläge ger ingen poäng.",
             "Efter ett spel: [Enter] ny omgång, [S] tillbaka till inställningarna."
+          ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: kronor - vinst mot AI:n 5 × (nivå + 1); ett parti för två ger båda 2.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för brädet och pjäserna."
           ]
         }
       ]
@@ -2059,6 +2173,13 @@
             "- Leta i problem först efter schackar, slag och hot.",
             "- Med klocka ska du inte fundera för länge - tillägget i 3+2 och 10+5 räddar många slutspel."
           ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: bönder - vinst mot AI:n 5 × (nivå + 1), remi mot AI:n efter minst 30 halvdrag 2, varje nylöst problem 3. Partier för två ger inget.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för brädet och pjäserna."
+          ]
         }
       ]
     },
@@ -2184,6 +2305,13 @@
             "Det finns tre AI-styrkor; som två spelare stöter ni växelvis vid samma dator.",
             "Poängen räknar vunna partier mot AI:n, eller bollarna du sänker i träningsläget.",
             "Efter partiet: [Enter] nytt parti, [S] tillbaka till inställningarna."
+          ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: krita - 1 per egen sänkt boll (8-ball) eller per sänkt boll (9-ball); vinst mot AI:n 5 × (nivå + 1), duellvinst 3. Träningsläget ger inget.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för duk, vallar och kö."
           ]
         }
       ]
@@ -2537,6 +2665,14 @@
             "Varje bana ger 600 poäng plus 300 för varje slag under par (och 300 mindre för varje slag över, aldrig under 100).",
             "Hole in one ger 500 poäng extra. Summan av alla banor är ditt rekord; dessutom sparas lägsta slagantal per bana."
           ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: tees - per hål i (par − slag + 1) × 2, hole-in-one +10, hela banan +5 - varje spelare för sig.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för bollen och dess spår (fotboll, glans, regnbågsspår).",
+            "Två spelare visar var sitt skin; gästen spelar med standarden."
+          ]
         }
       ]
     },
@@ -2695,6 +2831,14 @@
           "body": [
             "De tio käglorna är cirklar med riktig massa: klotet träffar dem och de välter varandra. En strike är alltså fysik och inte tur.",
             "Spelets summa är ditt rekord; dessutom sparas bästa resultatet per svårighetsgrad."
+          ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: käglor - strike 3, spare 2, i slutet poäng ÷ 30 - varje spelare för sig.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för klotet (marmor, virvel, stjärnor, lamafläckar).",
+            "Två spelare visar var sitt skin; gästen spelar med standarden."
           ]
         }
       ]
@@ -2872,6 +3016,13 @@
             "Ditt rekord är ditt totala antal stjärnor (högst 135), och det kan bara växa. För varje bana minns spelet bästa procent i Normal och Träning, hittade mynt och antalet försök.",
             "- Prestationer: \"I takt\" för din första klarade bana, \"Myntjägare\" för alla tre mynt i en bana, \"Demonbetvingare\" för Lama Inferno - plus en milstolpe vid 20 stjärnor.",
             "I fliken BANOR bygger, spelar och delar du egna banor - se sidan \"Egna banor (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Butik och skins",
+          "body": [
+            "Valuta: skärvor - 2 per ny 10 %-markering i normalläget; första gången en bana klaras: stjärnor × 5 (banor från Fler: 5), sedan 2; varje nytt mynt 10. Träningsläget ger inget.",
+            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för kubens färger och ansikte (gäller alla former)."
           ]
         }
       ]

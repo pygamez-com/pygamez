@@ -1879,6 +1879,17 @@ class App:
         achievements.on_highscore(game.highscore_key, hs)
         achievements.check_stats()
         self._match_speichern(game, rekord, leaving)
+        self._coins_buchen(game)
+
+    def _coins_buchen(self, game):
+        """Skin-Shop: im Spiel verdiente Währung gutschreiben (genau einmal).
+
+        Der Puffer (Game.earn) wird geleert, darum kann ein zweiter Aufruf
+        (Game Over und danach Verlassen) nichts doppelt buchen.
+        """
+        shown = game.book_coins()
+        if shown and game.game_over:
+            game._coins_shown = getattr(game, "_coins_shown", 0) + shown
 
     def _match_speichern(self, game, rekord=False, leaving=False):
         """Match-Historie: das Match dieses Spiels genau einmal festhalten.
@@ -1955,6 +1966,29 @@ class App:
             self.pygame.draw.rect(self.canvas, ui.GOLD, banner, width=1,
                                   border_radius=bh // 2)
         self.canvas.blit(img, img.get_rect(center=banner.center))
+
+    def _draw_coins_overlay(self, game, above_banner):
+        """Skin-Shop: "+N Äpfel" bei Game Over (über dem Highscore-Banner)."""
+        try:
+            import skins
+            import skinshop
+            cur = skins.currency(game.highscore_key)
+        except Exception:
+            return
+        ui = self.ui
+        fnt = ui.font(15, bold=True)
+        img = fnt.render(t("shop.earned", n=game._coins_shown, cur=t("cur." + cur)),
+                         True, ui.TEXT)
+        r = max(6, img.get_height() // 2 - 1)
+        bw, bh = img.get_width() + 2 * r + 34, img.get_height() + 10
+        bottom = self.game_h - 10
+        if above_banner:
+            bottom -= ui.font(18, bold=True).get_height() + 14 + 6
+        chip = self.pygame.Rect(self.game_w // 2 - bw // 2, bottom - bh, bw, bh)
+        ui.draw_panel(self.canvas, chip, radius=bh // 2, shadow=False)
+        self.pygame.draw.rect(self.canvas, ui.GOLD, chip, width=1, border_radius=bh // 2)
+        skinshop.draw_currency(self.canvas, chip.x + 14 + r, chip.centery, r, cur)
+        self.canvas.blit(img, img.get_rect(midleft=(chip.x + 22 + 2 * r, chip.centery)))
 
     # ----- Zentrale Game-Loop -------------------------------------------
 
@@ -2065,6 +2099,7 @@ class App:
                 game._was_over = True
             else:
                 game._hs_saved = False
+                game._coins_shown = 0
                 # Übergang Game Over -> läuft wieder: das Spiel wurde intern
                 # neu gestartet (Enter/Leertaste) -> als neue Partie zählen
                 # und den Sieg/Niederlage-Riegel (report_result) freigeben.
@@ -2085,9 +2120,13 @@ class App:
 
             # Highscore bei Game Over für jedes Spiel einblenden (außer das
             # Spiel ist in einem Modus, der nicht in den Highscore zählt).
-            if (game.game_over and not is_menu_screen
-                    and getattr(game, "show_highscore_banner", True)):
+            banner = (game.game_over and not is_menu_screen
+                      and getattr(game, "show_highscore_banner", True))
+            if banner:
                 self._draw_highscore_overlay(game)
+            if (game.game_over and not is_menu_screen
+                    and getattr(game, "_coins_shown", 0) > 0):
+                self._draw_coins_overlay(game, banner)
 
         # Musik gehört immer dem aktiven Spiel: pausiert mit ihm, endet mit ihm.
         import audio

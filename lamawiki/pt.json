@@ -382,6 +382,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Loja e skins",
+      "keywords": [
+        "loja",
+        "skins",
+        "moeda",
+        "comprar",
+        "visual",
+        "aparência",
+        "saldo"
+      ],
+      "sections": [
+        {
+          "h": "Visão geral",
+          "body": [
+            "14 jogos têm a sua própria loja de skins com moeda própria: maçãs no Snake, ossos no T-Rex Runner, fragmentos no Geometry Dash, etc.",
+            "Cada moeda só se ganha no seu jogo e só se gasta na loja desse jogo. As skins só mudam o aspeto, nunca o jogo.",
+            "Jogos com loja: Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer, T-Rex Runner, Damas, Xadrez, Bilhar, Minigolf, Bowling e Geometry Dash."
+          ]
+        },
+        {
+          "h": "Comprar e escolher",
+          "body": [
+            "O botão Loja no ecrã pré-jogo abre a loja: em cima as 8 skins com pré-visualização, em baixo o teu saldo e o botão Comprar ou Escolher.",
+            "- Setas ou rato para escolher, [Enter] compra ou seleciona, [Esc] volta. Uma skin comprada fica logo equipada.",
+            "- Preços: 30, 60, 100, 150, 225, 325 e 450. A primeira skin (o visual de sempre) é grátis, e no T-Rex Runner também as quatro cores antigas."
+          ]
+        },
+        {
+          "h": "Ganhar",
+          "body": [
+            "O que dá quanto está na página wiki de cada jogo, na secção Loja e skins; por exemplo 1 maçã por maçã no Snake, 1 cristal por linha no Tetris ou 3/8/20 bandeiras por vitória no Minesweeper.",
+            "Os ganhos são creditados no fim de uma ronda ou ao sair; no game over, uma ficha mostra quanto ganhaste.",
+            "No multijogador cada perfil ganha para si. O convidado não ganha nada e joga com a skin padrão."
+          ]
+        },
+        {
+          "h": "Multijogador, replays e gravação",
+          "body": [
+            "Snake, Tetris, Minigolf e Bowling mostram a cada jogador a sua própria skin; os jogos de tabuleiro e de mesa mostram a do jogador 1.",
+            "Os replays mostram a skin com que foram gravados; os antigos, a padrão.",
+            "O saldo e as skins pertencem ao perfil (mem.json, secção skins). Quatro conquistas recompensam a coleção: Novo visual, Fashionista, Guarda-roupa e Ícone de estilo."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Conquistas, raridade e nível",
@@ -543,6 +591,14 @@
             "- Com o wrap ativado podes fugir pela borda se te encurralares.",
             "- No Competitivo as maçãs lilás valem sobretudo quando tens comprimento a mais para apostar."
           ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: maçãs - 1 por cada maçã comida, maçã dourada 5; no multijogador cada um ganha para si.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a cor e o padrão da cobra (riscas, arco-íris, ouro), também no modo 3D.",
+            "A dois, cada um usa a sua própria skin. Se o jogador 2 for convidado ou usar a mesma skin, a sua cobra recebe uma cor própria."
+          ]
         }
       ]
     },
@@ -694,6 +750,13 @@
             "- Joga a bola pelas laterais para trás do bloco de tijolos - lá ela limpa sozinha.",
             "- O escudo apara exatamente uma queda: usa-o em fases arriscadas de multibola."
           ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: tijolos - 1 por cada 10 tijolos destruídos, tijolo dourado +3, cada nível concluído +5.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a raquete (madeira, metal, néon, laser, lava, arco-íris, ouro)."
+          ]
         }
       ]
     },
@@ -780,6 +843,14 @@
             "- Usa a reserva para guardar um I para o Tetris ou arrumar uma peça que não encaixa.",
             "- No versus compensa o Back-to-Back: dois Tetris seguidos enviam 4 + 5 linhas.",
             "- Conquistas: Tetris! (4 linhas de uma vez), Giro de mestre (T-Spin Double), Tudo limpo (Perfect Clear), Velocista (Sprint 40 em menos de 2:00). A dois não há conquistas."
+          ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: cristais - 1 por linha, Tetris +4, T-spin +3; vitória contra a IA 5 × (nível da IA + 1).",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as cores das sete peças e o estilo dos blocos (relevo, vidro, píxel, plano).",
+            "A dois, cada jogador mostra a sua própria skin; o convidado joga com a padrão."
           ]
         }
       ]
@@ -929,6 +1000,13 @@
             "- Toques curtos e regulares mantêm a trajetória mais estável do que poucos toques longos.",
             "- A dificuldade determina o tamanho da abertura e a velocidade - com a pontuação a subir, a abertura estreita."
           ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: penas - 1 por cada 3 canos ultrapassados, cada moeda apanhada +1, medalha no fim: Bronze 2, Prata 4, Ouro 7, Platina 12.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o pássaro (cores, riscas, brilho, laço, óculos de sol, coroa)."
+          ]
         }
       ]
     },
@@ -1051,6 +1129,13 @@
             "- Desliza sobretudo em duas direções - assim o tabuleiro mantém-se arrumado.",
             "- No contrarrelógio conta a rapidez: funde cedo e mantém as peças juntas num canto."
           ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: peças - 1 por cada 250 pontos (desfazer não conta duas vezes), a primeira peça 2048 de uma partida +20.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as cores das peças até 2048 e o tabuleiro."
+          ]
         }
       ]
     },
@@ -1086,6 +1171,13 @@
           "body": [
             "- Começa pelos números na borda de zonas abertas - aí os padrões são inequívocos.",
             "- Um 1 num canto com um só vizinho tapado é sempre bandeira segura."
+          ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: bandeiras - por vitória: Principiante 3, Avançado 8, Perito 20.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as células e a cor dos números (retro, prado, gelo, lava ...)."
           ]
         }
       ]
@@ -1382,6 +1474,13 @@
             "- Movimentos de rato pequenos e calmos acertam mais do que varridelas frenéticas - o olhar segue 1:1.",
             "- Sensibilidade baixa para Precisão, mais alta para Reflexos e alvos móveis.",
             "- Os alvos distantes têm uma pequena margem de perdão - mantém a mira em vez de sobrecorrigir."
+          ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: anéis - 1 por cada 10 acertos; +3 no fim da ronda com pelo menos 80 % de precisão em 20 ou mais tiros.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a mira (cruz, ponto, círculo, forma de T, aberta, anel) e a sua cor."
           ]
         }
       ]
@@ -1884,6 +1983,14 @@
             "- Um toque breve poupa altura para obstaculos duplos rapidos.",
             "- Depois de bater, continua ja com [Enter]/[Espaco]."
           ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: ossos - 1 por cada 100 pontos de uma corrida.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a cor e os acessórios do dino (laço, boné, esqueleto, coroa).",
+            "[C] no ecrã inicial alterna entre as tuas skins. As quatro cores antigas (cinza, verde, laranja, azul) são grátis e a cor escolhida antes mantém-se."
+          ]
         }
       ]
     },
@@ -1924,6 +2031,13 @@
             "O modo 1 jogador tem tres forcas de IA (minimax + poda alfa-beta), escolhe-as nos ajustes com [<]/[>].",
             "O recorde conta as tuas vitorias contra a IA na sessao; o multijogador nao pontua.",
             "Depois da partida: [Enter] nova rodada, [S] voltar aos ajustes."
+          ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: coroas - vitória contra a IA 5 × (nível + 1); uma partida a dois dá 2 a cada um.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o tabuleiro e as peças."
           ]
         }
       ]
@@ -2056,6 +2170,13 @@
             "- Nos problemas procura primeiro xeques, capturas e ameaças.",
             "- Com relógio, não penses demasiado - o incremento de 3+2 e 10+5 salva muitos finais."
           ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: peões - vitória contra a IA 5 × (nível + 1), empate contra a IA após pelo menos 30 meios-lances 2, cada novo problema resolvido 3. Partidas a dois não dão nada.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o tabuleiro e as peças."
+          ]
         }
       ]
     },
@@ -2181,6 +2302,13 @@
             "Há três forças de IA; a dois jogadores jogam à vez no mesmo computador.",
             "A pontuação conta as partidas ganhas contra a IA, ou as bolas encaçapadas no modo treino.",
             "Depois da partida: [Enter] nova partida, [S] voltar à preparação."
+          ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: cubos de giz - 1 por bola própria encaçapada (bola 8) ou por bola encaçapada (bola 9); vitória contra a IA 5 × (nível + 1), vitória em duelo 3. O modo treino não dá nada.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o pano, as tabelas e o taco."
           ]
         }
       ]
@@ -2534,6 +2662,14 @@
             "Cada buraco vale 600 pontos mais 300 por cada tacada abaixo do par (e 300 a menos por cada tacada acima, nunca abaixo de 100).",
             "Um buraco em um dá 500 pontos extra. A soma de todos os buracos é o teu recorde; além disso guarda-se o menor número de tacadas por percurso."
           ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: tees - por buraco embocado (par − tacadas + 1) × 2, hole-in-one +10, percurso completo +5; cada jogador para si.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a bola e o rasto (bola de futebol, brilho, rasto arco-íris).",
+            "A dois, cada jogador mostra a sua própria skin; o convidado joga com a padrão."
+          ]
         }
       ]
     },
@@ -2692,6 +2828,14 @@
           "body": [
             "Os dez pinos são círculos com massa real: a bola atinge-os e eles derrubam-se uns aos outros. Um strike é resultado da física e não da sorte.",
             "A soma do jogo é o teu recorde; além disso guarda-se o melhor resultado por dificuldade."
+          ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: pinos - strike 3, spare 2, no fim pontos ÷ 30; cada jogador para si.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a bola (mármore, remoinho, estrelas, manchas de lhama).",
+            "A dois, cada jogador mostra a sua própria skin; o convidado joga com a padrão."
           ]
         }
       ]
@@ -2869,6 +3013,13 @@
             "O teu recorde é o total de estrelas (no máximo 135) e só pode crescer. Para cada nível o jogo guarda a melhor percentagem em Normal e Treino, as moedas encontradas e as tentativas.",
             "- Conquistas: \"No ritmo\" pelo primeiro nível concluído, \"Caçador de moedas\" pelas três moedas de um nível, \"Caçador de demónios\" por Lama Inferno - e um marco às 20 estrelas.",
             "No separador NÍVEIS constróis, jogas e partilhas os teus próprios níveis - vê a página \"Níveis próprios (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Loja e skins",
+          "body": [
+            "Moeda: fragmentos - 2 por cada nova marca de 10 % no modo normal; primeira vez que completas um nível: estrelas × 5 (níveis de Mais: 5), depois 2; cada moeda nova 10. O modo treino não dá nada.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as cores e a cara do cubo (para todas as formas)."
           ]
         }
       ]

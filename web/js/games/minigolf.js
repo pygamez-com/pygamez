@@ -156,7 +156,50 @@
 
   const sum = (arr) => arr.reduce((s, v) => s + v, 0);
 
+  // Skin-Shop (skins.py "minigolf"): Ball, Rand, Muster und Spur.
+  const BALL_FALLBACK = () => ({ ball: COL.BALL, rim: [206, 210, 200], pat: "plain", trail: "tint" });
+  const SKIN_TRAIL = [[255, 80, 80], [255, 160, 60], [255, 230, 70], [110, 220, 90], [70, 190, 240], [120, 110, 240], [220, 90, 220]];
+
+  /** Golfball (Radius r) mit Spur in den Farben/dem Muster eines Skins - wie minigolf.draw_skin_ball. */
+  function drawSkinBall(ctx, px, py, r, sk, trailPts) {
+    const fl = Math.floor;
+    const ball = sk.ball, rim = sk.rim;
+    const n = trailPts.length;
+    trailPts.forEach(([tpx, tpy], i) => {
+      const a = (i + 1) / (n + 1);
+      const col = sk.trail === "rainbow" ? ui.mix(COL.GREEN, SKIN_TRAIL[i % SKIN_TRAIL.length], a * 0.8) : ui.mix(COL.GREEN, ball, a * 0.35);
+      draw.circle(ctx, col, [tpx, tpy], Math.max(1, Math.trunc(r * 0.6)));
+    });
+    draw.circle(ctx, [18, 46, 28], [px + 2, py + 2], r);
+    draw.circle(ctx, ball, [px, py], r);
+    const pat = sk.pat || "plain";
+    if (pat === "soccer" && r >= 5) {
+      const pr = Math.max(1, fl(r / 5));
+      for (let k = 0; k < 5; k++) {
+        const ang = PG.radians(k * 72 - 90);
+        draw.circle(ctx, rim, [Math.trunc(px + Math.cos(ang) * r * 0.72), Math.trunc(py + Math.sin(ang) * r * 0.72)], pr);
+      }
+      draw.circle(ctx, rim, [px, py], Math.max(1, fl(r / 3)));
+    }
+    draw.circle(ctx, rim, [px, py], r, 1);
+    if (r >= 5) {
+      draw.circle(ctx, [255, 255, 255], [px - fl(r / 3), py - fl(r / 3)], Math.max(1, fl(r / 3)));
+      if (pat === "shine") draw.circle(ctx, ui.mix(ball, [255, 255, 255], 0.6), [px + fl(r / 3), py + fl(r / 4)], Math.max(1, fl(r / 5)));
+    }
+  }
+
   class MiniGolfGame extends PG.Game {
+    /** Shop-Vorschau: Ball mit Spur auf einem Stück Rasen. */
+    static skinPreview(ctx, rect, p, anim) {
+      const lawn = rect.inflate(-Math.max(4, Math.floor(rect.w / 10)), -Math.max(4, Math.floor(rect.h / 6)));
+      draw.rect(ctx, COL.GREEN, lawn, 0, Math.max(4, Math.floor(lawn.h / 4)));
+      const r = Math.max(3, Math.trunc(Math.min(lawn.w, lawn.h) * 0.16));
+      const bx = lawn.centerx + Math.floor(lawn.w / 5), by = lawn.centery;
+      const pts = [];
+      for (let i = 0; i < 8; i++) pts.push([bx - (8 - i) * r * 0.55, by + (8 - i) * r * 0.12]);
+      drawSkinBall(ctx, bx, by, r, p, pts);
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.score = 0;
@@ -1174,9 +1217,12 @@
       let pts;
       if (holed) {
         pts = Math.max(100, 600 + (this.par - this.strokes) * 300);
+        // Skin-Shop: 2 Tees je Schlag unter Par + 1, Hole-in-One +10.
+        this.earn(Math.max(0, this.par - this.strokes + 1) * 2);
         if (this.strokes === 1) {
           pts += 500;
           this.achEvent("golf_ace");
+          this.earn(10);
         }
       } else {
         pts = 100;
@@ -1320,6 +1366,7 @@
       this.saveBest(total);
       if (total < parTotal) this.achEvent("golf_under_par");
       this.reportResult(total <= parTotal);
+      this.earn(5); // Skin-Shop: Kurs geschafft
       this.recFinish(total, parTotal);
       this.score = this.points;
       this.buildOverLayout();
@@ -1366,6 +1413,7 @@
         title: name,
         sub: t("golf.final", { strokes: total, diff: d ? (d > 0 ? "+" + d : String(d)) : t("golf.even"), pts: this.points }),
         total, par: parTotal, points: this.points,
+        sk: this.replaySkinIds(),
       });
       this.rec = null;
     }
@@ -1505,15 +1553,9 @@
     drawBall(ctx) {
       const [px, py] = this.project(this.bx, this.by);
       const r = Math.max(2, Math.trunc(BR * this.scale));
-      const n = this.trail.length;
-      this.trail.forEach(([tx, ty], i) => {
-        const a = (i + 1) / (n + 1);
-        draw.circle(ctx, ui.mix(COL.GREEN, COL.BALL, a * 0.35), this.project(tx, ty), Math.max(1, Math.trunc(r * 0.6)));
-      });
-      draw.circle(ctx, [18, 46, 28], [px + 2, py + 2], r);
-      draw.circle(ctx, COL.BALL, [px, py], r);
-      draw.circle(ctx, [206, 210, 200], [px, py], r, 1);
-      if (r >= 5) draw.circle(ctx, [255, 255, 255], [px - Math.floor(r / 3), py - Math.floor(r / 3)], Math.max(1, Math.floor(r / 3)));
+      const sk0 = this.skin(0);
+      const sk = sk0 && sk0.ball ? sk0 : BALL_FALLBACK();
+      drawSkinBall(ctx, px, py, r, sk, this.trail.map(([tx, ty]) => this.project(tx, ty)));
     }
 
     drawAim(ctx) {

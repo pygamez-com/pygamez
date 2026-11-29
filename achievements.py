@@ -131,6 +131,11 @@ GENERAL = [
     ("profile_family", "person", None,    4,     "rare"),
     ("statistician", "chart",  None,      None,  "common"),
     ("wrapped",     "chart",  None,       None,  "common"),
+    # Skin-Shops (skins.py): erster Kauf, 10 Käufe, 3 Spiele komplett, alle.
+    ("skin_first",  "heart",  None,       None,  "common"),
+    ("skin_10",     "gem",    None,       10,    "rare"),
+    ("skin_full3",  "crown",  None,       3,     "epic"),
+    ("skin_all",    "trophy", None,       None,  "legendary"),
     ("first_legend", "crown",  None,      None,  "epic"),
     ("all_rarities", "gem",    None,      None,  "rare"),
     ("completionist", "rocket", None,     None,  "legendary"),

@@ -97,6 +97,11 @@ class _Ball:
         return self.vx * self.vx + self.vy * self.vy
 
 
+# Skin-Shop (skins.py "billiard"): Tuch, Bande, Queue (Kugeln bleiben).
+_TABLE_FALLBACK = {"cloth": COL_CLOTH, "cloth_d": COL_CLOTH_D, "rail": COL_RAIL,
+                   "rail_hi": COL_RAIL_HI, "stick": COL_STICK, "stick_d": COL_STICK_D}
+
+
 class BilliardGame(Game):
     name = LocalizedName("Billiards", de="Billard", fr="Billard",
                          es="Billar", pt="Bilhar")
@@ -710,6 +715,9 @@ class BilliardGame(Game):
         if foul:
             self._foul("bil.foul")
         elif made_own:
+            # Skin-Shop: 1 Kreide je eigener versenkter Kugel.
+            own = self._group_nums(self.group[cur]) if self.group[cur] is not None else None
+            self.earn(sum(1 for p in obj if own is None or p in own), cur)
             pass              # gleicher Spieler weiter
         else:
             self.current = opp
@@ -746,7 +754,7 @@ class BilliardGame(Game):
         if foul:
             self._foul("bil.foul")
         elif self.potted_shot:
-            pass
+            self.earn(len(self.potted_shot), cur)    # Skin-Shop: Kreide
         else:
             self.current = opp
 
@@ -790,12 +798,14 @@ class BilliardGame(Game):
                     self.score = self.wins[0]
                     self.play_sound("win")
                     self.report_result(True)
+                    self.earn(5 * (self.diff + 1))     # Skin-Shop: Sieg gegen KI
                 else:
                     self.play_sound("gameover")
                     self.report_result(False)
             else:
                 self.report_duel(self.winner)
                 self.play_sound("win")
+                self.earn(3, self.winner)            # Skin-Shop: Duell-Sieg
         self.game_over = True
 
     def _restart(self):
@@ -872,7 +882,8 @@ class BilliardGame(Game):
             sub = t("bil.win_you") if self.winner == 0 else t("bil.win_ai")
         self.replay = self.rec.result(
             title=t("bil.var." + self.variant) + "  ·  " + t("bil.view." + self.view),
-            sub=sub, winner=-1 if self.winner is None else self.winner)
+            sub=sub, winner=-1 if self.winner is None else self.winner,
+            sk=self.replay_skin_ids())
         self.rec = None
 
     def _rec_snapshot(self):
@@ -885,7 +896,8 @@ class BilliardGame(Game):
             return
         self.replay = self.rec.result(
             title=t("bil.var.practice") + "  ·  " + t("bil.view." + self.view),
-            sub=t("bil.potted", n=len(self.potted_all)))
+            sub=t("bil.potted", n=len(self.potted_all)),
+            sk=self.replay_skin_ids())
 
     def _open_replay(self):
         """Die Wiederholung ansehen (Taste P).
@@ -1092,14 +1104,36 @@ class BilliardGame(Game):
         return [(-HW - e, -HH - e), (HW + e, -HH - e),
                 (HW + e, HH + e), (-HW - e, HH + e)]
 
+    @classmethod
+    def skin_preview(cls, s, rect, p, anim):
+        """Shop-Vorschau: ein Stück Tisch mit Bande, Tuch, Kugel und Queue."""
+        rail = rect.inflate(-max(4, rect.w // 12), -max(4, rect.h // 8))
+        pygame.draw.rect(s, tuple(p["rail"]), rail, border_radius=max(3, rail.h // 8))
+        pygame.draw.rect(s, tuple(p["rail_hi"]), rail, 3, border_radius=max(3, rail.h // 8))
+        e = max(4, rail.h // 7)
+        bed = rail.inflate(-2 * e, -2 * e)
+        pygame.draw.rect(s, tuple(p["cloth"]), bed)
+        pygame.draw.rect(s, tuple(p["cloth_d"]), bed, 2)
+        for (px, py) in ((bed.x, bed.y), (bed.right, bed.y), (bed.x, bed.bottom),
+                         (bed.right, bed.bottom), (bed.centerx, bed.y), (bed.centerx, bed.bottom)):
+            pygame.draw.circle(s, COL_POCKET, (px, py), max(2, e // 2 + 1))
+        br = max(3, bed.h // 7)
+        bx, by = bed.centerx + bed.w // 8, bed.centery
+        pygame.draw.circle(s, COL_CUE, (bx, by), br)
+        sx, sy = bx - br - 3, by + br // 2
+        ex, ey = bed.x + 2, bed.bottom - 2
+        pygame.draw.line(s, tuple(p["stick"]), (sx, sy), (ex, ey), 5)
+        pygame.draw.line(s, tuple(p["stick_d"]), (sx, sy), (ex, ey), 1)
+
     def _draw_table(self, s):
         rail = [self._project(x, y)[:2] for (x, y) in self._corners(BR * 2.4)]
         bed = [self._project(x, y)[:2] for (x, y) in self._corners(0)]
-        pygame.draw.polygon(s, COL_RAIL, rail)
-        pygame.draw.polygon(s, COL_RAIL_HI, rail, 3)
-        pygame.draw.polygon(s, COL_CLOTH, bed)
+        sk = self.skin() or _TABLE_FALLBACK
+        pygame.draw.polygon(s, tuple(sk["rail"]), rail)
+        pygame.draw.polygon(s, tuple(sk["rail_hi"]), rail, 3)
+        pygame.draw.polygon(s, tuple(sk["cloth"]), bed)
         # leichte Feld-Schattierung
-        pygame.draw.polygon(s, COL_CLOTH_D, bed, 2)
+        pygame.draw.polygon(s, tuple(sk["cloth_d"]), bed, 2)
         for (px, py) in POCKETS:
             sx, sy, sc, _ = self._project(px, py)
             pygame.draw.circle(s, COL_POCKET, (int(sx), int(sy)),
@@ -1216,8 +1250,9 @@ class BilliardGame(Game):
         ey = self.cue.y - oy * (BR + pull + 70)
         bs2 = self._project(bx, by, 0)
         es2 = self._project(ex, ey, 0)
-        pygame.draw.line(s, COL_STICK, (bs2[0], bs2[1]), (es2[0], es2[1]), 5)
-        pygame.draw.line(s, COL_STICK_D, (bs2[0], bs2[1]), (es2[0], es2[1]), 1)
+        sk = self.skin() or _TABLE_FALLBACK
+        pygame.draw.line(s, tuple(sk["stick"]), (bs2[0], bs2[1]), (es2[0], es2[1]), 5)
+        pygame.draw.line(s, tuple(sk["stick_d"]), (bs2[0], bs2[1]), (es2[0], es2[1]), 1)
 
     def _draw_hud(self, s):
         pygame.draw.rect(s, ui.PANEL, (0, 0, self.width, self.hud_h))

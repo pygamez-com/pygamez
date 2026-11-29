@@ -93,6 +93,19 @@ class Renderer:
         self.ts = 0
         self.w = self.h = 0
         self._cache = {}
+        # Spieler-Skin (Skin-Shop, skins.py "geodash"): Grund-/Zweitfarbe + Gesicht
+        self.p1, self.p2, self.face = COL_P1, COL_P2, "lama"
+        self.skin_key = None
+
+    def set_skin(self, params, key):
+        """Übernimmt einen Skin (params aus skins.py); leert die Spieler-Sprites."""
+        if key == self.skin_key or not params:
+            return
+        self.skin_key = key
+        self.p1, self.p2 = tuple(params["p1"]), tuple(params["p2"])
+        self.face = params.get("face", "lama")
+        for k in [k for k in self._cache if k[0] == "pl"]:
+            del self._cache[k]
 
     # ----- Größe ----------------------------------------------------------
     def resize(self, w, h, ts):
@@ -455,13 +468,13 @@ class Renderer:
             pts = [(self.sx(px + 0.5, cam_x), self.sy(py + 0.5, cam_y)) for px, py in trail]
             if mode == core.WAVE:
                 w = max(2, ts // 6)
-                pygame.draw.lines(s, mix(COL_P2, (255, 255, 255), 0.2), False, pts, w + 4)
+                pygame.draw.lines(s, mix(self.p2, (255, 255, 255), 0.2), False, pts, w + 4)
                 pygame.draw.lines(s, (255, 255, 255), False, pts, max(1, w // 2))
             else:
                 for i, (px, py) in enumerate(pts[:-1]):
                     f = i / float(len(pts))
                     rr = max(1, int(ts * 0.14 * f))
-                    pygame.draw.circle(s, mix(COL_P2, (255, 255, 255), f), (int(px), int(py)), rr)
+                    pygame.draw.circle(s, mix(self.p2, (255, 255, 255), f), (int(px), int(py)), rr)
         key = ("pl", mode, int(angle) // 3 * 3 if mode != core.WAVE else int(angle), grav)
         surf = self._cache.get(key)
         if surf is None:
@@ -488,11 +501,11 @@ class Renderer:
         elif mode == core.BALL:
             r = int(ts * 0.48)
             pygame.draw.circle(surf, dark, (c, c), r)
-            pygame.draw.circle(surf, COL_P1, (c, c), r - lw)
+            pygame.draw.circle(surf, self.p1, (c, c), r - lw)
             for k in range(4):
                 a = math.radians(k * 90)
                 pygame.draw.line(surf, dark, (c, c), (c + math.cos(a) * r, c + math.sin(a) * r), lw + 1)
-            pygame.draw.circle(surf, COL_P2, (c, c), int(r * 0.45))
+            pygame.draw.circle(surf, self.p2, (c, c), int(r * 0.45))
             pygame.draw.circle(surf, dark, (c, c), int(r * 0.45), lw)
             pygame.draw.circle(surf, dark, (c, c), r, lw)
             surf = pygame.transform.rotate(surf, -angle)
@@ -501,9 +514,9 @@ class Renderer:
             self._cube_face(surf, c + int(ts * 0.02), c - int(ts * 0.22), int(ts * 0.5))
             hull = [(c - ts * 0.55, c - ts * 0.02), (c + ts * 0.62, c + ts * 0.12),
                     (c + ts * 0.3, c + ts * 0.42), (c - ts * 0.5, c + ts * 0.42)]
-            pygame.draw.polygon(surf, COL_P2, hull)
+            pygame.draw.polygon(surf, self.p2, hull)
             pygame.draw.polygon(surf, dark, hull, lw + 1)
-            pygame.draw.line(surf, COL_P1, (c - ts * 0.4, c + ts * 0.2), (c + ts * 0.35, c + ts * 0.24), lw + 1)
+            pygame.draw.line(surf, self.p1, (c - ts * 0.4, c + ts * 0.2), (c + ts * 0.35, c + ts * 0.24), lw + 1)
             if grav < 0:
                 surf = pygame.transform.flip(surf, False, True)
             surf = pygame.transform.rotate(surf, angle)
@@ -515,19 +528,19 @@ class Renderer:
             pygame.draw.ellipse(surf, dark, dome, lw)
             saucer = pygame.Rect(0, 0, int(ts * 1.1), int(ts * 0.36))
             saucer.center = (c, c + int(ts * 0.18))
-            pygame.draw.ellipse(surf, COL_P2, saucer)
+            pygame.draw.ellipse(surf, self.p2, saucer)
             pygame.draw.ellipse(surf, dark, saucer, lw + 1)
             for k in (-1, 0, 1):
-                pygame.draw.circle(surf, COL_P1, (c + int(k * ts * 0.28), saucer.centery), max(1, ts // 16))
+                pygame.draw.circle(surf, self.p1, (c + int(k * ts * 0.28), saucer.centery), max(1, ts // 16))
             if grav < 0:
                 surf = pygame.transform.flip(surf, False, True)
         else:
             # Welle: Pfeilspitze in Flugrichtung
             pts = [(c + ts * 0.42, c), (c - ts * 0.34, c - ts * 0.3), (c - ts * 0.16, c),
                    (c - ts * 0.34, c + ts * 0.3)]
-            pygame.draw.polygon(surf, COL_P1, pts)
+            pygame.draw.polygon(surf, self.p1, pts)
             pygame.draw.polygon(surf, dark, pts, lw + 1)
-            pygame.draw.circle(surf, COL_P2, (int(c - ts * 0.02), c), max(2, ts // 9))
+            pygame.draw.circle(surf, self.p2, (int(c - ts * 0.02), c), max(2, ts // 9))
             surf = pygame.transform.rotate(surf, angle)
         return surf
 
@@ -537,18 +550,44 @@ class Renderer:
         lw = max(1, size // 14)
         r = pygame.Rect(0, 0, size, size)
         r.center = (cx, cy)
-        pygame.draw.rect(surf, COL_P1, r)
+        pygame.draw.rect(surf, self.p1, r)
         inner = r.inflate(-size // 3, -size // 3)
-        pygame.draw.rect(surf, COL_P2, inner)
+        pygame.draw.rect(surf, self.p2, inner)
         pygame.draw.rect(surf, dark, inner, lw)
         eye = max(2, size // 7)
-        pygame.draw.rect(surf, dark, (inner.x + inner.w // 4 - eye // 2, inner.y + inner.h // 3 - eye // 2, eye, eye))
-        pygame.draw.rect(surf, dark, (inner.right - inner.w // 4 - eye // 2, inner.y + inner.h // 3 - eye // 2, eye, eye))
-        pygame.draw.rect(surf, dark, (inner.x + inner.w // 4, inner.bottom - inner.h // 3, inner.w // 2, max(1, lw)))
-        # Lama-Ohren
-        ear = max(2, size // 6)
-        pygame.draw.rect(surf, COL_P2, (r.x + size // 8, r.y + 2, ear, ear))
-        pygame.draw.rect(surf, COL_P2, (r.right - size // 8 - ear, r.y + 2, ear, ear))
+        ex1 = inner.x + inner.w // 4
+        ex2 = inner.right - inner.w // 4
+        ey = inner.y + inner.h // 3
+        mouth_y = inner.bottom - inner.h // 3
+        face = self.face
+        if face == "visor":
+            # Visier: dunkler Balken mit leuchtendem Schlitz
+            vh = max(3, inner.h // 3)
+            pygame.draw.rect(surf, dark, (inner.x + lw, ey - vh // 2, inner.w - 2 * lw, vh))
+            pygame.draw.rect(surf, self.p1, (inner.x + inner.w // 6, ey - max(1, vh // 6),
+                                             inner.w - 2 * (inner.w // 6), max(1, vh // 3)))
+        elif face == "star":
+            # Rauten-Augen
+            for ex in (ex1, ex2):
+                pygame.draw.polygon(surf, dark, [(ex, ey - eye), (ex + eye // 2 + 1, ey),
+                                                 (ex, ey + eye), (ex - eye // 2 - 1, ey)])
+        else:
+            pygame.draw.rect(surf, dark, (ex1 - eye // 2, ey - eye // 2, eye, eye))
+            pygame.draw.rect(surf, dark, (ex2 - eye // 2, ey - eye // 2, eye, eye))
+        if face == "smile":
+            # Lächeln: zwei schräge Striche zur Mitte
+            mx = inner.centerx
+            pygame.draw.line(surf, dark, (inner.x + inner.w // 4, mouth_y - lw),
+                             (mx, mouth_y + inner.h // 10), max(1, lw))
+            pygame.draw.line(surf, dark, (mx, mouth_y + inner.h // 10),
+                             (inner.right - inner.w // 4, mouth_y - lw), max(1, lw))
+        elif face != "visor":
+            pygame.draw.rect(surf, dark, (inner.x + inner.w // 4, mouth_y, inner.w // 2, max(1, lw)))
+        if face == "lama":
+            # Lama-Ohren
+            ear = max(2, size // 6)
+            pygame.draw.rect(surf, self.p2, (r.x + size // 8, r.y + 2, ear, ear))
+            pygame.draw.rect(surf, self.p2, (r.right - size // 8 - ear, r.y + 2, ear, ear))
         pygame.draw.rect(surf, dark, r, lw + 1)
 
 

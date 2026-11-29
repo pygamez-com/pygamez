@@ -189,6 +189,96 @@
         // Die Historie darf ein Spiel nie stören.
       }
     }
+    // ----- Skin-Shops (skins.js) ---------------------------------------------
+    _seatSkin(seat) {
+      const cache = this._skinCache || (this._skinCache = {});
+      let hit = cache[seat];
+      if (hit === undefined) {
+        hit = [null, {}];
+        try {
+          if (PG.skins && PG.skins.hasShop(this.highscoreKey)) hit = PG.skins.seatSkin(this.highscoreKey, seat);
+        } catch (e) {
+          /* ohne Shop: leere Parameter */
+        }
+        cache[seat] = hit;
+      }
+      return hit;
+    }
+    /**
+     * Zeichen-Parameter des gewählten Skins eines Sitzplatzes ({} ohne Shop).
+     * Wird erst beim ersten Zugriff geladen und danach gecacht.
+     */
+    skin(seat = 0) {
+      return this._seatSkin(seat)[1];
+    }
+    /** Id des Skins eines Sitzplatzes (für Cache-Schlüssel und Replays). */
+    skinId(seat = 0) {
+      return this._seatSkin(seat)[0];
+    }
+    /** Skin-Ids für die Replay-Kopfdaten ("sk"): Spieler 1 [, Spieler 2]. */
+    replaySkinIds() {
+      const out = [this.skinId(0)];
+      if (this.multiplayer) out.push(this.skinId(1));
+      return out.filter((s) => typeof s === "string");
+    }
+    /** Wiedergabe: die aufgenommenen Skins zeigen (alte Replays: Standard). */
+    replayUseSkins(rep) {
+      try {
+        const S = PG.skins;
+        const key = this.highscoreKey;
+        if (!S || !S.hasShop(key)) return;
+        const meta = rep && typeof rep === "object" ? rep.meta : null;
+        let sk = meta && typeof meta === "object" ? meta.sk : null;
+        sk = Array.isArray(sk) ? sk : [];
+        const look = PG.skinDefs.p2Look[key];
+        const cache = (this._skinCache = {});
+        for (const seat of [0, 1]) {
+          const sid = seat < sk.length ? sk[seat] : null;
+          let hit;
+          if (seat === 1 && sid === S.P2_LOOK_ID && look) hit = [sid, look.look];
+          else if (typeof sid === "string" && S.item(key, sid)) hit = [sid, S.params(key, sid)];
+          else if (seat === 1 && look) hit = [S.P2_LOOK_ID, look.look];
+          else {
+            const did = S.defaultId(key);
+            hit = [did, S.params(key, did)];
+          }
+          cache[seat] = hit;
+        }
+      } catch (e) {
+        /* Replays laufen notfalls mit dem gewählten Skin */
+      }
+    }
+    /**
+     * Verdient n Einheiten der Spielwährung (Skin-Shop) für einen Sitzplatz.
+     * Nur gesammelt - gutgeschrieben wird einmal bei Game Over bzw. beim
+     * Verlassen (app.saveHighscore -> bookCoins).
+     */
+    earn(n, seat = 0) {
+      if (this.isMenu || !(n > 0) || (seat !== 0 && seat !== 1)) return;
+      if (seat === 1 && !this.multiplayer) return;
+      const buf = this._coinsRun || (this._coinsRun = [0, 0]);
+      buf[seat] += Math.trunc(n);
+    }
+    /**
+     * Schreibt den Puffer gut (genau einmal) und gibt die Summe zurück. app.js
+     * ruft das bei Game Over / Verlassen; Spiele ohne Game Over (Geometry
+     * Dash) können es selbst aufrufen.
+     */
+    bookCoins() {
+      const buf = this._coinsRun;
+      if (!buf || !(buf[0] || buf[1])) return 0;
+      this._coinsRun = [0, 0];
+      try {
+        return PG.skins.book(this.highscoreKey, buf[0]);
+      } catch (e) {
+        return 0; // Die Gutschrift darf das Spiel nie stören.
+      }
+    }
+    /** Schon verdient, aber noch nicht gutgeschrieben (für eigene HUDs). */
+    coinsPending(seat = 0) {
+      return this._coinsRun ? this._coinsRun[seat] : 0;
+    }
+
     /** Erfolgs-Ereignis (z.B. "tile_2048") - wird in der Statistik vermerkt. */
     achEvent(id, value) {
       PG.stats.event(id, value);

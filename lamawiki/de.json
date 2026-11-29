@@ -385,6 +385,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Shop & Skins",
+      "keywords": [
+        "shop",
+        "skins",
+        "währung",
+        "kaufen",
+        "look",
+        "aussehen",
+        "guthaben"
+      ],
+      "sections": [
+        {
+          "h": "Überblick",
+          "body": [
+            "14 Spiele haben einen eigenen Skin-Shop mit eigener Währung - Äpfel in Snake, Knochen im T-Rex Runner, Splitter in Geometry Dash und so weiter.",
+            "Die Währung verdienst du nur in diesem Spiel und gibst sie nur in seinem Shop aus. Skins ändern nur das Aussehen, nie das Spiel selbst.",
+            "Spiele mit Shop: Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer, T-Rex Runner, Dame, Schach, Billard, Minigolf, Bowling und Geometry Dash."
+          ]
+        },
+        {
+          "h": "Kaufen & Auswählen",
+          "body": [
+            "Der Knopf Shop im Vorspiel-Screen öffnet den Shop: oben alle 8 Skins mit Vorschau, unten dein Guthaben und der Knopf Kaufen bzw. Auswählen.",
+            "- Pfeile oder Maus wählen, [Enter] kauft bzw. wählt aus, [Esc] geht zurück. Ein gekaufter Skin ist sofort angezogen.",
+            "- Preise: 30, 60, 100, 150, 225, 325 und 450. Der erste Skin (der bisherige Look) ist gratis, im T-Rex Runner auch die vier alten Farben."
+          ]
+        },
+        {
+          "h": "Verdienen",
+          "body": [
+            "Wofür es wie viel gibt, steht auf der Wiki-Seite des Spiels im Abschnitt Shop & Skins - zum Beispiel 1 Apfel je Apfel in Snake, 1 Kristall je Zeile in Tetris oder 3/8/20 Fahnen je Sieg in Minesweeper.",
+            "Gutgeschrieben wird am Ende einer Runde oder beim Verlassen; bei Game Over zeigt ein Chip, wie viel dazugekommen ist.",
+            "Im Mehrspieler verdient jedes Profil für sich. Der Gast verdient nichts und spielt mit dem Standard-Skin."
+          ]
+        },
+        {
+          "h": "Mehrspieler, Replays & Speicher",
+          "body": [
+            "Snake, Tetris, Minigolf und Bowling zeigen jedem Spieler seinen eigenen Skin; Brett- und Tischspiele zeigen den Skin von Spieler 1.",
+            "Replays zeigen den Skin, mit dem sie aufgenommen wurden - ältere Replays den Standard.",
+            "Guthaben und Skins gehören zum Profil (mem.json, Abschnitt skins). Vier Erfolge belohnen das Sammeln: Neuer Look, Modebewusst, Kleiderschrank und Stilikone."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Erfolge, Seltenheit & Level",
@@ -546,6 +594,14 @@
             "- Mit aktiviertem Wrap kannst du über den Rand fliehen, wenn du dich einbaust.",
             "- Im Competitive lohnen lila Äpfel vor allem, wenn du Länge zum Einsetzen übrig hast."
           ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Äpfel - 1 je gefressenem Apfel, Goldapfel 5; im Mehrspieler sammelt jeder für sich.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Farbe und Muster der Schlange (Streifen, Regenbogen, Gold), auch im 3D-Modus.",
+            "Zu zweit trägt jeder seinen eigenen Skin. Spielt Spieler 2 als Gast oder mit demselben Skin, bekommt seine Schlange eine eigene Farbe."
+          ]
         }
       ]
     },
@@ -697,6 +753,13 @@
             "- Spiele den Ball über die Seitenwände hinter den Stein-Block - dort räumt er von selbst ab.",
             "- Der Schild fängt genau einen Durchbruch ab: nutze ihn für riskante Multiball-Phasen."
           ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Ziegel - 1 je 10 zerstörte Steine, Goldstein +3, jedes geschaffte Level +5.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für den Schläger (Holz, Metall, Neon, Laser, Lava, Regenbogen, Gold)."
+          ]
         }
       ]
     },
@@ -783,6 +846,14 @@
             "- Nutze Halten, um ein I für den Tetris aufzusparen oder einen unpassenden Stein zu parken.",
             "- Im Versus lohnt sich Back-to-Back: Zwei Tetris hintereinander schicken 4 + 5 Zeilen.",
             "- Erfolge: Tetris! (4 Zeilen auf einmal), Dreh dich rein (T-Spin Double), Blitzblank (Perfect Clear), Sprinter (Sprint 40 unter 2:00). Zu zweit gibt es keine Erfolge."
+          ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Kristalle - 1 je Zeile, Tetris +4, T-Spin +3; Sieg gegen die KI 5 × (KI-Stufe + 1).",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für die Farben der sieben Steine und den Blockstil (Relief, Glas, Pixel, flach).",
+            "Zu zweit zeigt jeder Spieler seinen eigenen Skin; der Gast spielt mit dem Standard."
           ]
         }
       ]
@@ -932,6 +1003,13 @@
             "- Kurze, regelmäßige Tipps halten die Flugbahn ruhiger als seltene lange.",
             "- Die Schwierigkeit bestimmt Lückengröße und Tempo - mit steigender Punktzahl wird die Lücke enger."
           ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Federn - 1 je 3 durchflogene Röhren, jede eingesammelte Münze +1, Medaille am Ende: Bronze 2, Silber 4, Gold 7, Platin 12.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für den Vogel (Farben, Streifen, Glanz, Schleife, Sonnenbrille, Krone)."
+          ]
         }
       ]
     },
@@ -1054,6 +1132,13 @@
             "- Schiebe hauptsächlich in zwei Richtungen - so bleibt das Brett sortiert.",
             "- Im Zeitangriff zählt Tempo: verschmilz früh und halte die Kacheln in einer Ecke zusammen."
           ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Kacheln - 1 je 250 Punkte (Rückgängig zählt nicht doppelt), die erste 2048-Kachel einer Partie +20.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für die Kachelfarben bis 2048 und das Brett."
+          ]
         }
       ]
     },
@@ -1089,6 +1174,13 @@
           "body": [
             "- Beginne mit den Zahlen am Rand offener Flächen - dort sind die Muster eindeutig.",
             "- Eine 1 an einer Ecke mit nur einem verdeckten Nachbarn ist immer eine sichere Flagge."
+          ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Fahnen - für jeden Sieg: Einsteiger 3, Fortgeschritten 8, Experte 20.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Zellen und Zahlenfarben (Retro, Wiese, Eis, Lava ...)."
           ]
         }
       ]
@@ -1385,6 +1477,13 @@
             "- Kleine, ruhige Mausbewegungen treffen besser als hektische Schwünge - der Blick folgt 1:1.",
             "- Niedrige Empfindlichkeit für Präzision, höhere für Reflex und bewegte Ziele.",
             "- Ferne Ziele haben eine kleine Vergebungs-Marge - ruhig draufhalten statt überkorrigieren."
+          ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Ringe - 1 je 10 Treffer; am Rundenende +3 bei mindestens 80 % Genauigkeit und 20 oder mehr Schüssen.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für das Fadenkreuz (Kreuz, Punkt, Kreis, T-Form, offen, Ring) und seine Farbe."
           ]
         }
       ]
@@ -1888,6 +1987,14 @@
             "- Kurz antippen spart Höhe für schnelle Doppelhindernisse.",
             "- Nach dem Aus geht es mit [Enter]/[Leertaste] sofort weiter."
           ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Knochen - 1 je 100 Punkte eines Laufs.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Farbe und Zubehör des Dinos (Schleife, Mütze, Skelett, Krone).",
+            "[C] im Startbildschirm wechselt zwischen deinen Skins. Die vier alten Farben (Grau, Grün, Orange, Blau) sind gratis, eine früher gewählte Farbe bleibt erhalten."
+          ]
         }
       ]
     },
@@ -1929,6 +2036,13 @@
             "Einzelspieler bietet drei KI-Stärken (Minimax + Alpha-Beta), im Setup mit [<]/[>] wählbar.",
             "Der Highscore zählt deine Siege gegen die KI in dieser Sitzung; Mehrspieler wird nicht gewertet.",
             "Nach der Partie: [Enter] neue Runde, [S] zurück zum Setup."
+          ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Kronen - Sieg gegen die KI 5 × (Stufe + 1); eine Partie zu zweit bringt beiden 2.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Brett und Steine."
           ]
         }
       ]
@@ -2061,6 +2175,13 @@
             "- In Rätseln zuerst nach Schachs, Schlagzügen und Drohungen suchen.",
             "- Mit Uhr nicht zu lange grübeln - der Zuschlag bei 3+2 und 10+5 rettet so manches Endspiel."
           ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Bauern - Sieg gegen die KI 5 × (Stufe + 1), Remis gegen die KI nach mindestens 30 Halbzügen 2, jedes neu gelöste Rätsel 3. Partien zu zweit bringen nichts.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Brett und Figuren."
+          ]
         }
       ]
     },
@@ -2186,6 +2307,13 @@
             "Gegen die KI gibt es drei Stärken; zu zweit stoßt ihr abwechselnd am selben Rechner.",
             "Der Highscore zählt die gewonnenen Partien gegen die KI, im Übungsmodus die versenkten Kugeln.",
             "Nach der Partie: [Enter] neue Partie, [S] zurück zum Setup."
+          ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Kreide - 1 je eigener versenkter Kugel (8-Ball) bzw. je versenkter Kugel (9-Ball); Sieg gegen die KI 5 × (Stufe + 1), Duell-Sieg 3. Der Übungsmodus bringt nichts.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Tuch, Bande und Queue."
           ]
         }
       ]
@@ -2540,6 +2668,14 @@
             "Je Bahn gibt es 600 Punkte, dazu 300 für jeden Schlag unter Par (und 300 weniger je Schlag darüber, mindestens bleiben 100).",
             "Ein Hole-in-One bringt 500 Punkte extra. Die Summe aller Bahnen ist der Highscore; zusätzlich wird die niedrigste Schlagzahl je Kurs gespeichert."
           ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Tees - je eingelochter Bahn (Par − Schläge + 1) × 2, Hole-in-One +10, ganzer Kurs +5 - jeder Spieler für sich.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Ball und Spur (Fußball, Glanz, Regenbogenspur).",
+            "Zu zweit zeigt jeder Spieler seinen eigenen Skin; der Gast spielt mit dem Standard."
+          ]
         }
       ]
     },
@@ -2698,6 +2834,14 @@
           "body": [
             "Die zehn Pins sind Kreise mit echter Masse: der Ball stößt sie an, sie stoßen sich gegenseitig um. Ein Strike ist damit Ergebnis der Physik und nicht des Zufalls.",
             "Die Spielsumme ist der Highscore; zusätzlich wird der Bestwert je Schwierigkeit gespeichert."
+          ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Kegel - Strike 3, Spare 2, am Spielende Punkte ÷ 30 - jeder Spieler für sich.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für die Kugel (Marmor, Wirbel, Sterne, Lama-Flecken).",
+            "Zu zweit zeigt jeder Spieler seinen eigenen Skin; der Gast spielt mit dem Standard."
           ]
         }
       ]
@@ -2875,6 +3019,13 @@
             "Dein Highscore sind die Sterne gesamt (höchstens 135), er kann nur wachsen. Je Level merkt sich das Spiel die Bestwerte in Prozent für Normal und Übung, die gefundenen Münzen und die Versuche.",
             "- Erfolge: \"Im Takt\" für das erste geschaffte Level, \"Münzjäger\" für alle drei Münzen eines Levels, \"Dämonenbezwinger\" für Lama Inferno - und ein Meilenstein bei 20 Sternen.",
             "Im Reiter LEVELS baust, spielst und teilst du eigene Level - mehr dazu auf der Seite \"Eigene Level (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Shop & Skins",
+          "body": [
+            "Währung: Splitter - 2 je neuer 10-%-Marke im Normalmodus; ein Level zum ersten Mal geschafft: Sterne × 5 (Level aus Weitere: 5), danach 2; jede neue Münze 10. Der Übungsmodus bringt nichts.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Farben und Gesicht des Würfels (gilt für alle Formen)."
           ]
         }
       ]

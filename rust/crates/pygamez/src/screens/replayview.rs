@@ -247,6 +247,8 @@ impl ReplayScreen {
             if let Some(info) = self.games.iter().find(|g| g.key == game).copied() {
                 let base = GameBase::new(self.b.surface.clone(), self.b.width, self.b.height, "single", shell::settings(), info.key, info.class_name);
                 let mut inst = (info.make)(base);
+                // aufgenommene Skins zeigen (replay_use_skins)
+                inst.base_mut().replay_use_skins(&rep);
                 if inst.replay_begin(&rep) {
                     self.inst = Some(inst);
                 }

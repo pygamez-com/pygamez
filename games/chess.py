@@ -1099,8 +1099,12 @@ class ChessGame(ChessDraw, Game):
                     self.ach_event("chess_win")
                     if self.diff == 5:
                         self.ach_event("chess_master")
+                    self.earn(5 * (self.diff + 1))   # Skin-Shop: Bauern
                 self.play_sound("win")
             elif winner is None:
+                # Skin-Shop: Remis gegen die KI (erst nach 30 Halbzügen).
+                if not self.assisted and len(self.moves) >= 30:
+                    self.earn(2)
                 self.play_sound("select")
             else:
                 self.report_result(False)
@@ -1459,6 +1463,7 @@ class ChessGame(ChessDraw, Game):
         if not self.puz_shown and pid not in self.puz_solved:
             self.puz_solved.add(pid)
             self._puz_save_progress()
+            self.earn(3)                              # Skin-Shop: neues Rätsel
             self.ach_event("chess_puzzles", len(self.puz_solved))
         self.play_sound("win")
         ui.spawn_burst(self.board_rect.centerx, self.board_rect.centery, ui.GOLD, n=34)

@@ -10,6 +10,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::f64::consts::PI;
 
+use pgz_core::skins::Skin;
 use pgz_engine::pg::surface_alpha;
 use pgz_engine::prelude::*;
 
@@ -91,6 +92,23 @@ fn glow_surface(radius: f64, color: (i32, i32, i32), strength: f64) -> Surface {
     surf
 }
 
+/// Spieler-Skin (Skin-Shop, skins.py "geodash"): Grund-/Zweitfarbe + Gesicht.
+#[derive(Clone, Copy)]
+pub struct Look {
+    /// Grundfarbe (`self.p1`).
+    pub p1: (i32, i32, i32),
+    /// Zweitfarbe (`self.p2`).
+    pub p2: (i32, i32, i32),
+    /// Gesicht: lama / smile / visor / star.
+    pub face: &'static str,
+}
+
+impl Default for Look {
+    fn default() -> Look {
+        Look { p1: COL_P1, p2: COL_P2, face: "lama" }
+    }
+}
+
 /// Zeichnet Welt, Objekte und Spieler bei gegebener Kachelgroesse.
 #[derive(Default)]
 pub struct Renderer {
@@ -105,12 +123,29 @@ pub struct Renderer {
     glows: HashMap<(&'static str, i32, (i32, i32, i32), u64), Surface>,
     shade: Option<Surface>,
     players: HashMap<(i64, i64, i64), Surface>,
+    /// Spieler-Skin.
+    pub look: Look,
+    /// `skin_key` - Id des uebernommenen Skins (`None` = keiner).
+    skin_key: Option<String>,
 }
 
 impl Renderer {
     /// Leerer Renderer.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// `set_skin(params, key)` - uebernimmt einen Skin; leert die Spieler-Sprites.
+    pub fn set_skin(&mut self, params: Skin, key: Option<&str>) {
+        if key.map(String::from) == self.skin_key || params.is_empty() {
+            return;
+        }
+        self.skin_key = key.map(String::from);
+        let rgb3 = |k: &str, d: (i32, i32, i32)| params.rgb(k).map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(d);
+        self.look.p1 = rgb3("p1", COL_P1);
+        self.look.p2 = rgb3("p2", COL_P2);
+        self.look.face = params.text("face", "lama");
+        self.players.clear();
     }
 
     fn cache_len(&self) -> usize {
@@ -478,14 +513,14 @@ impl Renderer {
             let pts: Vec<(f64, f64)> = trail.iter().map(|&(px, pyy)| (self.sx(px + 0.5, cam_x), self.sy(pyy + 0.5, cam_y))).collect();
             if mode == core::WAVE {
                 let w = 2.max(ts / 6);
-                draw::lines(s, mix(COL_P2, WHITE, 0.2), false, &pts, w + 4);
+                draw::lines(s, mix(self.look.p2, WHITE, 0.2), false, &pts, w + 4);
                 draw::lines(s, WHITE, false, &pts, 1.max(w / 2));
             } else {
                 let n = pts.len();
                 for (i, &(px, pyy)) in pts[..n - 1].iter().enumerate() {
                     let f = i as f64 / n as f64;
                     let rr = 1.max((ts as f64 * 0.14 * f) as i32);
-                    draw::circle(s, mix(COL_P2, WHITE, f), (px as i32, pyy as i32), rr, 0);
+                    draw::circle(s, mix(self.look.p2, WHITE, f), (px as i32, pyy as i32), rr, 0);
                 }
             }
         }
@@ -510,7 +545,8 @@ impl Renderer {
         }
     }
 
-    fn player_surface(&self, mode: i64, angle: f64, grav: i64) -> Surface {
+    /// `_player_surface(mode, angle, grav)` - Sprite der Spielfigur.
+    pub fn player_surface(&self, mode: i64, angle: f64, grav: i64) -> Surface {
         let ts = self.ts;
         let tsf = ts as f64;
         let big = ts * 2;
@@ -520,26 +556,26 @@ impl Renderer {
         let lw = 1.max(ts / 14);
         let dark = (14, 14, 24);
         if mode == core::CUBE {
-            cube_face(&mut surf, c, c, (tsf * 0.96) as i32);
+            self.cube_face(&mut surf, c, c, (tsf * 0.96) as i32);
             surf = transform::rotate(&surf, -angle);
         } else if mode == core::BALL {
             let r = (tsf * 0.48) as i32;
             draw::circle(&mut surf, dark, (c, c), r, 0);
-            draw::circle(&mut surf, COL_P1, (c, c), r - lw, 0);
+            draw::circle(&mut surf, self.look.p1, (c, c), r - lw, 0);
             for k in 0..4 {
                 let a = py::radians((k * 90) as f64);
                 draw::line(&mut surf, dark, (c, c), (cf + a.cos() * r as f64, cf + a.sin() * r as f64), lw + 1);
             }
-            draw::circle(&mut surf, COL_P2, (c, c), (r as f64 * 0.45) as i32, 0);
+            draw::circle(&mut surf, self.look.p2, (c, c), (r as f64 * 0.45) as i32, 0);
             draw::circle(&mut surf, dark, (c, c), (r as f64 * 0.45) as i32, lw);
             draw::circle(&mut surf, dark, (c, c), r, lw);
             surf = transform::rotate(&surf, -angle);
         } else if mode == core::SHIP {
-            cube_face(&mut surf, c + (tsf * 0.02) as i32, c - (tsf * 0.22) as i32, (tsf * 0.5) as i32);
+            self.cube_face(&mut surf, c + (tsf * 0.02) as i32, c - (tsf * 0.22) as i32, (tsf * 0.5) as i32);
             let hull = [(cf - tsf * 0.55, cf - tsf * 0.02), (cf + tsf * 0.62, cf + tsf * 0.12), (cf + tsf * 0.3, cf + tsf * 0.42), (cf - tsf * 0.5, cf + tsf * 0.42)];
-            draw::polygon(&mut surf, COL_P2, &hull, 0);
+            draw::polygon(&mut surf, self.look.p2, &hull, 0);
             draw::polygon(&mut surf, dark, &hull, lw + 1);
-            draw::line(&mut surf, COL_P1, (cf - tsf * 0.4, cf + tsf * 0.2), (cf + tsf * 0.35, cf + tsf * 0.24), lw + 1);
+            draw::line(&mut surf, self.look.p1, (cf - tsf * 0.4, cf + tsf * 0.2), (cf + tsf * 0.35, cf + tsf * 0.24), lw + 1);
             if grav < 0 {
                 surf = transform::flip(&surf, false, true);
             }
@@ -547,25 +583,73 @@ impl Renderer {
         } else if mode == core::UFO {
             let dome = rect(0, 0, (tsf * 0.7) as i32, (tsf * 0.62) as i32).midbottom_at((c, c + (tsf * 0.08) as i32));
             draw::ellipse(&mut surf, rgba(200, 240, 255, 90), dome, 0);
-            cube_face(&mut surf, c, c - (tsf * 0.14) as i32, (tsf * 0.42) as i32);
+            self.cube_face(&mut surf, c, c - (tsf * 0.14) as i32, (tsf * 0.42) as i32);
             draw::ellipse(&mut surf, dark, dome, lw);
             let saucer = rect(0, 0, (tsf * 1.1) as i32, (tsf * 0.36) as i32).center_at((c, c + (tsf * 0.18) as i32));
-            draw::ellipse(&mut surf, COL_P2, saucer, 0);
+            draw::ellipse(&mut surf, self.look.p2, saucer, 0);
             draw::ellipse(&mut surf, dark, saucer, lw + 1);
             for k in [-1.0, 0.0, 1.0] {
-                draw::circle(&mut surf, COL_P1, (c + (k * tsf * 0.28) as i32, saucer.centery()), 1.max(ts / 16), 0);
+                draw::circle(&mut surf, self.look.p1, (c + (k * tsf * 0.28) as i32, saucer.centery()), 1.max(ts / 16), 0);
             }
             if grav < 0 {
                 surf = transform::flip(&surf, false, true);
             }
         } else {
             let pts = [(cf + tsf * 0.42, cf), (cf - tsf * 0.34, cf - tsf * 0.3), (cf - tsf * 0.16, cf), (cf - tsf * 0.34, cf + tsf * 0.3)];
-            draw::polygon(&mut surf, COL_P1, &pts, 0);
+            draw::polygon(&mut surf, self.look.p1, &pts, 0);
             draw::polygon(&mut surf, dark, &pts, lw + 1);
-            draw::circle(&mut surf, COL_P2, ((cf - tsf * 0.02) as i32, c), 2.max(ts / 9), 0);
+            draw::circle(&mut surf, self.look.p2, ((cf - tsf * 0.02) as i32, c), 2.max(ts / 9), 0);
             surf = transform::rotate(&surf, angle);
         }
         surf
+    }
+
+    /// `_cube_face(surf, cx, cy, size)` - das Wuerfelgesicht (Grundfarbe
+    /// aussen, Zweitfarbe innen, Gesicht des Skins).
+    fn cube_face(&self, surf: &mut Surface, cx: i32, cy: i32, size: i32) {
+        let dark = (14, 14, 24);
+        let lw = 1.max(size / 14);
+        let r = rect(0, 0, size, size).center_at((cx, cy));
+        draw::rect(surf, self.look.p1, r, 0);
+        let d = py::fdiv32(-size, 3);
+        let inner = r.inflate(d, d);
+        draw::rect(surf, self.look.p2, inner, 0);
+        draw::rect(surf, dark, inner, lw);
+        let eye = 2.max(size / 7);
+        let ex1 = inner.x + inner.w / 4;
+        let ex2 = inner.right() - inner.w / 4;
+        let ey = inner.y + inner.h / 3;
+        let mouth_y = inner.bottom() - inner.h / 3;
+        let face = self.look.face;
+        if face == "visor" {
+            // Visier: dunkler Balken mit leuchtendem Schlitz
+            let vh = 3.max(inner.h / 3);
+            draw::rect(surf, dark, (inner.x + lw, ey - vh / 2, inner.w - 2 * lw, vh), 0);
+            draw::rect(surf, self.look.p1, (inner.x + inner.w / 6, ey - 1.max(vh / 6), inner.w - 2 * (inner.w / 6), 1.max(vh / 3)), 0);
+        } else if face == "star" {
+            // Rauten-Augen
+            for ex in [ex1, ex2] {
+                draw::polygon(surf, dark, &[(ex, ey - eye), (ex + eye / 2 + 1, ey), (ex, ey + eye), (ex - eye / 2 - 1, ey)], 0);
+            }
+        } else {
+            draw::rect(surf, dark, (ex1 - eye / 2, ey - eye / 2, eye, eye), 0);
+            draw::rect(surf, dark, (ex2 - eye / 2, ey - eye / 2, eye, eye), 0);
+        }
+        if face == "smile" {
+            // Laecheln: zwei schraege Striche zur Mitte
+            let mx = inner.centerx();
+            draw::line(surf, dark, (inner.x + inner.w / 4, mouth_y - lw), (mx, mouth_y + inner.h / 10), 1.max(lw));
+            draw::line(surf, dark, (mx, mouth_y + inner.h / 10), (inner.right() - inner.w / 4, mouth_y - lw), 1.max(lw));
+        } else if face != "visor" {
+            draw::rect(surf, dark, (inner.x + inner.w / 4, mouth_y, inner.w / 2, 1.max(lw)), 0);
+        }
+        if face == "lama" {
+            // Lama-Ohren
+            let ear = 2.max(size / 6);
+            draw::rect(surf, self.look.p2, (r.x + size / 8, r.y + 2, ear, ear), 0);
+            draw::rect(surf, self.look.p2, (r.right() - size / 8 - ear, r.y + 2, ear, ear), 0);
+        }
+        draw::rect(surf, dark, r, lw + 1);
     }
 }
 
@@ -590,26 +674,6 @@ fn mode_glyph(s: &mut Surface, cx: i32, cy: i32, r: i32, mode: i64) {
             draw::lines(s, WHITE, false, &[(cxf - rf, cyf + rf * 0.5), (cxf - rf * 0.3, cyf - rf * 0.5), (cxf + rf * 0.3, cyf + rf * 0.5), (cxf + rf, cyf - rf * 0.5)], w);
         }
     }
-}
-
-/// Das Lama-Wuerfelgesicht (Grundfarbe aussen, Zweitfarbe innen).
-pub fn cube_face(surf: &mut Surface, cx: i32, cy: i32, size: i32) {
-    let dark = (14, 14, 24);
-    let lw = 1.max(size / 14);
-    let r = rect(0, 0, size, size).center_at((cx, cy));
-    draw::rect(surf, COL_P1, r, 0);
-    let d = py::fdiv32(-size, 3);
-    let inner = r.inflate(d, d);
-    draw::rect(surf, COL_P2, inner, 0);
-    draw::rect(surf, dark, inner, lw);
-    let eye = 2.max(size / 7);
-    draw::rect(surf, dark, (inner.x + inner.w / 4 - eye / 2, inner.y + inner.h / 3 - eye / 2, eye, eye), 0);
-    draw::rect(surf, dark, (inner.right() - inner.w / 4 - eye / 2, inner.y + inner.h / 3 - eye / 2, eye, eye), 0);
-    draw::rect(surf, dark, (inner.x + inner.w / 4, inner.bottom() - inner.h / 3, inner.w / 2, 1.max(lw)), 0);
-    let ear = 2.max(size / 6);
-    draw::rect(surf, COL_P2, (r.x + size / 8, r.y + 2, ear, ear), 0);
-    draw::rect(surf, COL_P2, (r.right() - size / 8 - ear, r.y + 2, ear, ear), 0);
-    draw::rect(surf, dark, r, lw + 1);
 }
 
 /// `block_masks(lv)` - Kanten-Masken aller Bloecke.

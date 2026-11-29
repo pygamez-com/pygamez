@@ -195,6 +195,43 @@ HOLES_PRO = [
 ]
 
 
+# Skin-Shop (skins.py "minigolf"): Ball, Rand, Muster und Spur.
+_BALL_FALLBACK = {"ball": COL_BALL, "rim": (206, 210, 200), "pat": "plain", "trail": "tint"}
+SKIN_TRAIL = [(255, 80, 80), (255, 160, 60), (255, 230, 70), (110, 220, 90),
+              (70, 190, 240), (120, 110, 240), (220, 90, 220)]
+
+
+def draw_skin_ball(s, px, py, r, sk, trail_pts):
+    """Golfball (Radius r) mit Spur in den Farben/dem Muster eines Skins."""
+    ball, rim = tuple(sk["ball"]), tuple(sk["rim"])
+    n = len(trail_pts)
+    for i, (tpx, tpy) in enumerate(trail_pts):
+        a = (i + 1) / (n + 1)
+        if sk.get("trail") == "rainbow":
+            col = ui.mix(COL_GREEN, SKIN_TRAIL[i % len(SKIN_TRAIL)], a * 0.8)
+        else:
+            col = ui.mix(COL_GREEN, ball, a * 0.35)
+        pygame.draw.circle(s, col, (int(tpx), int(tpy)), max(1, int(r * 0.6)))
+    pygame.draw.circle(s, (18, 46, 28), (int(px + 2), int(py + 2)), r)
+    pygame.draw.circle(s, ball, (int(px), int(py)), r)
+    pat = sk.get("pat", "plain")
+    if pat == "soccer" and r >= 5:
+        pr = max(1, r // 5)
+        for k in range(5):
+            ang = math.radians(k * 72 - 90)
+            pygame.draw.circle(s, rim, (int(px + math.cos(ang) * r * 0.72),
+                                        int(py + math.sin(ang) * r * 0.72)), pr)
+        pygame.draw.circle(s, rim, (int(px), int(py)), max(1, r // 3))
+    pygame.draw.circle(s, rim, (int(px), int(py)), r, 1)
+    if r >= 5:
+        pygame.draw.circle(s, (255, 255, 255),
+                           (int(px - r // 3), int(py - r // 3)),
+                           max(1, r // 3))
+        if pat == "shine":
+            pygame.draw.circle(s, ui.mix(ball, (255, 255, 255), 0.6),
+                               (int(px + r // 3), int(py + r // 4)), max(1, r // 5))
+
+
 class MiniGolfGame(Game):
     name = "Minigolf"
     highscore_key = "minigolf"
@@ -1263,9 +1300,12 @@ class MiniGolfGame(Game):
         self.cards[self.player][self.hole_idx] = self.strokes
         if holed:
             pts = max(100, 600 + (self.par - self.strokes) * 300)
+            # Skin-Shop: 2 Tees je Schlag unter Par + 1, Hole-in-One +10.
+            self.earn(max(0, self.par - self.strokes + 1) * 2, self.player)
             if self.strokes == 1:
                 pts += 500
                 self.ach_event("golf_ace")
+                self.earn(10, self.player)
         else:
             pts = 100
         self.points[self.player] += pts
@@ -1448,6 +1488,8 @@ class MiniGolfGame(Game):
             self.winner = None
             self.report_result(total <= par_total)
         self.score = self.points[0]
+        for seat in range(self.players):
+            self.earn(5, seat)                   # Skin-Shop: Kurs geschafft
         self._rec_finish(total, par_total)
         self._build_over_layout()
         self.state = OVER
@@ -1494,7 +1536,8 @@ class MiniGolfGame(Game):
             sub=t("golf.final", strokes=total,
                   diff=("%+d" % d) if d else t("golf.even"),
                   pts=self.points[0]),
-            total=total, par=par_total, points=self.points[0])
+            total=total, par=par_total, points=self.points[0],
+            sk=self.replay_skin_ids())
         self.rec = None
 
     def _open_replay(self):
@@ -1651,18 +1694,19 @@ class MiniGolfGame(Game):
     def _draw_ball(self, s):
         px, py = self._project(self.bx, self.by)
         r = max(2, int(BR * self.scale))
-        for i, (tx, ty) in enumerate(self.trail):
-            a = (i + 1) / (len(self.trail) + 1)
-            tpx, tpy = self._project(tx, ty)
-            pygame.draw.circle(s, ui.mix(COL_GREEN, COL_BALL, a * 0.35),
-                               (int(tpx), int(tpy)), max(1, int(r * 0.6)))
-        pygame.draw.circle(s, (18, 46, 28), (int(px + 2), int(py + 2)), r)
-        pygame.draw.circle(s, COL_BALL, (int(px), int(py)), r)
-        pygame.draw.circle(s, (206, 210, 200), (int(px), int(py)), r, 1)
-        if r >= 5:
-            pygame.draw.circle(s, (255, 255, 255),
-                               (int(px - r // 3), int(py - r // 3)),
-                               max(1, r // 3))
+        sk = self.skin(self.player) or _BALL_FALLBACK
+        pts = [self._project(tx, ty) for tx, ty in self.trail]
+        draw_skin_ball(s, px, py, r, sk, pts)
+
+    @classmethod
+    def skin_preview(cls, s, rect, p, anim):
+        """Shop-Vorschau: Ball mit Spur auf einem Stück Rasen."""
+        lawn = rect.inflate(-max(4, rect.w // 10), -max(4, rect.h // 6))
+        pygame.draw.rect(s, COL_GREEN, lawn, border_radius=max(4, lawn.h // 4))
+        r = max(3, int(min(lawn.w, lawn.h) * 0.16))
+        bx, by = lawn.centerx + lawn.w // 5, lawn.centery
+        pts = [(bx - (8 - i) * r * 0.55, by + (8 - i) * r * 0.12) for i in range(8)]
+        draw_skin_ball(s, bx, by, r, p, pts)
 
     def _draw_aim(self, s):
         px, py = self._project(self.bx, self.by)

@@ -47,6 +47,29 @@
   const COL_P1 = [188, 60, 60]; // Steine Spieler 1 (rot)
   const COL_P1_HI = [232, 120, 120];
   const COL_KING = [245, 205, 90]; // Krone/Ring der Dame
+
+  // Skin-Shop (skins.py "dame"): Brett + Steinpaar.
+  const SKIN_FALLBACK = { light: COL_LIGHT, dark: COL_DARK, plate: COL_PLATE, p0: COL_P0, p0_hi: COL_P0_HI,
+    p1: COL_P1, p1_hi: COL_P1_HI, king: COL_KING };
+
+  /** Ein Spielstein (Besitzer o, Radius pr) in den Farben des Skins - wie dame.draw_stone. */
+  function drawStone(ctx, cx, cy, pr, o, king, sk) {
+    const base = o === 0 ? sk.p0 : sk.p1;
+    const hi = o === 0 ? sk.p0_hi : sk.p1_hi;
+    const dark = base.map((x) => Math.floor(x * 0.55));
+    draw.circle(ctx, [10, 8, 6], [cx, cy + 2], pr);
+    draw.circle(ctx, dark, [cx, cy], pr);
+    draw.circle(ctx, base, [cx, cy], Math.floor(pr * 0.86));
+    draw.circle(ctx, hi, [cx - Math.floor(pr / 3), cy - Math.floor(pr / 3)], Math.max(2, Math.floor(pr / 5)));
+    if (king) {
+      draw.circle(ctx, sk.king, [cx, cy], Math.floor(pr * 0.5), 2);
+      // kleine Krone
+      const kr = Math.floor(pr * 0.34);
+      const h = Math.floor(kr / 2);
+      const pts = [[cx - kr, cy + h], [cx - kr, cy - h], [cx - h, cy], [cx, cy - kr], [cx + h, cy], [cx + kr, cy - h], [cx + kr, cy + h]];
+      draw.polygon(ctx, sk.king, pts);
+    }
+  }
   const COL_HINT = [250, 236, 150]; // Auswahl-/Zughinweise auf dem Holzbrett
   const COL_CAP = [232, 90, 80]; // Schlagzwang-/Schlag-Markierungen
 
@@ -280,6 +303,25 @@
   const samePos = (p, q) => p[0] === q[0] && p[1] === q[1];
 
   class DameGame extends PG.Game {
+    /** Skin-Shop: Brett- und Steinfarben (Skin von Spieler 1). */
+    dsk() {
+      const sk = this.skin();
+      return sk && sk.light ? sk : SKIN_FALLBACK;
+    }
+
+    /** Shop-Vorschau: zwei Felder mit je einem Stein (rechts eine Dame). */
+    static skinPreview(ctx, rect, sk, anim) {
+      const c = Math.max(8, Math.trunc(Math.min(rect.w / 2.3, rect.h * 0.92)));
+      const x0 = rect.centerx - c;
+      const y0 = rect.centery - Math.floor(c / 2);
+      draw.rect(ctx, sk.plate, [x0 - 3, y0 - 3, 2 * c + 6, c + 6], 0, 4);
+      draw.rect(ctx, sk.dark, [x0, y0, c, c]);
+      draw.rect(ctx, sk.light, [x0 + c, y0, c, c]);
+      const pr = Math.max(3, Math.trunc(c * 0.38));
+      drawStone(ctx, x0 + Math.floor(c / 2), y0 + Math.floor(c / 2), pr, 0, false, sk);
+      drawStone(ctx, x0 + c + Math.floor(c / 2), y0 + Math.floor(c / 2), pr, 1, true, sk);
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.score = 0;
@@ -576,6 +618,7 @@
         this.score = this.wins[0];
         this.playSound("win");
         this.reportResult(true);
+        this.earn(5 * (this.diff + 1)); // Skin-Shop: Kronen
       } else {
         this.playSound("gameover");
         this.reportResult(false);
@@ -698,12 +741,13 @@
       const n = this.flags.size;
       const cell = this.cell;
       const plate = [this.bx - 8, this.by - 8, this.bw + 16, this.bh + 16];
-      draw.rect(ctx, COL_PLATE, plate, 0, 10);
-      draw.rect(ctx, ui.mix(COL_PLATE, this.accent, 0.45), plate, 1, 10);
+      const sk = this.dsk();
+      draw.rect(ctx, sk.plate, plate, 0, 10);
+      draw.rect(ctx, ui.mix(sk.plate, this.accent, 0.45), plate, 1, 10);
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           const dark = (r + c) % 2 === 1;
-          draw.rect(ctx, dark ? COL_DARK : COL_LIGHT, [this.bx + c * cell, this.by + r * cell, cell, cell]);
+          draw.rect(ctx, dark ? sk.dark : sk.light, [this.bx + c * cell, this.by + r * cell, cell, cell]);
         }
       }
 
@@ -717,7 +761,7 @@
           draw.line(ctx, COL_CAP, [x + 6, y + 6], [x + cell - 6, y + cell - 6], 2);
           draw.line(ctx, COL_CAP, [x + cell - 6, y + 6], [x + 6, y + cell - 6], 2);
         }
-        const lastCol = ui.mix(COL_DARK, this.accent, 0.55 + 0.35 * ui.pulse(1.6, 0.0, 1.0));
+        const lastCol = ui.mix(sk.dark, this.accent, 0.55 + 0.35 * ui.pulse(1.6, 0.0, 1.0));
         for (const pos of [this.lastMove.start, this.lastMove.end]) {
           draw.rect(ctx, lastCol, [this.bx + pos[1] * cell, this.by + pos[0] * cell, cell, cell], 2);
         }
@@ -765,22 +809,7 @@
       const pr = this.pr;
       const cx = this.bx + c * this.cell + Math.floor(this.cell / 2);
       const cy = this.by + r * this.cell + Math.floor(this.cell / 2);
-      const o = owner(v);
-      const base = o === 0 ? COL_P0 : COL_P1;
-      const hi = o === 0 ? COL_P0_HI : COL_P1_HI;
-      const dark = base.map((x) => Math.floor(x * 0.55));
-      draw.circle(ctx, [10, 8, 6], [cx, cy + 2], pr);
-      draw.circle(ctx, dark, [cx, cy], pr);
-      draw.circle(ctx, base, [cx, cy], Math.floor(pr * 0.86));
-      draw.circle(ctx, hi, [cx - Math.floor(pr / 3), cy - Math.floor(pr / 3)], Math.max(2, Math.floor(pr / 5)));
-      if (isKing(v)) {
-        draw.circle(ctx, COL_KING, [cx, cy], Math.floor(pr * 0.5), 2);
-        // kleine Krone
-        const kr = Math.floor(pr * 0.34);
-        const h = Math.floor(kr / 2);
-        const pts = [[cx - kr, cy + h], [cx - kr, cy - h], [cx - h, cy], [cx, cy - kr], [cx + h, cy], [cx + kr, cy - h], [cx + kr, cy + h]];
-        draw.polygon(ctx, COL_KING, pts);
-      }
+      drawStone(ctx, cx, cy, pr, owner(v), isKing(v), this.dsk());
     }
 
     drawHud(ctx) {
@@ -788,10 +817,10 @@
       ui.drawPanel(ctx, panel, { shadow: false, accentTop: this.accent });
       const cy = panel.centery;
       const [a, b] = countPieces(this.board);
-      draw.circle(ctx, COL_P0, [panel.x + 18, cy], 9);
+      draw.circle(ctx, this.dsk().p0, [panel.x + 18, cy], 9);
       draw.circle(ctx, ui.BORDER_LIGHT, [panel.x + 18, cy], 9, 1);
       ui.text(ctx, String(a), panel.x + 34, cy, this.small, ui.TEXT, "midleft");
-      draw.circle(ctx, COL_P1, [panel.right - 18, cy], 9);
+      draw.circle(ctx, this.dsk().p1, [panel.right - 18, cy], 9);
       draw.circle(ctx, ui.BORDER_LIGHT, [panel.right - 18, cy], 9, 1);
       ui.text(ctx, String(b), panel.right - 34, cy, this.small, ui.TEXT, "midright");
 

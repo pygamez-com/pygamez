@@ -339,6 +339,7 @@ def python_lauf(key, mode, seed, frames, keys, data_dir, ziel):
             game._was_over = True
         else:
             game._hs_saved = False
+            game._coins_shown = 0
             if getattr(game, "_resume_same_game", False):
                 game._resume_same_game = False
                 game._was_over = False
@@ -352,9 +353,14 @@ def python_lauf(key, mode, seed, frames, keys, data_dir, ziel):
                 game._match_time = 0.0
                 stats.game_started(game.highscore_key)
                 achievements.on_game_started(game.highscore_key)
-        if (game.game_over and not getattr(game, "is_menu", False)
-                and getattr(game, "show_highscore_banner", True)):
+        zeige_banner = (game.game_over and not getattr(game, "is_menu", False)
+                        and getattr(game, "show_highscore_banner", True))
+        if zeige_banner:
             banner()
+        # Skin-Shop: Chip "+N <Waehrung>" (main._draw_coins_overlay)
+        if (game.game_over and not getattr(game, "is_menu", False)
+                and getattr(game, "_coins_shown", 0) > 0):
+            attrappe._draw_coins_overlay(game, zeige_banner)
         ui.draw_fx(canvas, w, h, dt)
         achievements.draw_toasts(canvas, w, h, dt, settings)
     pygame.image.save(canvas, ziel)
@@ -490,6 +496,11 @@ def bildschirm_bauen(key, canvas, w, h, settings, ALL_GAMES, zeigen=None):
         from menu import PreGameScreen
         cls = [c for c in ALL_GAMES if c.highscore_key == arg][0]
         return PreGameScreen(canvas, w, h, app, cls)
+    if name == "shop":
+        # screen:shop:<spiel> - Skin-Shop eines Spiels (skinshop.ShopScreen)
+        from skinshop import ShopScreen
+        cls = [c for c in ALL_GAMES if c.highscore_key == arg][0]
+        return ShopScreen(canvas, w, h, app, cls, on_close=zu)
     if name == "matches":
         # screen:matches:<spiel>[:reiter] - Match-Historie eines Spiels
         from matchview import MatchScreen

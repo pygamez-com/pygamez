@@ -18,6 +18,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::f64::consts::TAU;
 
+use pgz_core::skins::Skin;
 use pgz_core::store;
 use pgz_engine::pg::surface_alpha;
 use pgz_engine::prelude::*;
@@ -142,6 +143,19 @@ struct Info {
     new_coins: i64,
     practice: bool,
     verified: bool,
+    /// Skin-Shop: sofort gutgeschriebene Splitter.
+    shards: i64,
+}
+
+/// `GeometryDashGame.skin_preview(s, rect, p, anim)` - der Wuerfel mit
+/// Farben und Gesicht des Skins.
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+    let mut ren = Renderer::new();
+    let ts = 8.max((rect.w.min(rect.h) as f64 * 0.62) as i32);
+    ren.resize(rect.w, rect.h, ts as f64);
+    ren.set_skin(p, Some("preview"));
+    let surf = ren.player_surface(core::CUBE, 0.0, 1);
+    s.blr(&surf, surf.get_rect().center_at(rect.center()));
 }
 
 /// Geometry Dash.
@@ -218,7 +232,7 @@ pub struct GeometryDashGame {
     music_t: f64,
     complete_t: f64,
     complete_info: Info,
-    thumbs: HashMap<(String, i32, i32), Surface>,
+    thumbs: HashMap<(String, i32, i32, Option<String>), Surface>,
 }
 
 impl GeometryDashGame {
@@ -779,8 +793,9 @@ impl GeometryDashGame {
     fn on_death(&mut self) {
         self.dead_t = 0.0;
         let (px, pyy) = self.player_blocks();
-        self.burst(px + 0.5, pyy + 0.5, gdraw::COL_P1, 34);
-        self.burst(px + 0.5, pyy + 0.5, gdraw::COL_P2, 18);
+        let look = self.renderer.look;
+        self.burst(px + 0.5, pyy + 0.5, look.p1, 34);
+        self.burst(px + 0.5, pyy + 0.5, look.p2, 18);
         self.shock = Some((px + 0.5, pyy + 0.5, self.t));
         self.b.play_sound("explode");
         self.b.rumble(160);
@@ -789,6 +804,7 @@ impl GeometryDashGame {
         if self.record_best(pct) {
             self.new_best = Some((pct, self.t));
         }
+        self.b.book_coins(); // Skin-Shop: Splitter sichern
         if !self.practice {
             audio::music_stop(Some(self.ident()));
         }
@@ -802,7 +818,12 @@ impl GeometryDashGame {
         let idx = if self.practice { 1 } else { 0 };
         let best = self.best_mut(&key);
         if pct > best[idx] {
+            let alt = best[idx];
             best[idx] = pct;
+            if idx == 0 && (self.cur_kind == "main" || self.cur_kind == "extra") {
+                // Skin-Shop: 2 Splitter je neu erreichter 10-%-Marke.
+                self.b.earn(2 * (py::fdiv(pct, 10) - py::fdiv(alt, 10)), 0);
+            }
             self.dirty = true;
             self.save_progress();
             return true;
@@ -817,7 +838,8 @@ impl GeometryDashGame {
         self.b.play_sound("win");
         self.b.rumble(220);
         let (px, pyy) = self.player_blocks();
-        for c in [gdraw::COL_P1, gdraw::COL_P2, gdraw::COL_COIN] {
+        let look = self.renderer.look;
+        for c in [look.p1, look.p2, gdraw::COL_COIN] {
             self.burst(px + 0.5, pyy + 0.5, c, 26);
         }
         ui::spawn_confetti(self.b.width as f64, self.b.height as f64, 90);
@@ -868,6 +890,23 @@ impl GeometryDashGame {
                 ed.mark_verified();
             }
         }
+        // Skin-Shop: geschafft = Sterne x 5 beim ersten Mal (Bibliothek 5),
+        // danach 2; jede neue Muenze 10 Splitter. Sofort gutschreiben.
+        if (self.cur_kind == "main" || self.cur_kind == "extra") && !self.practice && !self.start_block.is_some_and(|b| b != 0) {
+            if new_record {
+                let n = if self.cur_kind == "main" {
+                    let stars = if cur.contains_key("stars") { i_of(&cur, "stars") } else { 1 };
+                    5 * 1.max(stars)
+                } else {
+                    5
+                };
+                self.b.earn(n, 0);
+            } else {
+                self.b.earn(2, 0);
+            }
+            self.b.earn(10 * info.new_coins, 0);
+        }
+        info.shards = self.b.book_coins();
         self.save_progress();
         self.complete_info = info;
         audio::music_set_volume(0.45);
@@ -1475,6 +1514,9 @@ impl GeometryDashGame {
         if info.new_coins != 0 {
             extra.push(tf("gd.coins_won", &[("n", &info.new_coins.to_string())]));
         }
+        if info.shards != 0 {
+            extra.push(tf("shop.earned", &[("n", &info.shards.to_string()), ("cur", &t("cur.shard"))]));
+        }
         if info.verified {
             extra.push(t("gd.verified_now"));
         }
@@ -1683,7 +1725,7 @@ impl GeometryDashGame {
     }
 
     fn thumb(&mut self, d: &Map<String, Value>, w: i32, h: i32) -> Surface {
-        let key = (s_of(d, "id").to_string(), w, h);
+        let key = (s_of(d, "id").to_string(), w, h, self.b.skin_id(0));
         if self.thumbs.len() > 24 {
             self.thumbs.clear();
         }
@@ -1693,6 +1735,7 @@ impl GeometryDashGame {
         let lv = Level::new(d);
         gdraw::block_masks(&lv);
         let mut ren = Renderer::new();
+        ren.set_skin(self.b.skin(0), self.b.skin_id(0).as_deref());
         let rows = 7.5;
         ren.resize(w, h, 8.max((h as f64 / rows) as i32) as f64);
         let mut img = pg::surface(w, h);
@@ -1857,6 +1900,9 @@ impl Game for GeometryDashGame {
 
     fn draw(&mut self) {
         let mut s = self.b.sf();
+        // Skin-Shop: Spieler-Skin erst hier (Profil von Spieler 2 steht fest).
+        let (sk, sid) = (self.b.skin(0), self.b.skin_id(0));
+        self.renderer.set_skin(sk, sid.as_deref());
         match self.state {
             St::Edit if self.editor.is_some() => {
                 ui::draw_background(&mut s, self.b.width, self.b.height);

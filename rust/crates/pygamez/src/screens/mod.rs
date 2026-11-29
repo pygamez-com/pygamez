@@ -2,7 +2,8 @@
 //! =======
 //! Die Bildschirme, die keine Spiele sind: `menu.py` (Vorspiel, Optionen,
 //! Willkommen, Sprache), `profileview.py`, `progress.py`, `lamawiki.py`,
-//! `replayview.py` und `matchview.py` (Match-Historie).
+//! `replayview.py`, `matchview.py` (Match-Historie) und `skinshop.py`
+//! (Skin-Shop, `shop.rs`).
 //!
 //! Die Bauhelfer unten geben `None`, solange ein Bildschirm (noch) fehlt -
 //! das Programm bleibt dann einfach, wo es ist.
@@ -14,6 +15,7 @@ pub mod menu;
 pub mod profileview;
 pub mod progress;
 pub mod replayview;
+pub mod shop;
 
 use pgz_engine::Game;
 

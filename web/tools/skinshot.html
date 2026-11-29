@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SKINSHOT RUNNING</title>
+<style>
+  body { margin: 0; background: #111; color: #ddd; font: 12px Consolas, monospace; }
+  canvas { display: block; width: 800px; height: 600px; }
+  pre { margin: 0; padding: 6px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="c" width="800" height="600"></canvas>
+<pre id="result">running</pre>
+<script src="../js/lang/de.js"></script>
+<script src="../js/lang/en.js"></script>
+<script src="../js/wiki/de.js"></script>
+<script src="../js/manifest.js"></script>
+<script src="../js/core/util.js"></script>
+<script src="../js/core/achdefs.js"></script>
+<script src="../js/games/ugc.js"></script>
+<script src="../js/core/profiles.js"></script>
+<script src="../js/core/stats.js"></script>
+<script src="../js/core/ach.js"></script>
+<script src="../js/core/charts.js"></script>
+<script src="../js/core/ui.js"></script>
+<script src="../js/core/audio.js"></script>
+<script src="../js/core/game.js"></script>
+<script src="../js/core/replay.js"></script>
+<script src="../js/core/matches.js"></script>
+<script src="../js/core/dailyarchive.js"></script>
+<script src="../js/core/skindefs.js"></script>
+<script src="../js/core/skins.js"></script>
+<script src="../js/core/skinshop.js"></script>
+<script>
+/*
+ * Skin-Shop-Prüfstand (headless Chrome, siehe tools/skinshot.js).
+ * Parameter: game=<id>, view=shop|game, skin=<id> (vorher alles kaufen + diesen
+ * wählen), cursor=<n> (Shop), mode=<m>, frames=<n>, keys=<"Return@10,space,click:x:y">,
+ * lang=<code>. Das Ergebnis steht als JSON in <pre id="result">.
+ */
+(function () {
+  "use strict";
+  const q = new URLSearchParams(location.search);
+  const gameId = q.get("game");
+  const view = q.get("view") || "shop";
+  const frames = Number(q.get("frames") || 60);
+  if (q.get("lang")) PG.lang = q.get("lang");
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  PG.app = { pixelScale: 1, cssScale: 1, canvas, ctx, resetTransform(c) { (c || ctx).setTransform(1, 0, 0, 1, 0, 0); },
+    backToMenu() {}, openPreGame() {} };
+  const errors = [];
+  const out = { game: gameId, view, errors };
+  window.addEventListener("error", (e) => errors.push({ where: "window", message: String(e.message), stack: e.error && e.error.stack }));
+  function finish() {
+    document.getElementById("result").textContent = JSON.stringify(out, null, 1);
+    document.title = errors.length ? "SKINSHOT FAIL" : "SKINSHOT OK";
+  }
+  const entry = (window.PG_MANIFEST || []).find((m) => m.id === gameId);
+  if (!entry) {
+    errors.push({ where: "manifest", message: "unknown game " + gameId });
+    return finish();
+  }
+  let fi = 0;
+  const loadNext = () => {
+    if (fi >= entry.files.length) return run();
+    const s = document.createElement("script");
+    s.src = "../" + entry.files[fi++];
+    s.onload = loadNext;
+    s.onerror = () => {
+      errors.push({ where: "load", message: "missing file " + s.src });
+      loadNext();
+    };
+    document.body.appendChild(s);
+  };
+  loadNext();
+
+  function run() {
+    try {
+      const reg = PG.gameById[gameId];
+      const key = reg.meta.key;
+      out.hasShop = PG.skins.hasShop(key);
+      if (out.hasShop && q.get("skin")) {
+        PG.skins.book(key, 5000);
+        for (const it of PG.skins.items(key)) PG.skins.buy(key, it.id);
+        out.selected = PG.skins.select(key, q.get("skin"));
+        if (q.get("coins")) {
+          // Guthaben für den Shop-Screen auf einen festen Wert setzen
+          const d = Object.assign({}, PG.skins.load());
+          d[key] = Object.assign({}, d[key], { c: Number(q.get("coins")) });
+          PG.skins._save(d);
+        }
+      }
+      out.storeAfter = PG.skins.load()[key] || null;
+      if (view === "shop") {
+        const scr = new PG.ShopScreen(PG.app, reg, null);
+        if (q.get("cursor")) scr.cursor = Number(q.get("cursor"));
+        scr.update(0.3);
+        scr.draw(ctx);
+      } else {
+        const modes = reg.meta.modes && reg.meta.modes.length ? reg.meta.modes.map((m) => m[0]) : ["single"];
+        const mode = q.get("mode") || modes[0];
+        const game = new reg.cls(PG.W, PG.H, mode);
+        game.ctx = ctx;
+        const steps = (q.get("keys") || "").split(",").map((s) => s.trim()).filter(Boolean).map((raw) => {
+          const [tok, wait] = raw.split("@");
+          return { tok, wait: wait ? Number(wait) : 2 };
+        });
+        let si = 0, waitLeft = 0;
+        const send = (e) => game.handleEvent(Object.assign({ key: null, char: "", pos: null, button: 1, delta: 0, rel: null, repeat: false }, e));
+        for (let f = 0; f < frames; f++) {
+          if (waitLeft > 0) waitLeft--;
+          else if (si < steps.length) {
+            const { tok, wait } = steps[si++];
+            waitLeft = wait;
+            const parts = tok.split(":");
+            if (parts[0] === "click") {
+              const p = [Number(parts[1]), Number(parts[2])];
+              send({ kind: "mousemove", pos: p });
+              send({ kind: "mousedown", pos: p, button: 1 });
+              send({ kind: "mouseup", pos: p, button: 1 });
+            } else if (parts[0] === "move") {
+              send({ kind: "mousemove", pos: [Number(parts[1]), Number(parts[2])] });
+            } else {
+              send({ kind: "keydown", key: tok, char: tok.length === 1 ? tok : tok === "space" ? " " : "" });
+              send({ kind: "keyup", key: tok });
+            }
+          }
+          game.update(1 / 60);
+        }
+        game.draw(ctx);
+        out.skinId = game.skinId ? game.skinId() : null;
+        out.pending = game.coinsPending ? game.coinsPending() : null;
+        out.state = game.state || null;
+      }
+    } catch (e) {
+      errors.push({ where: "run", message: String(e && e.message), stack: e && e.stack ? String(e.stack).split("\n").slice(0, 6).join("\n") : "" });
+    }
+    finish();
+  }
+})();
+</script>
+</body>
+</html>

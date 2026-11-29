@@ -4,8 +4,10 @@
 //!
 //! Uebertragen aus `games/minesweeper.py`: drei Stufen (gespeichert), sicherer
 //! erster Klick, Flaggen mit optionalem Fragezeichen, Chording, Smiley-HUD
-//! mit LED-Anzeigen, Bestzeit je Stufe, Konfetti beim Sieg.
+//! mit LED-Anzeigen, Bestzeit je Stufe, Konfetti beim Sieg. Skin-Shop
+//! (`skins.py` "minesweeper"): Zellfarben + Ziffernregel, Fahnen je Sieg.
 
+use pgz_core::skins::Skin;
 use pgz_engine::prelude::*;
 use serde_json::{Map, Value};
 
@@ -29,6 +31,99 @@ const NUMBER_COLORS: [Color; 8] = [
     Color::rgb(235, 235, 235),
     Color::rgb(170, 170, 185),
 ];
+
+/// Kraeftige Zahlenfarben fuer HELLE Zellen (Skin-Shop, "nums": "dark").
+const NUMBER_COLORS_DARK: [Color; 8] = [
+    Color::rgb(20, 60, 210),
+    Color::rgb(20, 128, 40),
+    Color::rgb(200, 30, 30),
+    Color::rgb(70, 20, 150),
+    Color::rgb(140, 40, 20),
+    Color::rgb(0, 120, 130),
+    Color::rgb(30, 30, 30),
+    Color::rgb(90, 90, 100),
+];
+
+/// Skin-Shop: Fahnen je Sieg und Stufe (`EARN_WIN`).
+fn earn_win(key: &str) -> i64 {
+    match key {
+        "beginner" => 3,
+        "advanced" => 8,
+        "expert" => 20,
+        _ => 0,
+    }
+}
+
+/// `number_color(n, sk)` - Farbe der Ziffer n (1-8) passend zur Zellfarbe.
+fn number_color(n: i32, sk: Skin) -> Color {
+    let table = if sk.text("nums", "") == "dark" { &NUMBER_COLORS_DARK } else { &NUMBER_COLORS };
+    if (1..=8).contains(&n) {
+        table[(n - 1) as usize]
+    } else {
+        Color::rgb(235, 235, 235)
+    }
+}
+
+/// `draw_open_cell(s, rect, sk, boom)` - aufgedeckte Zelle (Grund + Gitterlinie).
+fn draw_open_cell(s: &mut Surface, rect: Rect, sk: Skin, boom: bool) {
+    let grund = if boom { COL_BOOM } else { sk.rgb("open").map(|c| c.c()).unwrap_or(COL_OPEN) };
+    draw::rect(s, grund, rect, 0);
+    draw::rect(s, sk.rgb("line").map(|c| c.c()).unwrap_or(COL_OPEN_LINE), rect, 1);
+}
+
+/// `draw_closed_cell(s, rect, sk, hover)` - verdeckte Zelle mit 3D-Kanten.
+fn draw_closed_cell(s: &mut Surface, rect: Rect, sk: Skin, hover: bool) {
+    let (rx, ry, c) = (rect.x, rect.y, rect.w);
+    let grund = if hover { sk.rgb("hover").map(|c| c.c()).unwrap_or(COL_TILE_HOVER) } else { sk.rgb("tile").map(|c| c.c()).unwrap_or(COL_TILE) };
+    draw::rect(s, grund, rect, 0);
+    let bl = sk.rgb("bev_l").map(|c| c.c()).unwrap_or(COL_BEVEL_L);
+    let bd = sk.rgb("bev_d").map(|c| c.c()).unwrap_or(COL_BEVEL_D);
+    draw::line(s, bl, (rx, ry), (rx + c - 1, ry), 2);
+    draw::line(s, bl, (rx, ry), (rx, ry + c - 1), 2);
+    draw::line(s, bd, (rx + 1, ry + c - 1), (rx + c - 1, ry + c - 1), 2);
+    draw::line(s, bd, (rx + c - 1, ry + 1), (rx + c - 1, ry + c - 1), 2);
+}
+
+/// `draw_flag(s, rect, cell)` - Fahne mittig in eine Zelle der Kantenlaenge cell.
+fn draw_flag(s: &mut Surface, rect: Rect, cell: i32) {
+    let (cx, cy) = rect.center();
+    let (cx, cy) = (cx as f64, cy as f64);
+    let h = cell as f64 * 0.6;
+    let x = cx - 1.0;
+    let hell = rgb(200, 205, 215);
+    draw::line(s, hell, (x, cy - h / 2.0), (x, cy + h / 2.0), 2);
+    draw::polygon(s, COL_FLAG, &[(x, cy - h / 2.0), (x + h * 0.55, cy - h * 0.28), (x, cy - h * 0.06)], 0);
+    draw::line(s, hell, (x - h * 0.25, cy + h / 2.0), (x + h * 0.3, cy + h / 2.0), 2);
+}
+
+/// Shop-Vorschau: 3x3-Ausschnitt (-1 = verdeckt, -2 = Fahne, Zahl = offen).
+const PREVIEW: [[i32; 3]; 3] = [[-1, -2, 1], [2, 0, -1], [3, 1, -1]];
+
+/// `MinesweeperGame.skin_preview(s, rect, sk, anim)` - ein 3x3-Ausschnitt mit
+/// verdeckten, offenen und geflaggten Zellen.
+pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
+    let c = 8.max(py::fdiv32((rect.w.min(rect.h) as f64 * 0.9) as i32, 3));
+    let bx = rect.centerx() - py::fdiv32(3 * c, 2);
+    let by = rect.centery() - py::fdiv32(3 * c, 2);
+    let fnt = ui::fb(8.max((c as f64 * 0.55) as i32));
+    for (y, row) in PREVIEW.iter().enumerate() {
+        for (x, &v) in row.iter().enumerate() {
+            let r = Rect::new(bx + x as i32 * c, by + y as i32 * c, c, c);
+            if v < 0 {
+                draw_closed_cell(s, r, sk, false);
+                if v == -2 {
+                    draw_flag(s, r, c);
+                }
+            } else {
+                draw_open_cell(s, r, sk, false);
+                if v > 0 {
+                    let img = fnt.render(&v.to_string(), true, number_color(v, sk));
+                    s.blr(&img, img.get_rect().center_at(r.center()));
+                }
+            }
+        }
+    }
+}
 
 const PRESETS: [(&str, i32, i32, usize, i64); 3] =
     [("beginner", 9, 9, 10, 150), ("advanced", 16, 16, 40, 500), ("expert", 30, 16, 99, 1200)];
@@ -411,6 +506,7 @@ impl MinesweeperGame {
         }
         self.b.report_result(true);
         self.b.ach_event("mine_win", None);
+        self.b.earn(earn_win(key), 0); // Skin-Shop: Fahnen je Stufe
         self.confetti();
         self.b.play_sound("win");
         self.b.rumble(200);
@@ -509,26 +605,20 @@ impl MinesweeperGame {
         let i = self.idx(cell);
         let offen = self.revealed[i];
         let zeige_mine = self.b.game_over && self.mines[i];
+        let sk = self.b.skin(0);
         if offen || (zeige_mine && self.flags[i] != 1) {
-            let grund = if Some(cell) == self.exploded { COL_BOOM } else { COL_OPEN };
-            draw::rect(s, grund, rect, 0);
-            draw::rect(s, COL_OPEN_LINE, rect, 1);
+            draw_open_cell(s, rect, sk, Some(cell) == self.exploded);
             if self.mines[i] {
                 self.draw_mine(s, rect);
             } else {
                 let zahl = self.numbers[i];
                 if zahl > 0 {
-                    let img = self.num_font.render(&zahl.to_string(), true, NUMBER_COLORS[(zahl - 1) as usize]);
+                    let img = self.num_font.render(&zahl.to_string(), true, number_color(zahl, sk));
                     s.blr(&img, img.get_rect().center_at(rect.center()));
                 }
             }
         } else {
-            let grund = if Some(cell) == self.hover && !self.b.game_over { COL_TILE_HOVER } else { COL_TILE };
-            draw::rect(s, grund, rect, 0);
-            draw::line(s, COL_BEVEL_L, (rx, ry), (rx + c - 1, ry), 2);
-            draw::line(s, COL_BEVEL_L, (rx, ry), (rx, ry + c - 1), 2);
-            draw::line(s, COL_BEVEL_D, (rx + 1, ry + c - 1), (rx + c - 1, ry + c - 1), 2);
-            draw::line(s, COL_BEVEL_D, (rx + c - 1, ry + 1), (rx + c - 1, ry + c - 1), 2);
+            draw_closed_cell(s, rect, sk, Some(cell) == self.hover && !self.b.game_over);
             match self.flags[i] {
                 1 => {
                     self.draw_flag(s, rect);
@@ -539,7 +629,8 @@ impl MinesweeperGame {
                     }
                 }
                 2 => {
-                    let img = self.num_font.render("?", true, p.text_dim);
+                    let qcol = if sk.text("nums", "") == "dark" { rgb(60, 60, 72) } else { p.text_dim };
+                    let img = self.num_font.render("?", true, qcol);
                     s.blr(&img, img.get_rect().center_at(rect.center()));
                 }
                 _ => {}
@@ -561,14 +652,7 @@ impl MinesweeperGame {
     }
 
     fn draw_flag(&self, s: &mut Surface, rect: Rect) {
-        let (cx, cy) = rect.center();
-        let (cx, cy) = (cx as f64, cy as f64);
-        let h = self.cell as f64 * 0.6;
-        let x = cx - 1.0;
-        let hell = rgb(200, 205, 215);
-        draw::line(s, hell, (x, cy - h / 2.0), (x, cy + h / 2.0), 2);
-        draw::polygon(s, COL_FLAG, &[(x, cy - h / 2.0), (x + h * 0.55, cy - h * 0.28), (x, cy - h * 0.06)], 0);
-        draw::line(s, hell, (x - h * 0.25, cy + h / 2.0), (x + h * 0.3, cy + h / 2.0), 2);
+        draw_flag(s, rect, self.cell);
     }
 
     fn draw_result(&self, s: &mut Surface) {

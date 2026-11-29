@@ -92,6 +92,106 @@
   // Dauer der zeitlich begrenzten Effekte (Sekunden)
   const FX_DUR = { laser: 9.0, fire: 7.0, sticky: 11.0, shield: 10.0 };
 
+  // Skin-Shop: 1 Ziegel je 10 zerstörten Steinen, Goldstein +3, Level +5.
+  const EARN_BRICKS = 10;
+  const EARN_GOLD = 3;
+  const EARN_LEVEL = 5;
+
+  function hsv(h, s, v) {
+    h = ((h % 1) + 1) % 1;
+    const i = Math.floor(h * 6), f = h * 6 - i;
+    const p = v * (1 - s), q = v * (1 - s * f), t2 = v * (1 - s * (1 - f));
+    const [r, g, b] = [[v, t2, p], [q, v, p], [p, v, t2], [p, q, v], [t2, p, v], [v, p, q]][i % 6];
+    return [Math.trunc(r * 255), Math.trunc(g * 255), Math.trunc(b * 255)];
+  }
+
+  function lerpCol(a, b, f) {
+    return [0, 1, 2].map((i) => Math.trunc(a[i] + (b[i] - a[i]) * f));
+  }
+
+  /**
+   * Zeichnet den Schläger eines Skins (skins.py "breakout") - wie
+   * breakout.draw_paddle. fill/edge null = bisherige Theme-Farben;
+   * pat: plain / wood / metal / neon / laser / lava / rainbow / gold.
+   */
+  function drawPaddle(ctx, rect, sk, anim, fillDefault, edgeDefault, sticky = false) {
+    sk = sk || {};
+    const pat = sk.pat || "plain";
+    const fill = sk.fill || fillDefault;
+    const edge = sk.edge || edgeDefault;
+    const rad = Math.min(8, Math.floor(rect.h / 2));
+    if (pat === "plain") {
+      draw.rect(ctx, sticky ? [150, 240, 160] : fill, rect, 0, rad);
+      draw.rect(ctx, edge, rect, 2, rad);
+      return;
+    }
+    const w = Math.max(1, rect.w), h = Math.max(1, rect.h);
+    if (pat === "neon") {
+      const a = Math.trunc(70 + 50 * Math.sin(anim * 5.0));
+      draw.rect(ctx, [edge[0], edge[1], edge[2], Math.max(20, a)], [rect.x - 6, rect.y - 6, w + 12, h + 12], 0, rad + 6);
+    }
+    ctx.save();
+    ui.roundPath(ctx, rect.x, rect.y, w, h, rad);
+    ctx.clip();
+    ctx.translate(rect.x, rect.y);
+    draw.rect(ctx, fill, [0, 0, w, h]);
+    if (pat === "wood") {
+      const dark = lerpCol(fill, edge, 0.7);
+      for (let k = 1; k < 4; k++) {
+        const y0 = (h * k) / 4;
+        const pts = [];
+        for (let x = 0; x < w + 6; x += 6) pts.push([x, y0 + Math.sin(x * 0.09 + k * 1.7) * h * 0.08]);
+        if (pts.length > 1) draw.lines(ctx, dark, false, pts, 1);
+      }
+      for (const kx of [0.27, 0.71]) {
+        draw.ellipse(ctx, dark, [Math.trunc(w * kx), Math.trunc(h * 0.3), Math.max(4, Math.floor(h / 2)), Math.max(3, Math.floor(h / 3))], 1);
+      }
+    } else if (pat === "metal") {
+      const hi = lerpCol(fill, [255, 255, 255], 0.45), lo = lerpCol(fill, [0, 0, 0], 0.35);
+      for (let y = 0; y < h; y++) draw.rect(ctx, lerpCol(hi, lo, y / Math.max(1, h - 1)), [0, y, w, 1]);
+      const r = Math.max(1, Math.floor(h / 6));
+      for (const x of [Math.floor(h / 2), w - Math.floor(h / 2)]) {
+        draw.circle(ctx, lerpCol(fill, [40, 40, 50], 0.6), [x, Math.floor(h / 2)], r);
+        draw.circle(ctx, [250, 250, 255], [x - 1, Math.floor(h / 2) - 1], Math.max(1, Math.floor(r / 2)));
+      }
+    } else if (pat === "neon") {
+      const p = 0.65 + 0.35 * Math.sin(anim * 5.0);
+      draw.rect(ctx, lerpCol(fill, edge, 0.25 * p), [0, 0, w, h]);
+      draw.line(ctx, lerpCol(fill, edge, p), [Math.floor(h / 2), Math.floor(h / 2)], [w - Math.floor(h / 2), Math.floor(h / 2)], Math.max(1, Math.floor(h / 8)));
+    } else if (pat === "laser") {
+      const core = [255, 245, 245];
+      draw.rect(ctx, lerpCol(fill, core, 0.25), [0, Math.floor(h / 3), w, Math.max(1, Math.floor(h / 3))]);
+      const x = Math.trunc((anim * 160) % (w + 40)) - 20;
+      draw.rect(ctx, core, [x, Math.floor(h / 3), 16, Math.max(1, Math.floor(h / 3))]);
+    } else if (pat === "lava") {
+      const r3 = new PG.Random(3);
+      for (let i = 0; i < 7; i++) {
+        const bx = r3.uniform(0, w);
+        const sp = r3.uniform(0.6, 1.4);
+        const by = h * (0.5 + 0.35 * Math.sin(anim * sp * 2.0 + bx));
+        const r = Math.max(2, Math.trunc(h * r3.uniform(0.18, 0.32)));
+        draw.circle(ctx, edge, [Math.trunc(bx), Math.trunc(by)], r);
+      }
+      draw.line(ctx, [120, 30, 10], [0, h - 2], [w, h - 2], 2);
+    } else if (pat === "rainbow") {
+      const n = 12;
+      for (let i = 0; i < n; i++) {
+        const x0 = Math.floor((w * i) / n), x1 = Math.floor((w * (i + 1)) / n);
+        draw.rect(ctx, hsv(i / n + anim * 0.25, 0.65, 1.0), [x0, 0, x1 - x0 + 1, h]);
+      }
+    } else if (pat === "gold") {
+      for (let y = 0; y < h; y++) {
+        const f = Math.abs(y / Math.max(1, h - 1) - 0.35);
+        draw.rect(ctx, lerpCol(edge, fill, Math.min(1, f * 1.8)), [0, y, w, 1]);
+      }
+      const x = Math.trunc((anim * 120) % (w + 60)) - 30;
+      draw.polygon(ctx, [255, 252, 230, 170], [[x, 0], [x + 10, 0], [x + 10 - h, h], [x - h, h]]);
+    }
+    if (sticky) draw.rect(ctx, [150, 240, 160, 120], [0, 0, w, h]);
+    ctx.restore();
+    draw.rect(ctx, sticky ? [150, 240, 160] : edge, rect, 2, rad);
+  }
+
   // Spielzustände
   const SETUP = "setup", PLAY = "play", PAUSE = "pause", OVER = "over";
 
@@ -162,6 +262,19 @@
 
   // =============================================================== Hauptspiel
   class BreakoutGame extends PG.Game {
+    /** Shop-Vorschau: der Schläger mit einem hüpfenden Ball darüber. */
+    static skinPreview(ctx, rect, sk, anim) {
+      const pw = Math.trunc(rect.w * 0.78);
+      const ph = Math.max(8, Math.min(PADDLE_H, Math.trunc(rect.h * 0.2)));
+      const pr = new PG.Rect(Math.round(rect.centerx - pw / 2), Math.round(rect.centery + Math.trunc(rect.h * 0.2) - ph / 2), pw, ph);
+      drawPaddle(ctx, pr, sk, anim, ui.TEXT, ui.gameColor("BreakoutGame"));
+      const br = Math.max(3, Math.min(BALL_R, Math.floor(ph / 2)));
+      const by = pr.top - br - 2 - Math.trunc(Math.abs(Math.sin(anim * 3.0)) * rect.h * 0.3);
+      const bx = rect.centerx + Math.trunc(Math.sin(anim * 1.3) * pw * 0.25);
+      draw.circle(ctx, BALL_COLORS[0][1], [bx, by], br);
+      draw.circle(ctx, [255, 255, 255], [bx - 1, by - 1], Math.max(1, Math.floor(br / 4)));
+    }
+
     // ----- Setup / Zustand ---------------------------------------------
     reset() {
       this.score = 0;
@@ -368,6 +481,7 @@
       this.gameOver = false;
       this.combo = 0;
       this.mult = 1;
+      this._earnBricks = 0;
       this.state = PLAY;
       this.loadLevel();
     }
@@ -575,6 +689,7 @@
 
       // Level geschafft? (Stahl zählt nicht)
       if (!this.bricks.some((b) => b.breakable)) {
+        this.earn(EARN_LEVEL); // Skin-Shop: Level geschafft
         if (this.levelIndex + 1 < NUM_LEVELS) {
           this.levelIndex += 1;
           this.playSound("point");
@@ -742,6 +857,10 @@
     /** Stein zerstören: Punkte, Combo, Partikel, evtl. Kettenexplosion. */
     popBrick(brick, chain) {
       this.combo += 1;
+      // Skin-Shop: 1 Ziegel je 10 zerstörten Steinen, Goldstein extra
+      this._earnBricks = (this._earnBricks || 0) + 1;
+      if (this._earnBricks % EARN_BRICKS === 0) this.earn(1);
+      if (brick.kind === GOLD) this.earn(EARN_GOLD);
       this.mult = Math.min(8, 1 + Math.floor(this.combo / 4));
 
       let base, col;
@@ -1012,10 +1131,8 @@
 
     drawPaddle(ctx) {
       const rect = irect(this.paddleX, this.paddleY, this.paddleW, PADDLE_H);
-      let base = ui.TEXT;
-      if (this.fx.sticky > 0) base = [150, 240, 160];
-      draw.rect(ctx, base, rect, 0, 8);
-      draw.rect(ctx, this.accent, rect, 2, 8);
+      // fill null = ui.TEXT (hell im Dark-, dunkel im Light-Theme), edge null = Akzent
+      drawPaddle(ctx, rect, this.skin(), this.animT, ui.TEXT, this.accent, this.fx.sticky > 0);
       // Laser-Kanonen
       if (this.fx.laser > 0) {
         for (const gx of [rect.left + 8, rect.right - 8]) {

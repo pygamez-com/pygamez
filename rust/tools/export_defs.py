@@ -4,17 +4,19 @@ rust/tools/export_defs.py
 =========================
 Erzeugt ``rust/crates/pgz-core/src/defs.rs`` aus den Python-Quellen.
 
-Damit die Rust-Fassung exakt dieselben 50 Spiele, Akzentfarben und 274
-Erfolge kennt wie die Python-Fassung, werden diese Tabellen nicht von Hand
-abgetippt, sondern hier ausgelesen und als Rust-Konstanten geschrieben -
-genauso, wie ``devtools/export_achievements.py`` es fuer die Web-Version tut.
+Damit die Rust-Fassung exakt dieselben 50 Spiele, Akzentfarben, 278
+Erfolge und denselben Skin-Katalog (``skins.py``: 14 Shop-Spiele, Waehrungen,
+Preise, Zeichen-Parameter) kennt wie die Python-Fassung, werden diese
+Tabellen nicht von Hand abgetippt, sondern hier ausgelesen und als
+Rust-Konstanten geschrieben - genauso, wie ``devtools/export_achievements.py``
+bzw. ``devtools/export_skins.py`` es fuer die Web-Version tun.
 
 Aufruf (aus dem Projektordner):
 
     .venv/Scripts/python.exe rust/tools/export_defs.py
 
-Nach jeder Aenderung an ``achievements.py``, ``games/__init__.py`` oder
-``ui.GAME_COLORS`` neu laufen lassen; ``rust/tools/audit.py`` prueft, ob die
+Nach jeder Aenderung an ``achievements.py``, ``games/__init__.py``,
+``ui.GAME_COLORS`` oder ``skins.py`` neu laufen lassen; ``rust/tools/audit.py`` prueft, ob die
 erzeugte Datei noch zu den Quellen passt.
 """
 
@@ -413,6 +415,52 @@ def main():
     add("")
     add("/// Standard-Design beim ersten Start.")
     add("pub const DEFAULT_THEME: &str = %s;" % rs_str(ui.DEFAULT_THEME))
+    add("")
+
+    # ----- Skin-Shops (skins.py) ------------------------------------------
+    # Der Katalog ist die EINZIGE Quelle (Preise, Waehrungen, Farben). Die
+    # Zeichen-Parameter haben gemischte Typen (Farben, Texte, Listen, None) -
+    # deshalb als JSON (Tupel -> Listen, None -> null, Reihenfolge wie im
+    # Python-Dict); `pgz_core::skins` liest das einmal ein.
+    import skins
+
+    def plain(v):
+        if isinstance(v, dict):
+            return {k: plain(x) for k, x in v.items()}
+        if isinstance(v, (list, tuple)):
+            return [plain(x) for x in v]
+        return v
+
+    def dump(v):
+        return json.dumps(plain(v), ensure_ascii=False)
+
+    add("/// Skin-Shops (`skins.py`): Katalog, Preise, Waehrungen, Sitzplatz-Regeln.")
+    add("///")
+    add("/// `games` = Anzeige-Reihenfolge, `catalog` = je Spiel Waehrung + Skins")
+    add("/// `{id, price, p}` (`p` = Zeichen-Parameter, die das Spiel liest),")
+    add("/// `per_seat` = Skin je Sitzplatz im lokalen Mehrspieler, `p2_look` =")
+    add("/// Ausweich-Look von Spieler 2 (`look`) und die damit verwechselbaren")
+    add("/// Skins (`clash`).")
+    rows = ['{',
+            '"games": %s,' % dump(list(skins.GAMES)),
+            '"prices": %s,' % dump(list(skins.PRICES)),
+            '"per_seat": %s,' % dump(list(skins.PER_SEAT)),
+            '"p2_look_id": %s,' % dump(skins.P2_LOOK_ID),
+            '"p2_look": %s,' % dump({g: {"look": look, "clash": list(clash)}
+                                     for g, (look, clash) in skins.P2_LOOK.items()}),
+            '"max_coins": %d,' % skins.MAX_COINS,
+            '"catalog": {']
+    for gi, g in enumerate(skins.GAMES):
+        entry = skins.CATALOG[g]
+        rows.append('%s: {"cur": %s, "items": [' % (dump(g), dump(entry["cur"])))
+        items = entry["items"]
+        for ii, it in enumerate(items):
+            rows.append('  {"id": %s, "price": %d, "p": %s}%s'
+                        % (dump(it["id"]), it["price"], dump(it["p"]),
+                           "," if ii < len(items) - 1 else ""))
+        rows.append(']}%s' % ("," if gi < len(skins.GAMES) - 1 else ""))
+    rows.append('}}')
+    add('pub const SKINS_JSON: &str = r##"%s"##;' % "\n".join(rows))
     add("")
 
     # ----- Probe ---------------------------------------------------------

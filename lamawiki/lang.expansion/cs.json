@@ -383,6 +383,53 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Obchod a skiny",
+      "keywords": [
+        "obchod",
+        "skiny",
+        "měna",
+        "koupit",
+        "vzhled",
+        "zůstatek"
+      ],
+      "sections": [
+        {
+          "h": "Přehled",
+          "body": [
+            "14 her má vlastní obchod se skiny a vlastní měnu - jablka ve hře Snake, kosti v T-Rex Runner, střepy v Geometry Dash a tak dále.",
+            "Měnu vyděláváš jen v její hře a utrácíš jen v obchodě té hry. Skiny mění jen vzhled, nikdy samotnou hru.",
+            "Hry s obchodem: Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer, T-Rex Runner, Dáma, Šachy, Kulečník, Minigolf, Bowling a Geometry Dash."
+          ]
+        },
+        {
+          "h": "Nákup a výběr",
+          "body": [
+            "Tlačítko Obchod na obrazovce před hrou otevře obchod: nahoře všech 8 skinů s náhledem, dole tvůj zůstatek a tlačítko Koupit nebo Vybrat.",
+            "- Šipky nebo myš vybírají, [Enter] koupí nebo vybere, [Esc] se vrátí. Koupený skin se hned nasadí.",
+            "- Ceny: 30, 60, 100, 150, 225, 325 a 450. První skin (dosavadní vzhled) je zdarma, v T-Rex Runner také čtyři staré barvy."
+          ]
+        },
+        {
+          "h": "Vydělávání",
+          "body": [
+            "Co přináší kolik, najdeš na wiki stránce každé hry v části Obchod a skiny - třeba 1 jablko za jablko ve hře Snake, 1 krystal za řadu v Tetrisu nebo 3/8/20 vlajek za výhru v Minesweeper.",
+            "Výdělek se připíše na konci kola nebo při odchodu; po konci hry ukáže žeton, kolik přibylo.",
+            "Ve hře více hráčů vydělává každý profil sám za sebe. Host nevydělává nic a hraje s výchozím skinem."
+          ]
+        },
+        {
+          "h": "Více hráčů, záznamy a ukládání",
+          "body": [
+            "Snake, Tetris, Minigolf a Bowling ukazují každému hráči jeho vlastní skin; deskové a stolní hry ukazují skin hráče 1.",
+            "Záznamy ukazují skin, se kterým byly nahrány - starší záznamy výchozí.",
+            "Zůstatek a skiny patří k profilu (mem.json, oddíl skins). Čtyři úspěchy odměňují sbírání: Nový vzhled, Fešák, Šatník a Ikona stylu."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Úspěchy, vzácnost a úroveň",
@@ -544,6 +591,14 @@
             "- Se zapnutým průchodem stěnou můžeš uniknout přes okraj, když se zavřeš do kouta.",
             "- V kompetitivním režimu se fialová jablka nejvíc vyplatí, když máš délku navíc na sázku."
           ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: jablka - 1 za každé snědené jablko, zlaté jablko 5; ve hře více hráčů vydělává každý sám za sebe.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barva a vzor hada (pruhy, duha, zlato), i ve 3D režimu.",
+            "Ve dvou má každý svůj skin. Je-li hráč 2 host nebo má stejný skin, dostane jeho had vlastní barvu."
+          ]
         }
       ]
     },
@@ -695,6 +750,13 @@
             "- Veď míček podél bočních stěn za blok cihel - tam se sám vyčistí.",
             "- Štít zachytí přesně jeden průnik: uschovej si ho na rizikové fáze s více míčky."
           ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: cihly - 1 za každých 10 rozbitých cihel, zlatá cihla +3, každá dokončená úroveň +5.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: pálka (dřevo, kov, neon, laser, láva, duha, zlato)."
+          ]
         }
       ]
     },
@@ -781,6 +843,14 @@
             "- Odložení použij k šetření I na Tetris nebo k odstavení nevhodné kostky.",
             "- Ve versus se Back-to-Back vyplatí: dva Tetrisy za sebou pošlou 4 + 5 řad.",
             "- Úspěchy: Tetris! (4 řady naráz), Mistr otočky (T-Spin Double), Čisťoučké (Perfect Clear), Sprinter (Sprint 40 pod 2:00). Ve dvou se úspěchy nezískávají."
+          ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: krystaly - 1 za řadu, Tetris +4, T-spin +3; výhra nad AI 5 × (úroveň AI + 1).",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barvy sedmi kostek a styl bloků (reliéf, sklo, pixel, plochý).",
+            "Ve dvou má každý hráč svůj skin; host hraje s výchozím."
           ]
         }
       ]
@@ -930,6 +1000,13 @@
             "- Krátká, pravidelná ťuknutí udrží dráhu letu klidnější než vzácná dlouhá.",
             "- Obtížnost určuje velikost mezery a rychlost - mezera se zužuje, jak roste tvé skóre."
           ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: pera - 1 za každé 3 proletěné trubky, každá sebraná mince +1, medaile na konci: Bronz 2, Stříbro 4, Zlato 7, Platina 12.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: pták (barvy, pruhy, lesk, mašle, sluneční brýle, koruna)."
+          ]
         }
       ]
     },
@@ -1052,6 +1129,13 @@
             "- Posouvej hlavně dvěma směry - deska tak zůstane uspořádaná.",
             "- V režimu na čas rozhoduje rychlost: spojuj brzy a drž dlaždice pohromadě v jednom rohu."
           ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: dlaždice - 1 za každých 250 bodů (zpět se nepočítá dvakrát), první dlaždice 2048 v partii +20.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barvy dlaždic do 2048 a deska."
+          ]
         }
       ]
     },
@@ -1087,6 +1171,13 @@
           "body": [
             "- Začni s čísly na okraji otevřených oblastí - vzory tam jsou jednoznačné.",
             "- Jednička v rohu s jediným zakrytým sousedem je vždy bezpečná vlajka."
+          ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: vlajky - za každou výhru: Začátečník 3, Pokročilý 8, Expert 20.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: políčka a barvy čísel (retro, louka, led, láva ...)."
           ]
         }
       ]
@@ -1383,6 +1474,13 @@
             "- Malé, klidné pohyby myší zasahují lépe než zběsilé švihy - pohled sleduje 1:1.",
             "- Nízká citlivost pro přesnost, vyšší pro reflex a pohyblivé terče.",
             "- Vzdálené terče mají malou míru tolerance - drž klidně, místo abys přeháněl korekce."
+          ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: kroužky - 1 za každých 10 zásahů; +3 na konci kola při přesnosti aspoň 80 % z 20 nebo více výstřelů.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: zaměřovač (kříž, tečka, kruh, tvar T, otevřený, kroužek) a jeho barva."
           ]
         }
       ]
@@ -1886,6 +1984,14 @@
             "- Krátké ťuknutí šetří výšku pro rychlé dvojité překážky.",
             "- Po nárazu pokračuj hned klávesou [Enter]/[Space]."
           ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: kosti - 1 za každých 100 bodů v běhu.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barva a doplňky dinosaura (mašle, čepice, kostra, koruna).",
+            "[C] na úvodní obrazovce přepíná mezi tvými skiny. Čtyři staré barvy (šedá, zelená, oranžová, modrá) jsou zdarma a dříve zvolená barva zůstane."
+          ]
         }
       ]
     },
@@ -1927,6 +2033,13 @@
             "Pro jednoho hráče nabízí tři síly AI (minimax + alfa-beta), vyber je v nastavení klávesami [<]/[>].",
             "Nejlepší skóre počítá tvé výhry proti AI v této relaci; hra pro více hráčů se neskóruje.",
             "Po hře: [Enter] nové kolo, [S] zpět do nastavení."
+          ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: koruny - výhra nad AI 5 × (úroveň + 1); partie ve dvou dá oběma po 2.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: deska a kameny."
           ]
         }
       ]
@@ -2059,6 +2172,13 @@
             "- V úlohách hledej nejdřív šachy, braní a hrozby.",
             "- S hodinami nepřemýšlej příliš dlouho - přídavek u 3+2 a 10+5 zachrání nejednu koncovku."
           ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: pěšci - výhra nad AI 5 × (úroveň + 1), remíza s AI po nejméně 30 půltazích 2, každá nově vyřešená úloha 3. Partie ve dvou nic nedávají.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: šachovnice a figury."
+          ]
         }
       ]
     },
@@ -2184,6 +2304,13 @@
             "K dispozici jsou tři síly AI; ve dvou hrajete střídavě u jednoho počítače.",
             "Skóre počítá partie vyhrané nad AI, v tréninkovém režimu sražené koule.",
             "Po partii: [Enter] nová partie, [S] zpět do přípravy."
+          ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: křída - 1 za každou vlastní potopenou kouli (8-ball) nebo za každou potopenou kouli (9-ball); výhra nad AI 5 × (úroveň + 1), výhra v duelu 3. Tréninkový režim nic nedává.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: sukno, mantinely a tágo."
           ]
         }
       ]
@@ -2537,6 +2664,14 @@
             "Každá dráha dává 600 bodů a k tomu 300 za každý úder pod par (a 300 méně za každý nad par, nikdy méně než 100).",
             "Hole in one přidává 500 bodů. Součet všech drah je tvůj rekord; navíc se ukládá nejnižší počet úderů na každém hřišti."
           ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: týčka - za každou dohranou jamku (par − údery + 1) × 2, hole-in-one +10, celé hřiště +5 - každý hráč sám za sebe.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: míček a jeho stopa (fotbalový míč, lesk, duhová stopa).",
+            "Ve dvou má každý hráč svůj skin; host hraje s výchozím."
+          ]
         }
       ]
     },
@@ -2695,6 +2830,14 @@
           "body": [
             "Deset kuželek jsou kruhy se skutečnou hmotností: koule do nich narazí a ony porážejí jedna druhou. Strike je tedy výsledek fyziky, ne náhody.",
             "Součet hry je tvůj rekord; navíc se ukládá nejlepší výsledek pro každou obtížnost."
+          ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: kuželky - strike 3, spare 2, na konci body ÷ 30 - každý hráč sám za sebe.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: koule (mramor, vír, hvězdy, lamí skvrny).",
+            "Ve dvou má každý hráč svůj skin; host hraje s výchozím."
           ]
         }
       ]
@@ -2872,6 +3015,13 @@
             "Tvým rekordem je celkový počet hvězd (nejvýš 135) a může jen růst. U každého levelu si hra pamatuje nejlepší procenta v Normálním režimu a Tréninku, nalezené mince a pokusy.",
             "- Úspěchy: \"V rytmu\" za první dokončený level, \"Lovec mincí\" za všechny tři mince z levelu, \"Přemožitel démonů\" za Lama Inferno - a milník při 20 hvězdách.",
             "Na záložce LEVELY stavíš, hraješ a sdílíš vlastní levely - viz stránka \"Vlastní levely (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Obchod a skiny",
+          "body": [
+            "Měna: střepy - 2 za každou novou 10% značku v normálním režimu; první dokončení úrovně: hvězdy × 5 (úrovně z Další: 5), pak 2; každá nová mince 10. Tréninkový režim nic nedává.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barvy a obličej kostky (pro všechny tvary)."
           ]
         }
       ]

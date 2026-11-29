@@ -37,6 +37,54 @@
     1: [110, 160, 255], 2: [110, 220, 130], 3: [250, 110, 110], 4: [180, 140, 255],
     5: [230, 160, 90], 6: [110, 220, 220], 7: [235, 235, 235], 8: [170, 170, 185],
   };
+  // Kräftige Zahlenfarben für HELLE Zellen (Skin-Shop, "nums": "dark")
+  const NUMBER_COLORS_DARK = {
+    1: [20, 60, 210], 2: [20, 128, 40], 3: [200, 30, 30], 4: [70, 20, 150],
+    5: [140, 40, 20], 6: [0, 120, 130], 7: [30, 30, 30], 8: [90, 90, 100],
+  };
+
+  // Skin-Shop: Standardwerte (= bisheriger Look) ohne Skin.
+  const SKIN_FALLBACK = { tile: COL_TILE, hover: COL_TILE_HOVER, bev_l: COL_BEVEL_L, bev_d: COL_BEVEL_D,
+    open: COL_OPEN, line: COL_OPEN_LINE, nums: "light" };
+  // Skin-Shop: Fahnen je Sieg und Stufe
+  const EARN_WIN = { beginner: 3, advanced: 8, expert: 20 };
+
+  /** Farbe der Ziffer n (1-8) passend zur Zellfarbe des Skins. */
+  function numberColor(n, sk) {
+    const table = sk && sk.nums === "dark" ? NUMBER_COLORS_DARK : NUMBER_COLORS;
+    return table[n] || [235, 235, 235];
+  }
+
+  /** Aufgedeckte Zelle (Grund + Gitterlinie). */
+  function drawOpenCell(ctx, rect, sk, boom) {
+    sk = sk || SKIN_FALLBACK;
+    draw.rect(ctx, boom ? COL_BOOM : sk.open, rect);
+    draw.rect(ctx, sk.line, rect, 1);
+  }
+
+  /** Verdeckte Zelle mit 3D-Kanten. */
+  function drawClosedCell(ctx, rect, sk, hover) {
+    sk = sk || SKIN_FALLBACK;
+    const rx = rect.x, ry = rect.y, c = rect.w;
+    draw.rect(ctx, hover ? sk.hover : sk.tile, rect);
+    draw.line(ctx, sk.bev_l, [rx, ry + 1], [rx + c - 1, ry + 1], 2);
+    draw.line(ctx, sk.bev_l, [rx + 1, ry], [rx + 1, ry + c - 1], 2);
+    draw.line(ctx, sk.bev_d, [rx + 1, ry + c - 1], [rx + c - 1, ry + c - 1], 2);
+    draw.line(ctx, sk.bev_d, [rx + c - 1, ry + 1], [rx + c - 1, ry + c - 1], 2);
+  }
+
+  /** Fahne mittig in eine Zelle der Kantenlänge cell. */
+  function drawFlagIn(ctx, rect, cell) {
+    const [cx, cy] = rect.center;
+    const h = cell * 0.6;
+    const x = cx - 1;
+    draw.line(ctx, [200, 205, 215], [x, cy - h / 2], [x, cy + h / 2], 2);
+    draw.polygon(ctx, COL_FLAG, [[x, cy - h / 2], [x + h * 0.55, cy - h * 0.28], [x, cy - h * 0.06]]);
+    draw.line(ctx, [200, 205, 215], [x - h * 0.25, cy + h / 2], [x + h * 0.3, cy + h / 2], 2);
+  }
+
+  // Shop-Vorschau: 3x3-Ausschnitt (null = verdeckt, "F" = Fahne, Zahl = offen)
+  const PREVIEW = [[null, "F", 1], [2, 0, null], [3, 1, null]];
 
   // (Schlüssel, Spalten, Zeilen, Minen, Punkte-Grundwert)
   const PRESETS = [
@@ -57,6 +105,30 @@
   }
 
   class MinesweeperGame extends PG.Game {
+    /** Skin-Shop: Zellfarben und Ziffernregel (skins.py "minesweeper"). */
+    skm() {
+      const sk = this.skin();
+      return sk && sk.tile ? sk : SKIN_FALLBACK;
+    }
+
+    /** Shop-Vorschau: ein 3x3-Ausschnitt mit verdeckten, offenen und geflaggten Zellen. */
+    static skinPreview(ctx, rect, sk, anim) {
+      const c = Math.max(8, fl(Math.trunc(Math.min(rect.w, rect.h) * 0.9) / 3));
+      const bx = rect.centerx - fl((3 * c) / 2);
+      const by = rect.centery - fl((3 * c) / 2);
+      const fnt = ui.font(Math.max(8, Math.trunc(c * 0.55)), true);
+      PREVIEW.forEach((row, y) => row.forEach((v, x) => {
+        const r = new Rect(bx + x * c, by + y * c, c, c);
+        if (v === null || v === "F") {
+          drawClosedCell(ctx, r, sk, false);
+          if (v === "F") drawFlagIn(ctx, r, c);
+        } else {
+          drawOpenCell(ctx, r, sk, false);
+          if (v > 0) ui.text(ctx, String(v), r.centerx, r.centery, fnt, numberColor(v, sk), "center");
+        }
+      }));
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.score = 0;
@@ -364,6 +436,7 @@
       }
       this.reportResult(true);
       this.achEvent("mine_win");
+      this.earn(EARN_WIN[key] || 0); // Skin-Shop: Fahnen je Stufe
       this.confetti();
       this.playSound("win");
       this.rumble(200);
@@ -499,22 +572,17 @@
       const offen = this.revealed.has(cell);
       const zeigeMine = this.gameOver && this.mines.has(cell);
 
+      const sk = this.skm();
       if (offen || (zeigeMine && this.flags.get(cell) !== 1)) {
-        draw.rect(ctx, cell === this.exploded ? COL_BOOM : COL_OPEN, rect);
-        draw.rect(ctx, COL_OPEN_LINE, rect, 1);
+        drawOpenCell(ctx, rect, sk, cell === this.exploded);
         if (this.mines.has(cell)) {
           this.drawMine(ctx, rect);
         } else {
           const zahl = this.numbers[cell] || 0;
-          if (zahl > 0) ui.text(ctx, String(zahl), rect.centerx, rect.centery, this.numFont, NUMBER_COLORS[zahl], "center");
+          if (zahl > 0) ui.text(ctx, String(zahl), rect.centerx, rect.centery, this.numFont, numberColor(zahl, sk), "center");
         }
       } else {
-        draw.rect(ctx, cell === this.hover && !this.gameOver ? COL_TILE_HOVER : COL_TILE, rect);
-        // 3D-Kanten
-        draw.line(ctx, COL_BEVEL_L, [rx, ry + 1], [rx + c - 1, ry + 1], 2);
-        draw.line(ctx, COL_BEVEL_L, [rx + 1, ry], [rx + 1, ry + c - 1], 2);
-        draw.line(ctx, COL_BEVEL_D, [rx + 1, ry + c - 1], [rx + c - 1, ry + c - 1], 2);
-        draw.line(ctx, COL_BEVEL_D, [rx + c - 1, ry + 1], [rx + c - 1, ry + c - 1], 2);
+        drawClosedCell(ctx, rect, sk, cell === this.hover && !this.gameOver);
         const zustand = this.flags.get(cell) || 0;
         if (zustand === 1) {
           this.drawFlag(ctx, rect);
@@ -524,7 +592,8 @@
             draw.line(ctx, [250, 90, 90], rect.topright, rect.bottomleft, 2);
           }
         } else if (zustand === 2) {
-          ui.text(ctx, "?", rect.centerx, rect.centery, this.numFont, ui.TEXT_DIM, "center");
+          const qcol = sk.nums === "dark" ? [60, 60, 72] : ui.TEXT_DIM;
+          ui.text(ctx, "?", rect.centerx, rect.centery, this.numFont, qcol, "center");
         }
       }
     }
@@ -541,12 +610,7 @@
     }
 
     drawFlag(ctx, rect) {
-      const [cx, cy] = rect.center;
-      const h = this.cell * 0.6;
-      const x = cx - 1;
-      draw.line(ctx, [200, 205, 215], [x, cy - h / 2], [x, cy + h / 2], 2);
-      draw.polygon(ctx, COL_FLAG, [[x, cy - h / 2], [x + h * 0.55, cy - h * 0.28], [x, cy - h * 0.06]]);
-      draw.line(ctx, [200, 205, 215], [x - h * 0.25, cy + h / 2], [x + h * 0.3, cy + h / 2], 2);
+      drawFlagIn(ctx, rect, this.cell);
     }
 
     /** Ergebnis-Banner mit Neustart-Hinweis (transluzentes Themen-Panel). */

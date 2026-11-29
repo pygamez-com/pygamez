@@ -1177,8 +1177,9 @@ Zusatzpakete) und auf einen modernen Launcher-Look getrimmt:
   **Weichzeichner** hinter dem Pause-Overlay.
 - Der **Vorspiel-Screen** jedes Spiels erscheint in dessen Akzentfarbe und zeigt
   den bisherigen Rekord als Chip an. Bei vielen Modi und kleiner Auflösung rückt
-  er **kompakt** zusammen: Optionen, Matches, Wiki und Zurück stehen dann in einer Reihe,
-  die Schrift passt sich an - nichts läuft mehr aus dem Bild.
+  er **kompakt** zusammen: Optionen, Shop, Matches, Wiki und Zurück stehen dann in einer Reihe,
+  die Schrift passt sich an, und zu lange Texte weichen einer Kurzform („Zurück“) - nichts läuft
+  mehr aus dem Bild.
 - **Einheitlicher Spiel-Look**: alle 50 Spiele nutzen dieselbe Theme-Palette und
   -Schrift wie das Menü - HUDs, Setup-Screens und Overlays folgen dem in den
   Optionen gewählten Design (v4.1 / v4 / Classic), die Spielfelder behalten ihre
@@ -1190,7 +1191,7 @@ Zusatzpakete) und auf einen modernen Launcher-Look getrimmt:
   scrollbaren Artikeln und Tastenkappen-Chips, in allen 14 Sprachen.
   Erreichbar über den Sidebar-Button **„Wiki / Hilfe"** und aus dem
   Vorspiel-Screen jedes Spiels (öffnet direkt dessen Seite).
-- **Erfolge, Seltenheit & Level**: **274 Erfolge** in fünf Kategorien - 60
+- **Erfolge, Seltenheit & Level**: **278 Erfolge** in fünf Kategorien - 64
   sammlungsweite Ziele (Partien, Spielzeit, Rekorde, Siege, Spieltage,
   Tagesserien, Duelle …), 41 **Punkte-Meilensteine**, 34 **Meister-Stufen**
   (die zweite, deutlich höhere Punktmarke), für jedes der 50 Spiele einen
@@ -1249,6 +1250,16 @@ Zusatzpakete) und auf einen modernen Launcher-Look getrimmt:
   Datum oder **Bild auf/ab** den Tag, **K** öffnet den Kalender. Archiv-Tage ändern keine Serien und
   keine Tagesstatistik; gespeichert wird kompakt (eine Tageszahl statt eines Datums - ein Jahr
   Crossy-Archiv sind rund 4 KB).
+- **Skin-Shops**: 14 Spiele haben einen eigenen Shop mit **eigener Währung** - Äpfel (Snake),
+  Knochen (T-Rex Runner), Splitter (Geometry Dash), Kristalle (Tetris), Federn (Flappy Bird), Tees
+  (Minigolf), Kegel (Bowling), Kreide (Billard), Bauern (Schach), Kronen (Dame), Kacheln (2048),
+  Fahnen (Minesweeper), Ringe (Aim Trainer) und Ziegel (Breakout). Verdient wird nur im jeweiligen
+  Spiel (z. B. 1 Apfel je Apfel, 1 Kristall je Zeile, 3/8/20 Fahnen je Minesweeper-Sieg), ausgegeben
+  im Shop desselben Spiels: Knopf **„Shop"** im Vorspiel-Screen, je **8 Skins** für 30 bis 450 (der
+  bisherige Look bleibt gratis). Skins sind reine Optik; im Mehrspieler zeigen Snake, Tetris,
+  Minigolf und Bowling jedem seinen eigenen, Replays den aufgenommenen. Bei Game Over zeigt ein Chip
+  „+N Äpfel". Guthaben je Profil (Abschnitt `skins` in mem.json), dazu 4 Sammler-Erfolge.
+  Gleich in der Web-Version, der Rust-Fassung und auf pygamez.com.
 
 ### Bedienung
 
@@ -1344,6 +1355,8 @@ matches.py           Match-Historie je Spiel und Profil (matches.pgzlamamatches)
 favorites.py         Favoriten je Profil (Abschnitt favorites in mem.json): Stern in der Spieleliste, Reihenfolge
 matchview.py         Matches-Screen: Letzte Matches (Kurve + letzte 10) und Alle Matches (Filter, Sortierung)
 dailyarchive.py      Tages-Archiv: letzte 30 Tage + gespielte Tage, kompakte Speicherung, Kalender-Fenster
+skins.py             Skin-Shops: Katalog (14 Spiele × 8 Skins), Währung und Skins je Spiel und Profil (Abschnitt skins in mem.json)
+skinshop.py          Shop-Screen (Raster mit Vorschau, Kaufen/Auswählen) und die 14 Währungs-Symbole
 ugc.py               Eigene Inhalte (Minigolf-Bahnen, Geometry-Dash-Level): Speicher, Prüfung, Export/Import (ugc.json)
 swear.py             Wortfilter für Namen und ids (lang/swear/*.yml, alle 14 Sprachen)
 filepick.py          Datei-Dialoge ("Exportieren als ...", "Importieren") und Downloads-Ordner
@@ -1414,7 +1427,7 @@ rust/                Die Rust-Fassung (eigenständige .exe, siehe rust/README.md
   crates/pgz-engine/   Fenster, Zeichnen, Eingabe, Ton, Game-Trait (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Die portierten Spiele
   crates/pygamez/      Das Programm: Menü, Seitenleiste, Bildschirme
-  tools/export_defs.py Erzeugt die Stammdaten (50 Spiele, 274 Erfolge, 10 Designs) aus den Python-Quellen
+  tools/export_defs.py Erzeugt die Stammdaten (50 Spiele, 278 Erfolge, 10 Designs) aus den Python-Quellen
   tools/audit.py       Prüfstand: Übersetzungen, Spieleliste, Konventionen
 rust.output/         Build-Ausgabe der Rust-Fassung (rust.output/release/pygamez.exe)
 ```
@@ -2676,8 +2689,9 @@ packages) and styled like a modern game launcher:
   pause overlay.
 - Each game's **pre-game screen** appears in that game's accent colour and shows
   the previous record as a chip. With many modes at a small resolution it
-  becomes **compact**: Options, Matches, Wiki and Back move into one row and the font
-  adapts - nothing runs off-screen any more.
+  becomes **compact**: Options, Shop, Matches, Wiki and Back move into one row, the font
+  adapts and labels that are too long switch to a short form ("Back") - nothing runs
+  off-screen any more.
 - **Unified in-game look**: all 50 games share the menu's theme palette and
   font - HUDs, setup screens and overlays follow the design chosen in the
   options (v4.1 / v4 / Classic), while each playfield keeps its identity
@@ -2688,8 +2702,8 @@ packages) and styled like a modern game launcher:
   scrollable articles and keycap chips, in all 14 languages. Reachable via
   the **"Wiki / Help"** sidebar button and from every game's pre-game screen
   (opens that game's page directly).
-- **Achievements, rarity & level**: **274 achievements** in five categories -
-  60 collection-wide goals (rounds, playtime, records, wins, days played, daily
+- **Achievements, rarity & level**: **278 achievements** in five categories -
+  64 collection-wide goals (rounds, playtime, records, wins, days played, daily
   streaks, duels …), 41 **score milestones**, 34 **master tiers** (the second,
   much higher mark), a **regular** achievement for each of the 50 games (25
   rounds) and 89 **special moments** (checkmate, a Yahtzee, the 4096 tile, a
@@ -2746,6 +2760,16 @@ packages) and styled like a modern game launcher:
   or **Page up/down** change the day, **K** opens the calendar. Archive days don't change streaks or
   daily statistics; storage is compact (one day number instead of a date - a year of Crossy archive is
   about 4 KB).
+- **Skin shops**: 14 games have their own shop with **their own currency** - apples (Snake), bones
+  (T-Rex Runner), shards (Geometry Dash), crystals (Tetris), feathers (Flappy Bird), tees
+  (Minigolf), pins (Bowling), chalk (Billiards), pawns (Chess), crowns (Draughts), tiles (2048),
+  flags (Minesweeper), rings (Aim Trainer) and bricks (Breakout). You earn it only in that game
+  (e.g. 1 apple per apple, 1 crystal per line, 3/8/20 flags per Minesweeper win) and spend it in the
+  same game's shop: the **"Shop"** button in the pre-game screen, **8 skins** each for 30 to 450
+  (the old look stays free). Skins are purely cosmetic; in multiplayer Snake, Tetris, Minigolf and
+  Bowling show everyone their own, replays the recorded one. On game over a chip shows "+N apples".
+  Balance per profile (section `skins` in mem.json), plus 4 collector achievements.
+  The same in the web version, the Rust build and on pygamez.com.
 
 ### Controls
 
@@ -2838,6 +2862,8 @@ matches.py           Match history per game and profile (matches.pgzlamamatches)
 favorites.py         Favorites per profile (section favorites in mem.json): star in the game list, ordering
 matchview.py         Matches screen: last matches (curve + last 10) and all matches (filter, sorting)
 dailyarchive.py      Daily archive: last 30 days + played days, compact storage, calendar window
+skins.py             Skin shops: catalogue (14 games × 8 skins), currency and skins per game and profile (section skins in mem.json)
+skinshop.py          Shop screen (grid with previews, buy/select) and the 14 currency icons
 ugc.py               Custom content (minigolf holes, Geometry Dash levels): storage, checks, export/import (ugc.json)
 swear.py             Word filter for names and ids (lang/swear/*.yml, all 14 languages)
 filepick.py          File dialogs ("Export as ...", "Import") and the Downloads folder
@@ -2908,7 +2934,7 @@ rust/                The Rust version (standalone .exe, see rust/README.md)
   crates/pgz-engine/   Window, drawing, input, sound, Game trait (ui.py + audio.py + game_base.py)
   crates/pgz-games/    The ported games
   crates/pygamez/      The program: menu, sidebar, screens
-  tools/export_defs.py Generates the master data (50 games, 274 achievements, 10 themes) from the Python sources
+  tools/export_defs.py Generates the master data (50 games, 278 achievements, 10 themes) from the Python sources
   tools/audit.py       Test bench: translations, game list, conventions
 rust.output/         Build output of the Rust version (rust.output/release/pygamez.exe)
 ```

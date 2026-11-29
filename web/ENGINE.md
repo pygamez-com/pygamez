@@ -46,6 +46,10 @@ web/
   js/core/matches.js    PG.matches: Match-Historie je Profil (PG.store "matches", wie matches.py)
   js/core/dailyarchive.js PG.dailyArchive: Tages-Archiv (Tage, arch-Zeilen, Datums-Leiste, Picker)
   js/core/matchview.js  PG.MatchScreen: "Letzte Matches" / "Alle Matches" (Knopf im Vorspiel-Screen)
+  js/core/skindefs.js   Skin-Katalog (14 Shop-Spiele, Preise, Farben), erzeugt aus skins.py
+                        (python devtools/export_skins.py - NICHT von Hand ändern)
+  js/core/skins.js      PG.skins: Skin-Shops - Guthaben/Skins je Profil (PG.store "skins", wie skins.py)
+  js/core/skinshop.js   PG.ShopScreen + PG.drawCurrency (Knopf "Shop" im Vorspiel-Screen)
   js/core/app.js        Shell: Startbildschirm, Vorspiel-Screen, Loop, Eingabe, Pause, Highscore, Matches, Wiki
   js/manifest.js        Reihenfolge der Spiele + Skriptdateien je Spiel
   js/games/*.js         die Spiele
@@ -152,6 +156,15 @@ in der mem.json), die Datums-Leiste (`dayRowRects`/`drawDayRow`) und das Auswahl
 Fenster den Fokus (anderes Programm, der Tab bleibt sichtbar), lässt die App die Tasten
 los und pausiert zusätzlich Spiele, deren `pauseOnBlur` gerade true ist – wie
 `main.py` `_pause_on_blur` (z.B. Lama Crash, solange ein Einsatz fliegt).
+
+## Skin-Shops (14 Spiele)
+
+Spiele mit Shop (Katalog in `skindefs.js`) lesen ihren Skin über `this.skin()` (Zeichen-
+Parameter, `{}` ohne Shop) bzw. `this.skinId()` (für Cache-Schlüssel) und verdienen mit
+`this.earn(n)` - gutgeschrieben wird einmal bei Game Over bzw. beim Verlassen (app.js,
+`bookCoins`). Jede Shop-Spielklasse hat `static skinPreview(ctx, rect, params, anim)` für die
+Kacheln im Shop. Replays speichern `sk: this.replaySkinIds()` in den Kopfdaten, der Replay-
+Screen ruft `replayUseSkins(rep)` vor `replayBegin`. Verdienstregeln und Optik wie in Python.
 
 ## Eingabe-Ereignisse
 

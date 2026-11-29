@@ -181,6 +181,8 @@
           const want = (rep.meta && rep.meta.mode) || "single";
           const inst = new entry.cls(W, H, modes.includes(want) ? want : modes[0] || "single");
           inst.ctx = this.app.ctx;
+          // Skin-Shop: die aufgenommenen Skins zeigen (alte Replays: Standard)
+          if (inst.replayUseSkins) inst.replayUseSkins(rep);
           inst.replayBegin(rep);
           this.inst = inst;
         } catch (err) {

@@ -9,8 +9,11 @@
 use std::f64::consts::{PI, TAU};
 
 use pgz_core::replay::{self, rnd, Delta, Recorder};
+use pgz_core::skins::Skin;
 use pgz_engine::prelude::*;
 use serde_json::{json, Map, Value};
+
+use crate::skinprev::col;
 
 const COL_CLOTH: Color = Color::rgb(26, 112, 72);
 const COL_CLOTH_D: Color = Color::rgb(20, 92, 58);
@@ -144,6 +147,35 @@ pub struct BilliardGame {
     msg_t: f64,
     ai_delay: f64,
     state: State,
+}
+
+/// `BilliardGame.skin_preview(s, rect, p, anim)` - ein Stueck Tisch mit
+/// Bande, Tuch, Kugel und Queue (Skin-Shop, skins.py "billiard").
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+    let rail = rect.inflate(-(4.max(rect.w / 12)), -(4.max(rect.h / 8)));
+    draw::rect_r(s, col(p, "rail", COL_RAIL), rail, 0, 3.max(rail.h / 8));
+    draw::rect_r(s, col(p, "rail_hi", COL_RAIL_HI), rail, 3, 3.max(rail.h / 8));
+    let e = 4.max(rail.h / 7);
+    let bed = rail.inflate(-2 * e, -2 * e);
+    draw::rect(s, col(p, "cloth", COL_CLOTH), bed, 0);
+    draw::rect(s, col(p, "cloth_d", COL_CLOTH_D), bed, 2);
+    for (px, py_) in [
+        (bed.x, bed.y),
+        (bed.right(), bed.y),
+        (bed.x, bed.bottom()),
+        (bed.right(), bed.bottom()),
+        (bed.centerx(), bed.y),
+        (bed.centerx(), bed.bottom()),
+    ] {
+        draw::circle(s, COL_POCKET, (px, py_), 2.max(e / 2 + 1), 0);
+    }
+    let br = 3.max(bed.h / 7);
+    let (bx, by) = (bed.centerx() + bed.w / 8, bed.centery());
+    draw::circle(s, COL_CUE, (bx, by), br, 0);
+    let (sx, sy) = (bx - br - 3, by + br / 2);
+    let (ex, ey) = (bed.x + 2, bed.bottom() - 2);
+    draw::line(s, col(p, "stick", COL_STICK), (sx, sy), (ex, ey), 5);
+    draw::line(s, col(p, "stick_d", COL_STICK_D), (sx, sy), (ex, ey), 1);
 }
 
 impl BilliardGame {
@@ -798,7 +830,12 @@ impl BilliardGame {
         };
         if foul {
             self.foul("bil.foul");
-        } else if !made_own {
+        } else if made_own {
+            // Skin-Shop: 1 Kreide je eigener versenkter Kugel.
+            let own = self.group[cur].map(Self::group_range);
+            let n = obj.iter().filter(|p| own.is_none_or(|(lo, hi)| (lo..=hi).contains(*p))).count();
+            self.b.earn(n as i64, cur);
+        } else {
             self.current = opp;
         }
     }
@@ -828,7 +865,9 @@ impl BilliardGame {
         }
         if foul {
             self.foul("bil.foul");
-        } else if self.potted_shot.is_empty() {
+        } else if !self.potted_shot.is_empty() {
+            self.b.earn(self.potted_shot.len() as i64, cur); // Skin-Shop: Kreide
+        } else {
             self.current = opp;
         }
     }
@@ -883,6 +922,7 @@ impl BilliardGame {
                     self.b.score = self.wins[0];
                     self.b.play_sound("win");
                     self.b.report_result(true);
+                    self.b.earn(5 * (self.diff as i64 + 1), 0); // Skin-Shop: Sieg gegen KI
                 } else {
                     self.b.play_sound("gameover");
                     self.b.report_result(false);
@@ -890,6 +930,7 @@ impl BilliardGame {
             } else {
                 self.b.report_duel(w);
                 self.b.play_sound("win");
+                self.b.earn(3, w); // Skin-Shop: Duell-Sieg
             }
         }
         self.b.game_over = true;
@@ -990,6 +1031,7 @@ impl BilliardGame {
         };
         let mut meta = Map::new();
         meta.insert("winner".into(), json!(self.winner.map(|w| w as i64).unwrap_or(-1)));
+        meta.insert("sk".into(), self.b.replay_skin_json());
         let title = format!("{}  ·  {}", t(&format!("bil.var.{}", self.variant)), t(&format!("bil.view.{}", self.view)));
         self.replay = r.result(&title, &sub, meta);
     }
@@ -1001,7 +1043,9 @@ impl BilliardGame {
             if !r.has_scenes() {
                 return;
             }
-            self.replay = r.result(&title, &sub, Map::new());
+            let mut meta = Map::new();
+            meta.insert("sk".into(), self.b.replay_skin_json());
+            self.replay = r.result(&title, &sub, meta);
         }
     }
 
@@ -1274,10 +1318,12 @@ impl BilliardGame {
             let p = self.project(x, y, 0.0);
             (p.0, p.1)
         }).collect();
-        draw::polygon(s, COL_RAIL, &rail, 0);
-        draw::polygon(s, COL_RAIL_HI, &rail, 3);
-        draw::polygon(s, COL_CLOTH, &bed, 0);
-        draw::polygon(s, COL_CLOTH_D, &bed, 2);
+        let sk = self.b.skin(0);
+        draw::polygon(s, col(sk, "rail", COL_RAIL), &rail, 0);
+        draw::polygon(s, col(sk, "rail_hi", COL_RAIL_HI), &rail, 3);
+        draw::polygon(s, col(sk, "cloth", COL_CLOTH), &bed, 0);
+        // leichte Feld-Schattierung
+        draw::polygon(s, col(sk, "cloth_d", COL_CLOTH_D), &bed, 2);
         for &(px, py_) in &POCKETS {
             let (sx, sy, sc, _) = self.project(px, py_, 0.0);
             draw::circle(s, COL_POCKET, (sx as i32, sy as i32), 4.max((POCKET_R * sc) as i32), 0);
@@ -1413,8 +1459,9 @@ impl BilliardGame {
         let ey = cue.y - oy * (BR + pull + 70.0);
         let bs2 = self.project(bx, by, 0.0);
         let es2 = self.project(ex, ey, 0.0);
-        draw::line(s, COL_STICK, (bs2.0, bs2.1), (es2.0, es2.1), 5);
-        draw::line(s, COL_STICK_D, (bs2.0, bs2.1), (es2.0, es2.1), 1);
+        let sk = self.b.skin(0);
+        draw::line(s, col(sk, "stick", COL_STICK), (bs2.0, bs2.1), (es2.0, es2.1), 5);
+        draw::line(s, col(sk, "stick_d", COL_STICK_D), (bs2.0, bs2.1), (es2.0, es2.1), 1);
     }
 
     fn draw_hud(&self, s: &mut Surface) {

@@ -7,6 +7,7 @@
 use std::collections::{HashMap, HashSet};
 use std::f64::consts::{PI, TAU};
 
+use pgz_core::skins::Skin;
 use pgz_core::{highscore, replay, store};
 use pgz_engine::prelude::*;
 use serde_json::{json, Map, Value};
@@ -30,6 +31,95 @@ fn color_of(k: char) -> Rgb {
     }
 }
 const COLOR_ORDER: [char; 7] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+/// Skin-Shop (skins.py "tetris"): "cols" = Farben von I O T S Z J L.
+const SKIN_KINDS: [char; 7] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+
+/// `skin_block(surf, base, c, look)` - ein Block (Zellgroesse c) im Stil
+/// eines Skins: "bevel" = bisheriger 3D-Block, "flat" = flache Kachel (auch
+/// UI v1), "glass" = Glas mit Lichtkante, "pixel" = eckiger Pixel-Block.
+fn skin_block(surf: &mut Surface, base: Rgb, c: i32, look: &str) {
+    let s = c - 1;
+    match look {
+        "flat" => {
+            draw::rect_r(surf, base, Rect::new(0, 0, s, s), 0, 0.max(c / 9));
+            draw::rect_r(surf, ((base.0 as f64 * 0.7) as i32, (base.1 as f64 * 0.7) as i32, (base.2 as f64 * 0.7) as i32), Rect::new(0, 0, s, s), 1, 0.max(c / 9));
+        }
+        "glass" => {
+            let rad = 1.max(c / 8);
+            draw::rect_r(surf, rgba_of(ui::mix(base, (0, 0, 0), 0.2), 230.0), Rect::new(0, 0, s, s), 0, rad);
+            draw::rect_r(surf, rgba_of(ui::mix(base, (255, 255, 255), 0.3), 235.0), Rect::new(1, 1, s - 2, s / 2), 0, rad);
+            draw::rect_r(surf, rgba_of(ui::mix(base, (255, 255, 255), 0.6), 255.0), Rect::new(0, 0, s, s), 1, rad);
+            draw::line(surf, rgba(255, 255, 255, 170), (rad + 1, 2), (s - rad - 2, 2), 1);
+        }
+        "pixel" => {
+            let dark = ((base.0 as f64 * 0.5) as i32, (base.1 as f64 * 0.5) as i32, (base.2 as f64 * 0.5) as i32);
+            draw::rect(surf, dark, Rect::new(0, 0, s, s), 0);
+            draw::rect(surf, base, Rect::new(1, 1, s - 2, s - 2), 0);
+            let q = 2.max(c / 4);
+            draw::rect(surf, ui::mix(base, (255, 255, 255), 0.45), Rect::new(2, 2, q, q), 0);
+            draw::rect(surf, ui::mix(base, (0, 0, 0), 0.25), Rect::new(s - 1 - q, s - 1 - q, q - 1, q - 1), 0);
+        }
+        _ => {
+            let bev = 2.max(c / 6);
+            let light = ui::mix(base, (255, 255, 255), 0.42);
+            let dark = ((base.0 as f64 * 0.58) as i32, (base.1 as f64 * 0.58) as i32, (base.2 as f64 * 0.58) as i32);
+            let face = ui::mix(base, (255, 255, 255), 0.06);
+            draw::rect_r(surf, dark, Rect::new(0, 0, s, s), 0, 1.max(c / 10));
+            draw::polygon(surf, light, &[(0, 0), (s - 1, 0), (s - bev, bev), (bev, bev), (bev, s - bev), (0, s - 1)], 0);
+            draw::rect(surf, face, Rect::new(bev, bev, s - 2 * bev, s - 2 * bev), 0);
+            let mut hl = pg::surface_alpha(1.max((s - 2 * bev) / 2), 1.max(bev / 2 + 1));
+            hl.fill_c(rgba(255, 255, 255, 80));
+            surf.bl(&hl, (bev + 1, bev + 1));
+        }
+    }
+}
+
+/// Shop-Vorschau: ein kleiner Stapel (Art, Spalte, Zeile) im 6x3-Raster.
+const PREVIEW_CELLS: [(char, i32, i32); 16] = [
+    ('I', 0, 2),
+    ('I', 1, 2),
+    ('I', 2, 2),
+    ('I', 3, 2),
+    ('O', 4, 1),
+    ('O', 5, 1),
+    ('O', 4, 2),
+    ('O', 5, 2),
+    ('T', 1, 1),
+    ('T', 2, 1),
+    ('T', 3, 1),
+    ('T', 2, 0),
+    ('L', 0, 1),
+    ('L', 0, 0),
+    ('S', 4, 0),
+    ('S', 5, 0),
+];
+
+/// Farbe einer Steinart im Skin (`None`, wenn der Skin sie nicht kennt).
+fn skin_kind_col(sk: Skin, kind: char) -> Option<Rgb> {
+    if sk.is_empty() {
+        return None;
+    }
+    let i = SKIN_KINDS.iter().position(|k| *k == kind)?;
+    sk.rgbs("cols").get(i).map(|c| (c.0 as i32, c.1 as i32, c.2 as i32))
+}
+
+/// `TetrisGame.skin_preview(s, rect, p, anim)` - ein kleiner Stapel in
+/// Farben und Stil des Skins.
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+    let c = 6.max((rect.w as f64 / 6.6).min(rect.h as f64 / 3.3) as i32);
+    let ox = rect.centerx() - 3 * c;
+    let oy = rect.centery() - py::fdiv32(3 * c, 2);
+    let mut look = p.text("style", "bevel");
+    if look == "bevel" && ui::fx().style == "v1" {
+        look = "flat";
+    }
+    for (kind, x, y) in PREVIEW_CELLS {
+        let base = skin_kind_col(p, kind).unwrap_or_else(|| color_of(kind));
+        let mut surf = pg::surface_alpha(c, c);
+        skin_block(&mut surf, base, c, if c >= 9 { look } else { "flat" });
+        s.bl(&surf, (ox + x * c, oy + y * c));
+    }
+}
 const COL_P1: Rgb = (110, 220, 120);
 const COL_P2: Rgb = (80, 210, 220);
 const COL_B2B: Rgb = (255, 206, 92);
@@ -311,10 +401,10 @@ pub struct TetrisGame {
     particles: Vec<Particle>,
     callouts: Vec<Callout>,
     missiles: Vec<Missile>,
-    sprites: HashMap<(char, i32, u8, bool), Surface>,
-    pieces: HashMap<(char, i32, i32, bool), Surface>,
+    sprites: HashMap<(char, i32, u8, bool, String), Surface>,
+    pieces: HashMap<(char, i32, i32, bool, String), Surface>,
     caches: HashMap<String, Surface>,
-    stack_cache: HashMap<usize, ((i64, i32, i32, bool), Surface)>,
+    stack_cache: HashMap<usize, ((i64, i32, i32, bool, String), Surface)>,
     boards: Vec<Board>,
     pads: Vec<Pad>,
     fx: Vec<Fx>,
@@ -989,6 +1079,11 @@ impl TetrisGame {
         if human || lines != 0 {
             self.b.play_sound(if lines == 0 { "lock" } else { "line" });
         }
+        if human && lines != 0 {
+            // Skin-Shop: 1 Kristall je Zeile, Tetris +4, T-Spin +3.
+            let n = lines + if lines == 4 { 4 } else { 0 } + if info.spin.is_some_and(|s| !s.is_empty()) { 3 } else { 0 };
+            self.b.earn(n, if self.b.multiplayer { i } else { 0 });
+        }
         if lines != 0 {
             let f = &mut self.fx[i];
             f.clear_t = 0.0;
@@ -1009,7 +1104,7 @@ impl TetrisGame {
                 }
                 let y = (field.y + (r - BUFFER) * c + c / 2) as f64;
                 for (x, kind) in row.iter().enumerate() {
-                    let col = color_of(kind.unwrap_or('G'));
+                    let col = self.kcol(kind.unwrap_or('G'), i);
                     for _ in 0..(if human { 2 } else { 1 }) {
                         self.particle((field.x + x as i32 * c + c / 2) as f64, y, col, c, 1.0);
                     }
@@ -1199,6 +1294,9 @@ impl TetrisGame {
             if self.b.mode == "versus_ai" && winner.is_some() {
                 let w = winner.unwrap_or(0);
                 self.best.vs[self.ai_level as usize][if w == 0 { 0 } else { 1 }] += 1;
+                if w == 0 {
+                    self.b.earn(5 * (self.ai_level + 1), 0); // Skin-Shop
+                }
                 self.save_best();
                 self.b.report_result(w == 0);
             } else if self.b.multiplayer && winner.is_some() {
@@ -1380,6 +1478,7 @@ impl TetrisGame {
         let mut meta = Map::new();
         meta.insert("score".into(), json!(self.boards[0].score));
         meta.insert("time".into(), replay::rnd(self.elapsed, 2));
+        meta.insert("sk".into(), self.b.replay_skin_json());
         let sub = self.rec_sub();
         self.replay = rec.as_mut().and_then(|r| r.result(&title, &sub, meta));
         self.rec = None;
@@ -1714,42 +1813,55 @@ impl TetrisGame {
         ui::fx().style == "v1"
     }
 
+    /// `_kcol(kind, seat)` - Identitaetsfarbe eines Steins im Skin des Sitzplatzes.
+    fn kcol(&self, kind: char, seat: usize) -> Rgb {
+        skin_kind_col(self.b.skin(seat), kind).unwrap_or_else(|| color_of(kind))
+    }
+
+    /// `_kstyle(seat)` - Blockstil des Skins.
+    fn kstyle(&self, seat: usize) -> &'static str {
+        let sk = self.b.skin(seat);
+        if sk.is_empty() {
+            "bevel"
+        } else {
+            sk.text("style", "bevel")
+        }
+    }
+
+    /// `skin_id(seat)` als Cache-Schluessel.
+    fn sid(&self, seat: usize) -> String {
+        self.b.skin_id(seat).unwrap_or_default()
+    }
+
     /// style: 0 = Block, 1 = Geist, 2 = weiss.
-    fn sprite(&mut self, kind: char, c: i32, style: u8) -> Surface {
+    fn sprite(&mut self, kind: char, c: i32, style: u8, seat: usize) -> Surface {
         let flat = Self::flat();
-        let key = (kind, c, style, flat);
+        let look = self.kstyle(seat);
+        let key = (kind, c, style, flat, self.sid(seat));
         if let Some(s) = self.sprites.get(&key) {
             return s.clone();
         }
-        let base = color_of(kind);
+        let base = self.kcol(kind, seat);
         let mut surf = pg::surface_alpha(c, c);
         let s = c - 1;
-        if style == 1 {
+        if style == 0 && kind != 'G' && kind != 'X' && look != "bevel" && c >= 9 {
+            skin_block(&mut surf, base, c, look);
+        } else if style == 1 {
             draw::rect_r(&mut surf, rgba_of(base, 50.0), Rect::new(1, 1, s - 1, s - 1), 0, 1.max(c / 7));
             draw::rect_r(&mut surf, rgba_of(base, 190.0), Rect::new(1, 1, s - 1, s - 1), 1.max(c / 12), 1.max(c / 7));
         } else if style == 2 {
             draw::rect_r(&mut surf, rgba(255, 255, 255, 255), Rect::new(0, 0, s, s), 0, 1.max(c / 8));
         } else if flat || c < 9 {
-            draw::rect_r(&mut surf, base, Rect::new(0, 0, s, s), 0, 0.max(c / 9));
-            draw::rect_r(&mut surf, ((base.0 as f64 * 0.7) as i32, (base.1 as f64 * 0.7) as i32, (base.2 as f64 * 0.7) as i32), Rect::new(0, 0, s, s), 1, 0.max(c / 9));
+            skin_block(&mut surf, base, c, "flat");
         } else {
-            let bev = 2.max(c / 6);
-            let light = ui::mix(base, (255, 255, 255), 0.42);
-            let dark = ((base.0 as f64 * 0.58) as i32, (base.1 as f64 * 0.58) as i32, (base.2 as f64 * 0.58) as i32);
-            let face = ui::mix(base, (255, 255, 255), 0.06);
-            draw::rect_r(&mut surf, dark, Rect::new(0, 0, s, s), 0, 1.max(c / 10));
-            draw::polygon(&mut surf, light, &[(0, 0), (s - 1, 0), (s - bev, bev), (bev, bev), (bev, s - bev), (0, s - 1)], 0);
-            draw::rect(&mut surf, face, Rect::new(bev, bev, s - 2 * bev, s - 2 * bev), 0);
-            let mut hl = pg::surface_alpha(1.max((s - 2 * bev) / 2), 1.max(bev / 2 + 1));
-            hl.fill_c(rgba(255, 255, 255, 80));
-            surf.bl(&hl, (bev + 1, bev + 1));
+            skin_block(&mut surf, base, c, "bevel");
         }
         self.sprites.insert(key, surf.clone());
         surf
     }
 
-    fn piece_img(&mut self, kind: char, mc: i32, alpha: i32) -> Surface {
-        let key = (kind, mc, alpha, Self::flat());
+    fn piece_img(&mut self, kind: char, mc: i32, alpha: i32, seat: usize) -> Surface {
+        let key = (kind, mc, alpha, Self::flat(), self.sid(seat));
         if let Some(s) = self.pieces.get(&key) {
             return s.clone();
         }
@@ -1757,7 +1869,7 @@ impl TetrisGame {
         let w = (sh.maxx - sh.minx + 1) * mc;
         let h = (sh.maxy - sh.miny + 1) * mc;
         let mut img = pg::surface_alpha(w, h);
-        let spr = self.sprite(if alpha >= 255 { kind } else { 'X' }, mc, 0);
+        let spr = self.sprite(if alpha >= 255 { kind } else { 'X' }, mc, 0, seat);
         for &(cx, cy) in &sh.cells {
             img.bl(&spr, ((cx - sh.minx) * mc, (cy - sh.miny) * mc));
         }
@@ -1792,7 +1904,7 @@ impl TetrisGame {
     }
 
     fn stack_surface(&mut self, i: usize, c: i32, gray_rows: i32) -> Surface {
-        let key = (self.boards[i].version, c, gray_rows, Self::flat());
+        let key = (self.boards[i].version, c, gray_rows, Self::flat(), self.sid(i));
         if let Some((k, s)) = self.stack_cache.get(&i) {
             if *k == key {
                 return s.clone();
@@ -1807,7 +1919,7 @@ impl TetrisGame {
             let gray = (core::ROWS - y) <= gray_rows;
             for x in 0..COLS {
                 if let Some(kind) = row[x as usize] {
-                    let spr = self.sprite(if gray { 'X' } else { kind }, c, 0);
+                    let spr = self.sprite(if gray { 'X' } else { kind }, c, 0, i);
                     surf.bl(&spr, (x * c, (y - BUFFER) * c));
                 }
             }
@@ -1930,7 +2042,7 @@ impl TetrisGame {
         }
         if let Some((cols, kind)) = self.fx[i].trail.clone() {
             if self.fx[i].trail_t < 0.2 {
-                let mut strip = self.trail_strip(kind, c);
+                let mut strip = self.trail_strip(kind, c, i);
                 strip.set_alpha(Some((200.0 * (1.0 - self.fx[i].trail_t / 0.2)) as i32 as u8));
                 for (x, (top, bot)) in cols {
                     let y0 = top.max(BUFFER) - BUFFER;
@@ -1947,7 +2059,7 @@ impl TetrisGame {
             if self.ghost {
                 let gy = self.boards[i].ghost_y();
                 if gy != self.boards[i].y {
-                    let spr = self.sprite(self.boards[i].kind, c, 1);
+                    let spr = self.sprite(self.boards[i].kind, c, 1, i);
                     for (x, y) in self.boards[i].cells_at(Some(gy)) {
                         if y >= BUFFER {
                             s.bl(&spr, (rect.x + x * c, rect.y + (y - BUFFER) * c));
@@ -1955,7 +2067,7 @@ impl TetrisGame {
                     }
                 }
             }
-            let spr = self.sprite(self.boards[i].kind, c, 0);
+            let spr = self.sprite(self.boards[i].kind, c, 0, i);
             let dimv = if self.boards[i].grounded() { 1f64.min(self.boards[i].lock_timer / core::LOCK_DELAY) } else { 0.0 };
             for (x, y) in self.boards[i].cells_at(None) {
                 if y >= BUFFER - 2 {
@@ -1996,14 +2108,14 @@ impl TetrisGame {
         draw::rect_r(s, border, rect.inflate(4, 4), width, 3.max(c / 5));
     }
 
-    fn trail_strip(&mut self, kind: char, c: i32) -> Surface {
-        let key = format!("trail{kind},{c}");
+    fn trail_strip(&mut self, kind: char, c: i32, seat: usize) -> Surface {
+        let key = format!("trail{kind},{c},{}", self.sid(seat));
         if let Some(s) = self.caches.get(&key) {
             return s.clone();
         }
         let h = VISIBLE * c;
         let mut surf = pg::surface_alpha(c, h);
-        let col = color_of(kind);
+        let col = self.kcol(kind, seat);
         for y in 0..h {
             let a = (110.0 * py::pow(y as f64 / h as f64, 2.0)) as i32;
             draw::line(&mut surf, rgba(col.0, col.1, col.2, a), (c / 5, y), (c - c / 5 - 1, y), 1);
@@ -2017,7 +2129,7 @@ impl TetrisGame {
         self.panel(s, r, 205);
         let y = self.label(s, &t("tetris.hud.hold"), r, r.y + l.pad / 2 + 1);
         if let Some(hk) = self.boards[i].hold_kind {
-            let img = self.piece_img(hk, l.mini, if !self.boards[i].hold_used { 255 } else { 120 });
+            let img = self.piece_img(hk, l.mini, if !self.boards[i].hold_used { 255 } else { 120 }, i);
             let area_top = y + 2;
             let cy = area_top + (r.bottom() - area_top) / 2;
             s.blr(&img, img.get_rect().center_at((r.centerx(), cy)));
@@ -2033,7 +2145,7 @@ impl TetrisGame {
         let rest = (r.bottom() - y - slot1 - 4) as f64 / 4.0;
         for (k, kind) in kinds.iter().enumerate() {
             let mc = if k == 0 { l.mini } else { l.mini2 };
-            let img = self.piece_img(*kind, mc, 255);
+            let img = self.piece_img(*kind, mc, 255, i);
             let cy = if k == 0 { (y + slot1 / 2) as f64 } else { (y + slot1) as f64 + (rest * (k as f64 - 0.5)) as i32 as f64 };
             s.blr(&img, img.get_rect().center_at((r.centerx(), cy as i32)));
         }
@@ -2466,7 +2578,7 @@ impl TetrisGame {
             let ghost = match self.caches.get(&key) {
                 Some(g) => g.clone(),
                 None => {
-                    let img = self.piece_img(kind, dc, 255);
+                    let img = self.piece_img(kind, dc, 255, 0);
                     let mut g = img.copy();
                     g.set_alpha(Some(34));
                     self.caches.insert(key, g.clone());

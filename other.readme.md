@@ -1118,7 +1118,7 @@ supplémentaires) et soignée façon lanceur de jeux moderne :
   14 langues. Accessible via le bouton **« Wiki / Aide »** de la barre
   latérale et depuis l'écran de préparation de chaque jeu (ouvre directement sa
   page).
-- **Succès, rareté et niveau** : **274 succès** en cinq catégories - 60
+- **Succès, rareté et niveau** : **278 succès** en cinq catégories - 64
   objectifs globaux (parties, temps de jeu, records, victoires, jours joués,
   séries, duels …), 41 **paliers de points**, 34 **niveaux maîtres** (le second
   palier, bien plus haut), un succès **Habitué** pour chacun des 50 jeux (25
@@ -1165,6 +1165,17 @@ supplémentaires) et soignée façon lanceur de jeux moderne :
   côté de la date ou **Page préc./suiv.** changent de jour, **K** ouvre le calendrier. Les jours
   d'archive ne modifient ni les séries ni les statistiques du jour ; le stockage est compact (un numéro
   de jour au lieu d'une date).
+- **Boutiques de skins** : 14 jeux ont leur propre boutique avec **leur propre monnaie** - pommes
+  (Snake), os (T-Rex Runner), éclats (Geometry Dash), cristaux (Tetris), plumes (Flappy Bird), tees
+  (Minigolf), quilles (Bowling), craies (Billard), pions (Échecs), couronnes (Dames), tuiles (2048),
+  drapeaux (Minesweeper), anneaux (Aim Trainer) et briques (Breakout). On la gagne uniquement dans
+  ce jeu (p. ex. 1 pomme par pomme, 1 cristal par ligne, 3/8/20 drapeaux par victoire au
+  Minesweeper) et on la dépense dans la boutique du même jeu : bouton **« Boutique »** de l'écran
+  d'avant-jeu, **8 skins** chacun de 30 à 450 (l'ancien look reste gratuit). Les skins sont purement
+  cosmétiques ; en multijoueur, Snake, Tetris, Minigolf et Bowling montrent à chacun le sien, les
+  replays celui de l'enregistrement. Au game over, une pastille affiche « +N pommes ». Solde par
+  profil (section `skins` de mem.json), plus 4 succès de collection.
+  Pareil dans la version web, la version Rust et sur pygamez.com.
 
 ### Prise en main
 
@@ -1259,6 +1270,8 @@ matches.py           Historique des parties par jeu et profil (matches.pgzlamama
 favorites.py         Favoris par profil (section favorites dans mem.json) : étoile dans la liste des jeux, ordre
 matchview.py         Écran Parties : dernières parties (courbe + 10 dernières) et toutes les parties (filtre, tri)
 dailyarchive.py      Archives du jour : 30 derniers jours + jours joués, stockage compact, fenêtre calendrier
+skins.py             Boutiques de skins : catalogue (14 jeux × 8 skins), monnaie et skins par jeu et profil (section skins dans mem.json)
+skinshop.py          Écran Boutique (grille avec aperçus, acheter/choisir) et les 14 icônes de monnaie
 ugc.py               Contenus personnels (trous de minigolf, niveaux Geometry Dash) : stockage, vérification, export/import (ugc.json)
 swear.py             Filtre de mots pour noms et id (lang/swear/*.yml, les 14 langues)
 filepick.py          Boîtes de dialogue de fichiers ("Exporter sous ...", "Importer")
@@ -1329,7 +1342,7 @@ rust/                La version Rust (.exe autonome, voir rust/README.md)
   crates/pgz-engine/   Fenêtre, rendu, saisie, son, trait Game (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Les jeux portés
   crates/pygamez/      Le programme : menu, barre latérale, écrans
-  tools/export_defs.py Génère les données de base (50 jeux, 274 succès, 10 thèmes) depuis les sources Python
+  tools/export_defs.py Génère les données de base (50 jeux, 278 succès, 10 thèmes) depuis les sources Python
   tools/audit.py       Banc d'essai : traductions, liste des jeux, conventions
 rust.output/         Sortie de compilation de la version Rust (rust.output/release/pygamez.exe)
 ```
@@ -2537,7 +2550,7 @@ extra) y pulida con aspecto de lanzador moderno:
   artículos desplazables y chips de teclas, en los 14 idiomas. Accesible por
   el botón **«Wiki / Ayuda»** de la barra lateral y desde la pantalla previa de
   cada juego (abre directamente su página).
-- **Logros, rareza y nivel**: **274 logros** en cinco categorías: 60 metas
+- **Logros, rareza y nivel**: **278 logros** en cinco categorías: 64 metas
   globales (partidas, tiempo, récords, victorias, días jugados, rachas, duelos
   …), 41 **hitos de puntos**, 34 **niveles maestros** (la segunda marca, mucho
   más alta), un logro **Habitual** para cada uno de los 50 juegos (25 partidas)
@@ -2580,6 +2593,17 @@ extra) y pulida con aspecto de lanzador moderno:
   entonces y un récord o mejor tiempo propio por día. En la preparación, las flechas junto a la fecha o
   **Re Pág/Av Pág** cambian el día y **K** abre el calendario. Los días del archivo no cambian rachas ni
   estadísticas diarias; se guarda de forma compacta (un número de día en vez de una fecha).
+- **Tiendas de skins**: 14 juegos tienen su propia tienda con **su propia moneda**: manzanas
+  (Snake), huesos (T-Rex Runner), fragmentos (Geometry Dash), cristales (Tetris), plumas (Flappy
+  Bird), tees (Minigolf), bolos (Bowling), tizas (Billar), peones (Ajedrez), coronas (Damas), fichas
+  (2048), banderas (Minesweeper), anillos (Aim Trainer) y ladrillos (Breakout). Solo se gana en ese
+  juego (p. ej. 1 manzana por manzana, 1 cristal por línea, 3/8/20 banderas por victoria en
+  Minesweeper) y se gasta en la tienda del mismo juego: botón **"Tienda"** de la pantalla previa,
+  **8 skins** cada uno de 30 a 450 (el aspecto de siempre sigue gratis). Los skins son solo
+  estéticos; en multijugador Snake, Tetris, Minigolf y Bowling muestran a cada uno el suyo, las
+  repeticiones el grabado. En el game over una ficha muestra "+N manzanas". Saldo por perfil
+  (sección `skins` de mem.json), más 4 logros de colección.
+  Igual en la versión web, la versión en Rust y en pygamez.com.
 
 ### Manejo
 
@@ -2672,6 +2696,8 @@ matches.py           Historial de partidas por juego y perfil (matches.pgzlamama
 favorites.py         Favoritos por perfil (sección favorites en mem.json): estrella en la lista de juegos, orden
 matchview.py         Pantalla de partidas: últimas (curva + últimas 10) y todas (filtro, orden)
 dailyarchive.py      Archivo diario: últimos 30 días + días jugados, guardado compacto, ventana de calendario
+skins.py             Tiendas de skins: catálogo (14 juegos × 8 skins), moneda y skins por juego y perfil (sección skins en mem.json)
+skinshop.py          Pantalla de tienda (cuadrícula con vista previa, comprar/elegir) y los 14 iconos de moneda
 ugc.py               Contenido propio (hoyos de minigolf, niveles de Geometry Dash): almacenamiento, validación, exportar/importar (ugc.json)
 swear.py             Filtro de palabras para nombres e id (lang/swear/*.yml, 14 idiomas)
 filepick.py          Diálogos de archivo ("Exportar como ...", "Importar")
@@ -2742,7 +2768,7 @@ rust/                La versión en Rust (.exe independiente, véase rust/README
   crates/pgz-engine/   Ventana, dibujo, entrada, sonido, trait Game (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Los juegos portados
   crates/pygamez/      El programa: menú, barra lateral, pantallas
-  tools/export_defs.py Genera los datos maestros (50 juegos, 274 logros, 10 temas) desde las fuentes Python
+  tools/export_defs.py Genera los datos maestros (50 juegos, 278 logros, 10 temas) desde las fuentes Python
   tools/audit.py       Banco de pruebas: traducciones, lista de juegos, convenciones
 rust.output/         Salida de compilación de la versión Rust (rust.output/release/pygamez.exe)
 ```
@@ -3934,7 +3960,7 @@ e polida com aspeto de launcher moderno:
   categorias, artigos deslocáveis e chips de teclas, nos 14 idiomas.
   Acessível pelo botão **«Wiki / Ajuda»** da barra lateral e a partir do ecrã de
   preparação de cada jogo (abre logo a sua página).
-- **Conquistas, raridade e nível**: **274 conquistas** em cinco categorias - 60
+- **Conquistas, raridade e nível**: **278 conquistas** em cinco categorias - 64
   metas globais (partidas, tempo, recordes, vitórias, dias jogados, sequências,
   duelos …), 41 **marcos de pontos**, 34 **níveis mestre** (a segunda marca, bem
   mais alta), uma conquista **Frequentador** para cada um dos 50 jogos (25
@@ -3977,6 +4003,16 @@ e polida com aspeto de launcher moderno:
   então e recorde ou melhor tempo próprio por dia. Na preparação, as setas ao lado da data ou
   **Page Up/Down** mudam o dia e **K** abre o calendário. Os dias do arquivo não alteram séries nem
   estatísticas diárias; o armazenamento é compacto (um número de dia em vez de uma data).
+- **Lojas de skins**: 14 jogos têm a sua própria loja com **moeda própria**: maçãs (Snake), ossos
+  (T-Rex Runner), fragmentos (Geometry Dash), cristais (Tetris), penas (Flappy Bird), tees
+  (Minigolf), pinos (Bowling), cubos de giz (Bilhar), peões (Xadrez), coroas (Damas), peças (2048),
+  bandeiras (Minesweeper), anéis (Aim Trainer) e tijolos (Breakout). Só se ganha nesse jogo (p. ex.
+  1 maçã por maçã, 1 cristal por linha, 3/8/20 bandeiras por vitória no Minesweeper) e gasta-se na
+  loja do mesmo jogo: botão **"Loja"** no ecrã pré-jogo, **8 skins** cada de 30 a 450 (o visual de
+  sempre continua grátis). As skins são só estéticas; no multijogador Snake, Tetris, Minigolf e
+  Bowling mostram a cada um a sua, os replays a gravada. No game over uma ficha mostra "+N maçãs".
+  Saldo por perfil (secção `skins` em mem.json), mais 4 conquistas de coleção.
+  Igual na versão web, na versão em Rust e em pygamez.com.
 
 ### Utilização
 
@@ -4067,6 +4103,8 @@ matches.py           Histórico de partidas por jogo e perfil (matches.pgzlamama
 favorites.py         Favoritos por perfil (secção favorites em mem.json): estrela na lista de jogos, ordem
 matchview.py         Ecrã de partidas: últimas (curva + últimas 10) e todas (filtro, ordem)
 dailyarchive.py      Arquivo diário: últimos 30 dias + dias jogados, armazenamento compacto, janela de calendário
+skins.py             Lojas de skins: catálogo (14 jogos × 8 skins), moeda e skins por jogo e perfil (secção skins em mem.json)
+skinshop.py          Ecrã da loja (grelha com pré-visualização, comprar/escolher) e os 14 ícones de moeda
 ugc.py               Conteúdo próprio (buracos de minigolfe, níveis de Geometry Dash): armazenamento, validação, exportar/importar (ugc.json)
 swear.py             Filtro de palavras para nomes e id (lang/swear/*.yml, 14 idiomas)
 filepick.py          Janelas de ficheiros ("Exportar como ...", "Importar")
@@ -4137,7 +4175,7 @@ rust/                A versão em Rust (.exe autónomo, ver rust/README.md)
   crates/pgz-engine/   Janela, desenho, entrada, som, trait Game (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Os jogos portados
   crates/pygamez/      O programa: menu, barra lateral, ecrãs
-  tools/export_defs.py Gera os dados base (50 jogos, 274 conquistas, 10 temas) a partir das fontes Python
+  tools/export_defs.py Gera os dados base (50 jogos, 278 conquistas, 10 temas) a partir das fontes Python
   tools/audit.py       Bancada de testes: traduções, lista de jogos, convenções
 rust.output/         Saída de compilação da versão Rust (rust.output/release/pygamez.exe)
 ```
@@ -5398,8 +5436,8 @@ pakietów) i dopracowany w stylu nowoczesnego launchera gier:
   kategoriami, przewijanymi artykułami i chipami klawiszy, we wszystkich 14
   językach. Dostępna przez przycisk **„Wiki / Pomoc"** na pasku bocznym i z ekranu
   przygotowania każdej gry (otwiera bezpośrednio jej stronę).
-- **Osiągnięcia, rzadkość i poziom**: **274 osiągnięcia** w pięciu kategoriach -
-  60 celów całej kolekcji (rozgrywki, czas gry, rekordy, zwycięstwa, dni z grą,
+- **Osiągnięcia, rzadkość i poziom**: **278 osiągnięć** w pięciu kategoriach -
+  64 celów całej kolekcji (rozgrywki, czas gry, rekordy, zwycięstwa, dni z grą,
   serie, pojedynki …), 41 **progów punktowych**, 34 **poziomy mistrzowskie**
   (druga, znacznie wyższa poprzeczka), osiągnięcie **Bywalec** dla każdej z 50
   gier (25 rozgrywek) i 89 **wyjątkowych chwil** (mat, generał, kafelek 4096,
@@ -5441,6 +5479,16 @@ pakietów) i dopracowany w stylu nowoczesnego launchera gier:
   osobnym rekordem lub najlepszym czasem dla każdego dnia. W ustawieniach strzałki obok daty lub
   **PgUp/PgDn** zmieniają dzień, **K** otwiera kalendarz. Dni z archiwum nie zmieniają serii ani
   statystyk dnia; zapis jest kompaktowy (numer dnia zamiast daty).
+- **Sklepy ze skórkami**: 14 gier ma własny sklep z **własną walutą** - jabłka (Snake), kości (T-Rex
+  Runner), odłamki (Geometry Dash), kryształy (Tetris), pióra (Flappy Bird), tee (Minigolf), kręgle
+  (Bowling), kreda (Bilard), pionki (Szachy), korony (Warcaby), kafelki (2048), flagi (Minesweeper),
+  pierścienie (Aim Trainer) i cegły (Breakout). Zdobywa się ją tylko w danej grze (np. 1 jabłko za
+  jabłko, 1 kryształ za linię, 3/8/20 flag za wygraną w Minesweeper) i wydaje w sklepie tej samej
+  gry: przycisk **„Sklep"** na ekranie przed grą, po **8 skórek** od 30 do 450 (dotychczasowy wygląd
+  zostaje darmowy). Skórki zmieniają tylko wygląd; w grze wieloosobowej Snake, Tetris, Minigolf i
+  Bowling pokazują każdemu jego własną, powtórki tę nagraną. Po game over żeton pokazuje „+N
+  jabłek". Saldo na profil (sekcja `skins` w mem.json) oraz 4 osiągnięcia kolekcjonerskie.
+  Tak samo w wersji webowej, wersji Rust i na pygamez.com.
 
 ### Obsługa
 
@@ -5530,6 +5578,8 @@ matches.py           Historia meczów na grę i profil (matches.pgzlamamatches):
 favorites.py         Ulubione na profil (sekcja favorites w mem.json): gwiazdka na liście gier, kolejność
 matchview.py         Ekran meczów: ostatnie (wykres + 10 ostatnich) i wszystkie (filtr, sortowanie)
 dailyarchive.py      Archiwum dzienne: ostatnie 30 dni + rozegrane dni, kompaktowy zapis, okno kalendarza
+skins.py             Sklepy ze skórkami: katalog (14 gier × 8 skórek), waluta i skórki na grę i profil (sekcja skins w mem.json)
+skinshop.py          Ekran sklepu (siatka z podglądem, kup/wybierz) i 14 ikon walut
 ugc.py               Własne treści (dołki do minigolfa, poziomy Geometry Dash): przechowywanie, sprawdzanie, eksport/import (ugc.json)
 swear.py             Filtr słów dla nazw i id (lang/swear/*.yml, wszystkie 14 języków)
 filepick.py          Okna plików ("Eksportuj jako ...", "Importuj")
@@ -5600,7 +5650,7 @@ rust/                Wersja w Ruscie (samodzielny .exe, zob. rust/README.md)
   crates/pgz-engine/   Okno, rysowanie, sterowanie, dźwięk, trait Game (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Przeniesione gry
   crates/pygamez/      Program: menu, panel boczny, ekrany
-  tools/export_defs.py Generuje dane bazowe (50 gier, 274 osiągnięcia, 10 motywów) ze źródeł Pythona
+  tools/export_defs.py Generuje dane bazowe (50 gier, 278 osiągnięć, 10 motywów) ze źródeł Pythona
   tools/audit.py       Stanowisko testowe: tłumaczenia, lista gier, konwencje
 rust.output/         Wynik kompilacji wersji Rust (rust.output/release/pygamez.exe)
 ```
@@ -6861,7 +6911,7 @@ bir oyun başlatıcısı gibi tasarlanmıştır:
   kaydırılabilir makaleler ve tuş çipleriyle, 14 dilde. Kenar çubuğundaki
   **"Wiki / Yardım"** düğmesiyle ve her oyunun oyun öncesi ekranından erişilebilir
   (doğrudan o oyunun sayfasını açar).
-- **Başarımlar, nadirlik ve seviye**: beş kategoride **274 başarım** - 60 genel
+- **Başarımlar, nadirlik ve seviye**: beş kategoride **278 başarım** - 64 genel
   hedef (oyunlar, süre, rekorlar, galibiyetler, oyun günleri, seriler, düellolar
   …), 41 **puan kilometre taşı**, 34 **usta seviyesi** (çok daha yüksek ikinci
   eşik), 50 oyunun her biri için bir **Müdavim** başarımı (25 parti) ve 89
@@ -6902,6 +6952,17 @@ bir oyun başlatıcısı gibi tasarlanmıştır:
   skor veya süreyle. Ayarlarda tarihin yanındaki oklar veya **PgUp/PgDn** günü değiştirir, **K** takvimi
   açar. Arşiv günleri serileri ve günlük istatistikleri değiştirmez; kayıt küçüktür (tarih yerine gün
   numarası).
+- **Görünüm mağazaları**: 14 oyunun **kendi para birimiyle** kendi mağazası var - elma (Snake),
+  kemik (T-Rex Runner), kristal parçası (Geometry Dash), kristal (Tetris), tüy (Flappy Bird), tee
+  (Minigolf), lobut (Bowling), tebeşir (Bilardo), piyon (Satranç), taç (Dama), karo (2048), bayrak
+  (Mayın Tarlası), halka (Nişan Antrenörü) ve tuğla (Breakout). Yalnızca o oyunda kazanılır (ör.
+  elma başına 1 elma, satır başına 1 kristal, Mayın Tarlası galibiyeti başına 3/8/20 bayrak) ve aynı
+  oyunun mağazasında harcanır: oyun öncesi ekrandaki **"Mağaza"** düğmesi, her biri 30 ile 450 arası
+  **8 görünüm** (eski görünüm ücretsiz kalır). Görünümler yalnızca kozmetiktir; çok oyunculuda
+  Snake, Tetris, Minigolf ve Bowling herkese kendininkini, tekrarlar kaydedileni gösterir. Oyun
+  bitince bir rozet "+N elma" gösterir. Bakiye profil başınadır (mem.json içinde `skins` bölümü),
+  ayrıca 4 koleksiyon başarımı var.
+  Web sürümünde, Rust sürümünde ve pygamez.com'da da aynı.
 
 ### Kullanım
 
@@ -6989,6 +7050,8 @@ matches.py           Oyun ve profil başına maç geçmişi (matches.pgzlamamatc
 favorites.py         Profil başına favoriler (mem.json içinde favorites bölümü): oyun listesindeki yıldız, sıralama
 matchview.py         Maçlar ekranı: son maçlar (eğri + son 10) ve tüm maçlar (filtre, sıralama)
 dailyarchive.py      Günlük arşiv: son 30 gün + oynanan günler, küçük kayıt, takvim penceresi
+skins.py             Görünüm mağazaları: katalog (14 oyun × 8 görünüm), oyun ve profil başına para birimi ve görünümler (mem.json içinde skins bölümü)
+skinshop.py          Mağaza ekranı (önizlemeli ızgara, satın al/seç) ve 14 para birimi simgesi
 ugc.py               Kendi içerikler (minigolf parkurları, Geometry Dash seviyeleri): depolama, doğrulama, dışa/içe aktarma (ugc.json)
 swear.py             Adlar ve id'ler için kelime filtresi (lang/swear/*.yml, 14 dil)
 filepick.py          Dosya pencereleri ("Farklı dışa aktar ...", "İçe aktar")
@@ -7059,7 +7122,7 @@ rust/                Rust sürümü (bağımsız .exe, bkz. rust/README.md)
   crates/pgz-engine/   Pencere, çizim, giriş, ses, Game trait'i (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Taşınan oyunlar
   crates/pygamez/      Program: menü, yan çubuk, ekranlar
-  tools/export_defs.py Ana verileri (50 oyun, 274 başarım, 10 tema) Python kaynaklarından üretir
+  tools/export_defs.py Ana verileri (50 oyun, 278 başarım, 10 tema) Python kaynaklarından üretir
   tools/audit.py       Test tezgâhı: çeviriler, oyun listesi, kurallar
 rust.output/         Rust sürümünün derleme çıktısı (rust.output/release/pygamez.exe)
 ```
@@ -8291,8 +8354,8 @@ og stylet som en moderne spil-launcher:
   rulbare artikler og tastekap-chips, på alle 14 sprog. Nås via sidebjælkeknappen
   **»Wiki / Hjælp«** og fra hvert spils forspils-skærm (åbner det pågældende spils
   side direkte).
-- **Præstationer, sjældenhed og niveau**: **274 præstationer** i fem
-  kategorier - 60 mål på tværs af samlingen (runder, spilletid, rekorder, sejre,
+- **Præstationer, sjældenhed og niveau**: **278 præstationer** i fem
+  kategorier - 64 mål på tværs af samlingen (runder, spilletid, rekorder, sejre,
   spilledage, stimer, dueller …), 41 **pointmilepæle**, 34 **mesterniveauer**
   (det andet, meget højere mærke), en **Fast gæst**-præstation for hvert af de
   50 spil (25 runder) og 89 **særlige øjeblikke** (skakmat, en Yahtzee,
@@ -8334,6 +8397,16 @@ og stylet som en moderne spil-launcher:
   bedste score eller tid pr. dag. I opsætningen skifter pilene ved datoen eller **PgUp/PgDn** dag, **K**
   åbner kalenderen. Arkivdage ændrer hverken stimer eller dagsstatistik; lagringen er kompakt (et
   dagnummer i stedet for en dato).
+- **Skin-butikker**: 14 spil har deres egen butik med **egen valuta** - æbler (Snake), knogler
+  (T-Rex Runner), splinter (Geometry Dash), krystaller (Tetris), fjer (Flappy Bird), tees
+  (Minigolf), kegler (Bowling), kridt (Billard), bønder (Skak), kroner (Dam), fliser (2048), flag
+  (Minesweeper), ringe (Aim Trainer) og mursten (Breakout). Den tjenes kun i spillet selv (fx 1 æble
+  pr. æble, 1 krystal pr. linje, 3/8/20 flag pr. sejr i Minesweeper) og bruges i samme spils butik:
+  knappen **"Butik"** på skærmen før spillet, **8 skins** hver til 30-450 (det gamle look forbliver
+  gratis). Skins er ren kosmetik; i multiplayer viser Snake, Tetris, Minigolf og Bowling hver
+  spiller sit eget, replays det optagne. Ved game over viser en chip "+N æbler". Saldo pr. profil
+  (sektionen `skins` i mem.json), plus 4 samler-præstationer.
+  Det samme i webversionen, Rust-udgaven og på pygamez.com.
 
 ### Betjening
 
@@ -8424,6 +8497,8 @@ matches.py           Kamphistorik pr. spil og profil (matches.pgzlamamatches): p
 favorites.py         Favoritter pr. profil (sektionen favorites i mem.json): stjerne i spillisten, rækkefølge
 matchview.py         Kampskærm: seneste kampe (kurve + seneste 10) og alle kampe (filter, sortering)
 dailyarchive.py      Dagsarkiv: seneste 30 dage + spillede dage, kompakt lagring, kalendervindue
+skins.py             Skin-butikker: katalog (14 spil × 8 skins), valuta og skins pr. spil og profil (sektionen skins i mem.json)
+skinshop.py          Butiksskærm (gitter med forhåndsvisning, køb/vælg) og de 14 valutaikoner
 ugc.py               Eget indhold (minigolfbaner, Geometry Dash-baner): lagring, kontrol, eksport/import (ugc.json)
 swear.py             Ordfilter til navne og id'er (lang/swear/*.yml, alle 14 sprog)
 filepick.py          Fildialoger ("Eksportér som ...", "Importér")
@@ -8494,7 +8569,7 @@ rust/                Rust-udgaven (selvstændig .exe, se rust/README.md)
   crates/pgz-engine/   Vindue, tegning, input, lyd, Game-trait (ui.py + audio.py + game_base.py)
   crates/pgz-games/    De porterede spil
   crates/pygamez/      Programmet: menu, sidepanel, skærme
-  tools/export_defs.py Danner stamdata (50 spil, 274 bedrifter, 10 temaer) ud fra Python-kilderne
+  tools/export_defs.py Danner stamdata (50 spil, 278 bedrifter, 10 temaer) ud fra Python-kilderne
   tools/audit.py       Prøvebænk: oversættelser, spilliste, konventioner
 rust.output/         Byggeresultat af Rust-udgaven (rust.output/release/pygamez.exe)
 ```
@@ -9726,8 +9801,8 @@ pakker) og stylet som en moderne spill-launcher:
   rullbare artikler og tastekapsler, på alle 14 språk. Nåbar via sidefelt-knappen
   **«Wiki / Hjelp»** og fra hvert spills forspillskjerm (åpner spillets side
   direkte).
-- **Prestasjoner, sjeldenhet og nivå**: **274 prestasjoner** i fem kategorier -
-  60 mål på tvers av samlingen (runder, spilletid, rekorder, seire, spilledager,
+- **Prestasjoner, sjeldenhet og nivå**: **278 prestasjoner** i fem kategorier -
+  64 mål på tvers av samlingen (runder, spilletid, rekorder, seire, spilledager,
   rekker, dueller …), 41 **poengmilepæler**, 34 **mesternivåer** (det andre, mye
   høyere merket), en **Fast gjest**-prestasjon for hvert av de 50 spillene (25
   runder) og 89 **spesielle øyeblikk** (sjakkmatt, en Yatzy, 4096-brikken,
@@ -9768,6 +9843,16 @@ pakker) og stylet som en moderne spill-launcher:
   beste poengsum eller tid per dag. I oppsettet bytter pilene ved datoen eller **PgUp/PgDn** dag, **K**
   åpner kalenderen. Arkivdager endrer verken rekker eller dagsstatistikk; lagringen er kompakt (et
   dagnummer i stedet for en dato).
+- **Skinbutikker**: 14 spill har sin egen butikk med **egen valuta** - epler (Snake), bein (T-Rex
+  Runner), splinter (Geometry Dash), krystaller (Tetris), fjær (Flappy Bird), tees (Minigolf),
+  kjegler (Bowling), kritt (Biljard), bønder (Sjakk), kroner (Dam), fliser (2048), flagg
+  (Minesveiper), ringer (Aim Trainer) og murstein (Breakout). Den tjenes bare i spillet selv (f.eks.
+  1 eple per eple, 1 krystall per linje, 3/8/20 flagg per seier i Minesveiper) og brukes i butikken
+  til samme spill: knappen **"Butikk"** på skjermen før spillet, **8 skins** hver til 30-450 (det
+  gamle utseendet forblir gratis). Skins er ren kosmetikk; i flerspiller viser Snake, Tetris,
+  Minigolf og Bowling hver spiller sitt eget, repriser det innspilte. Ved game over viser en brikke
+  "+N epler". Saldo per profil (seksjonen `skins` i mem.json), pluss 4 samlerprestasjoner.
+  Det samme i nettversjonen, Rust-utgaven og på pygamez.com.
 
 ### Betjening
 
@@ -9855,6 +9940,8 @@ matches.py           Kamphistorikk per spill og profil (matches.pgzlamamatches):
 favorites.py         Favoritter per profil (seksjonen favorites i mem.json): stjerne i spillisten, rekkefølge
 matchview.py         Kampskjerm: siste kamper (kurve + siste 10) og alle kamper (filter, sortering)
 dailyarchive.py      Dagsarkiv: siste 30 dager + spilte dager, kompakt lagring, kalendervindu
+skins.py             Skinbutikker: katalog (14 spill × 8 skins), valuta og skins per spill og profil (seksjonen skins i mem.json)
+skinshop.py          Butikkskjerm (rutenett med forhåndsvisning, kjøp/velg) og de 14 valutaikonene
 ugc.py               Eget innhold (minigolfbaner, Geometry Dash-nivåer): lagring, kontroll, eksport/import (ugc.json)
 swear.py             Ordfilter for navn og id-er (lang/swear/*.yml, alle 14 språk)
 filepick.py          Fildialoger ("Eksporter som ...", "Importer")
@@ -9925,7 +10012,7 @@ rust/                Rust-utgaven (frittstående .exe, se rust/README.md)
   crates/pgz-engine/   Vindu, tegning, inndata, lyd, Game-trait (ui.py + audio.py + game_base.py)
   crates/pgz-games/    De porterte spillene
   crates/pygamez/      Programmet: meny, sidefelt, skjermer
-  tools/export_defs.py Lager grunndata (50 spill, 274 prestasjoner, 10 temaer) fra Python-kildene
+  tools/export_defs.py Lager grunndata (50 spill, 278 prestasjoner, 10 temaer) fra Python-kildene
   tools/audit.py       Prøvebenk: oversettelser, spilliste, konvensjoner
 rust.output/         Byggeresultat av Rust-utgaven (rust.output/release/pygamez.exe)
 ```
@@ -11101,8 +11188,8 @@ modern spel-launcher:
   allmänna sidor - med en **sökruta**, kategorier, scrollbara artiklar och tangentchips, på alla 14
   språk. Nås via sidofältsknappen **”Wiki / Hjälp”** och från varje spels förspelsskärm (öppnar det
   spelets sida direkt).
-- **Prestationer, sällsynthet och nivå**: **274 prestationer** i fem kategorier
-  – 60 mål för hela samlingen (omgångar, speltid, rekord, segrar, speldagar,
+- **Prestationer, sällsynthet och nivå**: **278 prestationer** i fem kategorier
+  – 64 mål för hela samlingen (omgångar, speltid, rekord, segrar, speldagar,
   sviter, dueller …), 41 **poängmilstolpar**, 34 **mästarnivåer** (den andra,
   mycket högre gränsen), en **Stammis**-prestation för vart och ett av de 50
   spelen (25 omgångar) och 89 **särskilda ögonblick** (schackmatt, en Yatzy,
@@ -11142,6 +11229,16 @@ modern spel-launcher:
   resultat eller tid per dag. I inställningen byter pilarna vid datumet eller **PgUp/PgDn** dag, **K**
   öppnar kalendern. Arkivdagar ändrar varken sviter eller dagsstatistik; lagringen är kompakt (ett
   dagnummer i stället för ett datum).
+- **Skinbutiker**: 14 spel har en egen butik med **egen valuta** - äpplen (Snake), ben (T-Rex
+  Runner), skärvor (Geometry Dash), kristaller (Tetris), fjädrar (Flappy Bird), tees (Minigolf),
+  käglor (Bowling), krita (Biljard), bönder (Schack), kronor (Damspel), brickor (2048), flaggor
+  (Minröjare), ringar (Aim Trainer) och tegelstenar (Breakout). Den tjänas bara i spelet självt
+  (t.ex. 1 äpple per äpple, 1 kristall per rad, 3/8/20 flaggor per vinst i Minröjare) och spenderas
+  i samma spels butik: knappen **"Butik"** på skärmen före spelet, **8 skins** vardera för 30-450
+  (det gamla utseendet förblir gratis). Skins är ren kosmetika; i flerspelarläget visar Snake,
+  Tetris, Minigolf och Bowling var och en sitt eget, repriser det inspelade. Vid game over visar en
+  bricka "+N äpplen". Saldo per profil (avsnittet `skins` i mem.json), plus 4 samlarprestationer.
+  Samma sak i webbversionen, Rust-versionen och på pygamez.com.
 
 ### Användning
 
@@ -11223,6 +11320,8 @@ matches.py           Matchhistorik per spel och profil (matches.pgzlamamatches):
 favorites.py         Favoriter per profil (avsnittet favorites i mem.json): stjärna i spellistan, ordning
 matchview.py         Matchskärm: senaste matcher (diagram + senaste 10) och alla matcher (filter, sortering)
 dailyarchive.py      Dagsarkiv: senaste 30 dagarna + spelade dagar, kompakt lagring, kalenderfönster
+skins.py             Skinbutiker: katalog (14 spel × 8 skins), valuta och skins per spel och profil (avsnittet skins i mem.json)
+skinshop.py          Butiksskärm (rutnät med förhandsvisning, köp/välj) och de 14 valutaikonerna
 ugc.py               Eget innehåll (minigolfbanor, Geometry Dash-nivåer): lagring, kontroll, export/import (ugc.json)
 swear.py             Ordfilter för namn och id (lang/swear/*.yml, alla 14 språk)
 filepick.py          Fildialoger ("Exportera som ...", "Importera")
@@ -11293,7 +11392,7 @@ rust/                Rust-versionen (fristående .exe, se rust/README.md)
   crates/pgz-engine/   Fönster, ritning, inmatning, ljud, Game-trait (ui.py + audio.py + game_base.py)
   crates/pgz-games/    De porterade spelen
   crates/pygamez/      Programmet: meny, sidopanel, skärmar
-  tools/export_defs.py Skapar stamdata (50 spel, 274 utmärkelser, 10 teman) från Python-källorna
+  tools/export_defs.py Skapar stamdata (50 spel, 278 utmärkelser, 10 teman) från Python-källorna
   tools/audit.py       Provbänk: översättningar, spellista, konventioner
 rust.output/         Byggresultat av Rust-versionen (rust.output/release/pygamez.exe)
 ```
@@ -12574,8 +12673,8 @@ ylimääräisiä paketteja) ja viimeistelty modernin pelilauncherin tyyliin:
   kategorioilla, vieritettävillä artikkeleilla ja näppäinsiruilla, kaikilla 14
   kielellä. Saavutettavissa sivupalkin **"Wiki / Ohje"** -painikkeella ja jokaisen
   pelin esinäytöstä (avaa suoraan kyseisen pelin sivun).
-- **Saavutukset, harvinaisuus ja taso**: **274 saavutusta** viidessä luokassa -
-  60 koko kokoelman tavoitetta (kierrokset, peliaika, ennätykset, voitot,
+- **Saavutukset, harvinaisuus ja taso**: **278 saavutusta** viidessä luokassa -
+  64 koko kokoelman tavoitetta (kierrokset, peliaika, ennätykset, voitot,
   pelipäivät, putket, kaksintaistelut …), 41 **pistevirstanpylvästä**, 34
   **mestaritasoa** (toinen, selvästi korkeampi raja), **Vakiokävijä**-saavutus
   jokaiselle 50 pelille (25 kierrosta) ja 89 **erityistä hetkeä** (šakkimatti,
@@ -12619,6 +12718,17 @@ ylimääräisiä paketteja) ja viimeistelty modernin pelilauncherin tyyliin:
   silloin ja omalla parhaalla tuloksella tai ajalla. Asetuksissa päivämäärän vieressä olevat nuolet tai
   **PgUp/PgDn** vaihtavat päivää, **K** avaa kalenterin. Arkistopäivät eivät muuta putkia eivätkä
   päivätilastoja; tallennus on tiivis (päivän numero päivämäärän sijaan).
+- **Skinikaupat**: 14 pelillä on oma kauppa ja **oma valuutta** - omenat (Snake), luut (T-Rex
+  Runner), sirpaleet (Geometry Dash), kristallit (Tetris), höyhenet (Flappy Bird), tiit (Minigolf),
+  keilat (Bowling), liitu (Biljardi), sotilaat (Shakki), kruunut (Tammi), laatat (2048), liput
+  (Miinaharava), renkaat (Tähtäysharjoittelija) ja tiilet (Breakout). Valuuttaa ansaitaan vain siinä
+  pelissä (esim. 1 omena omenasta, 1 kristalli riviltä, 3/8/20 lippua Miinaharavan voitosta) ja
+  käytetään saman pelin kaupassa: pelin aloitusnäytön **"Kauppa"**-painike, kussakin **8 skiniä**
+  hintaan 30-450 (vanha ulkoasu pysyy ilmaisena). Skinit ovat pelkkää kosmetiikkaa; moninpelissä
+  Snake, Tetris, Minigolf ja Bowling näyttävät kullekin oman, uusinnat tallennetun. Pelin päättyessä
+  merkki näyttää "+N omenaa". Saldo profiileittain (osio `skins` tiedostossa mem.json) sekä 4
+  keräilysaavutusta.
+  Sama verkkoversiossa, Rust-versiossa ja pygamez.comissa.
 
 ### Käyttö
 
@@ -12708,6 +12818,8 @@ matches.py           Otteluhistoria peleittäin ja profiileittain (matches.pgzla
 favorites.py         Suosikit profiileittain (osio favorites tiedostossa mem.json): tähti pelilistassa, järjestys
 matchview.py         Ottelunäkymä: viimeisimmät (käyrä + 10 viimeisintä) ja kaikki (suodatin, järjestys)
 dailyarchive.py      Päiväarkisto: viimeiset 30 päivää + pelatut päivät, tiivis tallennus, kalenteri-ikkuna
+skins.py             Skinikaupat: luettelo (14 peliä × 8 skiniä), valuutta ja skinit peleittäin ja profiileittain (osio skins tiedostossa mem.json)
+skinshop.py          Kauppanäkymä (ruudukko esikatseluineen, osta/valitse) ja 14 valuuttakuvaketta
 ugc.py               Oma sisältö (minigolfradat, Geometry Dash -tasot): tallennus, tarkistus, vienti/tuonti (ugc.json)
 swear.py             Sanasuodatin nimille ja id:ille (lang/swear/*.yml, 14 kieltä)
 filepick.py          Tiedostoikkunat ("Vie nimellä ...", "Tuo")
@@ -12778,7 +12890,7 @@ rust/                Rust-versio (itsenäinen .exe, ks. rust/README.md)
   crates/pgz-engine/   Ikkuna, piirto, syöte, ääni, Game-trait (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Siirretyt pelit
   crates/pygamez/      Ohjelma: valikko, sivupalkki, näkymät
-  tools/export_defs.py Luo perustiedot (50 peliä, 274 saavutusta, 10 teemaa) Python-lähteistä
+  tools/export_defs.py Luo perustiedot (50 peliä, 278 saavutusta, 10 teemaa) Python-lähteistä
   tools/audit.py       Koepenkki: käännökset, pelilista, käytännöt
 rust.output/         Rust-version käännöstulos (rust.output/release/pygamez.exe)
 ```
@@ -14008,7 +14120,7 @@ navíc) a vyladěné do stylu moderního herního spouštěče:
   kategoriemi, rolovatelnými články a čipy kláves, ve všech 14 jazycích.
   Dostupná přes tlačítko **„Wiki / Nápověda"** v postranním panelu a z přípravné
   obrazovky každé hry (otevře přímo její stránku).
-- **Úspěchy, vzácnost a úroveň**: **274 úspěchů** v pěti kategoriích - 60 cílů
+- **Úspěchy, vzácnost a úroveň**: **278 úspěchů** v pěti kategoriích - 64 cílů
   napříč sbírkou (partie, herní čas, rekordy, výhry, herní dny, série, souboje
   …), 41 **bodových met**, 34 **mistrovských stupňů** (druhá, výrazně vyšší
   meta), úspěch **Stálý host** pro každou z 50 her (25 partií) a 89 **zvláštních
@@ -14049,6 +14161,16 @@ navíc) a vyladěné do stylu moderního herního spouštěče:
   nejlepším výsledkem nebo časem pro každý den. V nastavení mění den šipky vedle data nebo **PgUp/PgDn**,
   **K** otevře kalendář. Archivní dny nemění série ani denní statistiky; ukládání je úsporné (číslo dne
   místo data).
+- **Obchody se skiny**: 14 her má vlastní obchod s **vlastní měnou** - jablka (Snake), kosti (T-Rex
+  Runner), střepy (Geometry Dash), krystaly (Tetris), pera (Flappy Bird), týčka (Minigolf), kuželky
+  (Bowling), křída (Kulečník), pěšci (Šachy), koruny (Dáma), dlaždice (2048), vlajky (Minesweeper),
+  kroužky (Aim Trainer) a cihly (Breakout). Vydělává se jen v dané hře (např. 1 jablko za jablko, 1
+  krystal za řadu, 3/8/20 vlajek za výhru v Minesweeper) a utrácí v obchodě téže hry: tlačítko
+  **„Obchod"** na obrazovce před hrou, vždy **8 skinů** za 30 až 450 (dosavadní vzhled zůstává
+  zdarma). Skiny jsou čistě kosmetické; ve hře více hráčů Snake, Tetris, Minigolf a Bowling ukazují
+  každému jeho vlastní, záznamy ten nahraný. Po konci hry žeton ukáže „+N jablek". Zůstatek podle
+  profilu (oddíl `skins` v mem.json) a k tomu 4 sběratelské úspěchy.
+  Stejně ve webové verzi, verzi v Rustu i na pygamez.com.
 
 ### Ovládání
 
@@ -14137,6 +14259,8 @@ matches.py           Historie zápasů podle hry a profilu (matches.pgzlamamatch
 favorites.py         Oblíbené podle profilu (oddíl favorites v mem.json): hvězdička v seznamu her, pořadí
 matchview.py         Obrazovka zápasů: poslední (křivka + posledních 10) a všechny (filtr, řazení)
 dailyarchive.py      Denní archiv: posledních 30 dní + odehrané dny, úsporné ukládání, okno kalendáře
+skins.py             Obchody se skiny: katalog (14 her × 8 skinů), měna a skiny podle hry a profilu (oddíl skins v mem.json)
+skinshop.py          Obrazovka obchodu (mřížka s náhledy, koupit/vybrat) a 14 ikon měn
 ugc.py               Vlastní obsah (minigolfové jamky, úrovně Geometry Dash): úložiště, kontrola, export/import (ugc.json)
 swear.py             Filtr slov pro názvy a id (lang/swear/*.yml, všech 14 jazyků)
 filepick.py          Dialogy souborů ("Exportovat jako ...", "Importovat")
@@ -14207,7 +14331,7 @@ rust/                Verze v Rustu (samostatné .exe, viz rust/README.md)
   crates/pgz-engine/   Okno, kreslení, vstup, zvuk, trait Game (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Portované hry
   crates/pygamez/      Program: nabídka, postranní panel, obrazovky
-  tools/export_defs.py Vytvoří základní data (50 her, 274 úspěchů, 10 vzhledů) ze zdrojů v Pythonu
+  tools/export_defs.py Vytvoří základní data (50 her, 278 úspěchů, 10 vzhledů) ze zdrojů v Pythonu
   tools/audit.py       Zkušebna: překlady, seznam her, konvence
 rust.output/         Výstup sestavení verze v Rustu (rust.output/release/pygamez.exe)
 ```
@@ -15451,7 +15575,7 @@ oblikovan kot sodoben zaganjalnik iger:
   kategorijami, drsečimi članki in čipi tipk, v vseh 14 jezikih. Dostopen prek
   gumba **»Wiki / Pomoč«** v stranski vrstici in z predigralnega zaslona vsake
   igre (odpre neposredno njeno stran).
-- **Dosežki, redkost in stopnja**: **274 dosežkov** v petih kategorijah - 60
+- **Dosežki, redkost in stopnja**: **278 dosežkov** v petih kategorijah - 64
   ciljev čez vso zbirko (partije, čas igranja, rekordi, zmage, dnevi igranja,
   nizi, dvoboji …), 41 **točkovnih mejnikov**, 34 **mojstrskih stopenj** (druga,
   precej višja meja), dosežek **Redni gost** za vsako od 50 iger (25 partij) in
@@ -15492,6 +15616,16 @@ oblikovan kot sodoben zaganjalnik iger:
   najboljšim rezultatom ali časom za vsak dan. V nastavitvah dan zamenjajo puščice ob datumu ali
   **PgUp/PgDn**, **K** odpre koledar. Arhivski dnevi ne spreminjajo nizov ne dnevne statistike;
   shranjevanje je zgoščeno (številka dneva namesto datuma).
+- **Trgovine z videzi**: 14 iger ima svojo trgovino s **svojo valuto** - jabolka (Snake), kosti
+  (T-Rex Runner), drobci (Geometry Dash), kristali (Tetris), peresa (Flappy Bird), tiji (Minigolf),
+  keglji (Bowling), kreda (Biljard), kmeti (Šah), krone (Dama), ploščice (2048), zastavice
+  (Minesweeper), obroči (Aim Trainer) in opeke (Breakout). Zasluži se le v tej igri (npr. 1 jabolko
+  za jabolko, 1 kristal za vrstico, 3/8/20 zastavic za zmago v Minesweeper) in porabi v trgovini
+  iste igre: gumb **»Trgovina«** na zaslonu pred igro, po **8 videzov** za 30 do 450 (dosedanji
+  izgled ostane brezplačen). Videzi so zgolj kozmetični; v igri za več igralcev Snake, Tetris,
+  Minigolf in Bowling vsakemu pokažejo njegovega, posnetki posnetega. Ob koncu igre žeton pokaže »+N
+  jabolk«. Stanje po profilih (razdelek `skins` v mem.json) in še 4 zbirateljski dosežki.
+  Enako v spletni različici, različici v Rustu in na pygamez.com.
 
 ### Upravljanje
 
@@ -15580,6 +15714,8 @@ matches.py           Zgodovina tekem po igrah in profilih (matches.pgzlamamatche
 favorites.py         Priljubljene po profilih (razdelek favorites v mem.json): zvezdica v seznamu iger, vrstni red
 matchview.py         Zaslon tekem: zadnje tekme (krivulja + zadnjih 10) in vse tekme (filter, razvrstitev)
 dailyarchive.py      Dnevni arhiv: zadnjih 30 dni + odigrani dnevi, zgoščeno shranjevanje, okno koledarja
+skins.py             Trgovine z videzi: katalog (14 iger × 8 videzov), valuta in videzi po igrah in profilih (razdelek skins v mem.json)
+skinshop.py          Zaslon trgovine (mreža s predogledi, kupi/izberi) in 14 ikon valut
 ugc.py               Lastna vsebina (minigolf proge, stopnje Geometry Dash): shranjevanje, preverjanje, izvoz/uvoz (ugc.json)
 swear.py             Besedni filter za imena in id (lang/swear/*.yml, vseh 14 jezikov)
 filepick.py          Pogovorna okna za datoteke ("Izvozi kot ...", "Uvozi")
@@ -15650,7 +15786,7 @@ rust/                Različica v Rustu (samostojni .exe, glej rust/README.md)
   crates/pgz-engine/   Okno, risanje, vnos, zvok, trait Game (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Prenesene igre
   crates/pygamez/      Program: meni, stranska vrstica, zasloni
-  tools/export_defs.py Ustvari osnovne podatke (50 iger, 274 dosežkov, 10 videzov) iz virov v Pythonu
+  tools/export_defs.py Ustvari osnovne podatke (50 iger, 278 dosežkov, 10 videzov) iz virov v Pythonu
   tools/audit.py       Preizkuševalnica: prevodi, seznam iger, dogovori
 rust.output/         Rezultat gradnje različice v Rustu (rust.output/release/pygamez.exe)
 ```
@@ -16898,7 +17034,7 @@ dotjerano poput modernog pokretača igara:
   kategorijama, člancima koji se pomiču i čipovima s tipkama, na svih 14 jezika.
   Dostupan preko gumba **„Wiki / Pomoć"** u bočnoj traci i sa zaslona pripreme
   svake igre (izravno otvara njezinu stranicu).
-- **Postignuća, rijetkost i razina**: **274 postignuća** u pet kategorija - 60
+- **Postignuća, rijetkost i razina**: **278 postignuća** u pet kategorija - 64
   ciljeva kroz cijelu zbirku (partije, vrijeme igranja, rekordi, pobjede, dani
   igranja, nizovi, dvoboji …), 41 **bodovna prekretnica**, 34 **majstorske
   razine** (druga, znatno viša granica), postignuće **Stalni gost** za svaku od
@@ -16940,6 +17076,17 @@ dotjerano poput modernog pokretača igara:
   vlastitim najboljim rezultatom ili vremenom za svaki dan. U postavkama dan mijenjaju strelice pokraj
   datuma ili **PgUp/PgDn**, **K** otvara kalendar. Arhivski dani ne mijenjaju nizove ni dnevnu
   statistiku; spremanje je sažeto (broj dana umjesto datuma).
+- **Trgovine izgleda**: 14 igara ima vlastitu trgovinu s **vlastitom valutom** - jabuke (Snake),
+  kosti (T-Rex Runner), krhotine (Geometry Dash), kristali (Tetris), pera (Flappy Bird), tiji
+  (Minigolf), čunjevi (Bowling), kreda (Bilijar), pješaci (Šah), krune (Dame), pločice (2048),
+  zastavice (Minesweeper), prstenovi (Trener nišanjenja) i cigle (Breakout). Zarađuje se samo u toj
+  igri (npr. 1 jabuka po jabuci, 1 kristal po retku, 3/8/20 zastavica po pobjedi u Minesweeperu) i
+  troši u trgovini iste igre: gumb **„Trgovina"** na zaslonu prije igre, po **8 izgleda** za 30 do
+  450 (dosadašnji izgled ostaje besplatan). Izgledi su samo kozmetički; u igri za više igrača Snake,
+  Tetris, Minigolf i Bowling svakome prikazuju njegov, snimke snimljeni. Na kraju igre žeton
+  prikazuje „+N jabuka". Stanje po profilu (odjeljak `skins` u mem.json) i još 4 sakupljačka
+  postignuća.
+  Jednako u web verziji, verziji u Rustu i na pygamez.com.
 
 ### Upravljanje
 
@@ -17027,6 +17174,8 @@ matches.py           Povijest mečeva po igri i profilu (matches.pgzlamamatches)
 favorites.py         Favoriti po profilu (odjeljak favorites u mem.json): zvjezdica u popisu igara, redoslijed
 matchview.py         Zaslon mečeva: zadnji mečevi (krivulja + zadnjih 10) i svi mečevi (filtar, poredak)
 dailyarchive.py      Dnevna arhiva: zadnjih 30 dana + odigrani dani, sažeto spremanje, prozor kalendara
+skins.py             Trgovine izgleda: katalog (14 igara × 8 izgleda), valuta i izgledi po igri i profilu (odjeljak skins u mem.json)
+skinshop.py          Zaslon trgovine (rešetka s pregledom, kupi/odaberi) i 14 ikona valuta
 ugc.py               Vlastiti sadržaj (minigolf staze, razine Geometry Dasha): pohrana, provjera, izvoz/uvoz (ugc.json)
 swear.py             Filtar riječi za nazive i id (lang/swear/*.yml, svih 14 jezika)
 filepick.py          Dijalozi datoteka ("Izvezi kao ...", "Uvezi")
@@ -17097,7 +17246,7 @@ rust/                Inačica u Rustu (samostalni .exe, vidi rust/README.md)
   crates/pgz-engine/   Prozor, crtanje, unos, zvuk, trait Game (ui.py + audio.py + game_base.py)
   crates/pgz-games/    Prenesene igre
   crates/pygamez/      Program: izbornik, bočna traka, zasloni
-  tools/export_defs.py Stvara osnovne podatke (50 igara, 274 postignuća, 10 tema) iz Python izvora
+  tools/export_defs.py Stvara osnovne podatke (50 igara, 278 postignuća, 10 tema) iz Python izvora
   tools/audit.py       Ispitni stol: prijevodi, popis igara, konvencije
 rust.output/         Rezultat gradnje inačice u Rustu (rust.output/release/pygamez.exe)
 ```

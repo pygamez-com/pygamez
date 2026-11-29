@@ -383,6 +383,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Sklep i skórki",
+      "keywords": [
+        "sklep",
+        "skórki",
+        "skiny",
+        "waluta",
+        "kupić",
+        "wygląd",
+        "saldo"
+      ],
+      "sections": [
+        {
+          "h": "Przegląd",
+          "body": [
+            "14 gier ma własny sklep ze skórkami i własną walutę - jabłka w Snake, kości w T-Rex Runner, odłamki w Geometry Dash i tak dalej.",
+            "Walutę zdobywasz tylko w jej grze i wydajesz tylko w sklepie tej gry. Skórki zmieniają tylko wygląd, nigdy samą grę.",
+            "Gry ze sklepem: Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer, T-Rex Runner, Warcaby, Szachy, Bilard, Minigolf, Bowling i Geometry Dash."
+          ]
+        },
+        {
+          "h": "Kupowanie i wybór",
+          "body": [
+            "Przycisk Sklep na ekranie przed grą otwiera sklep: u góry wszystkie 8 skórek z podglądem, na dole twoje saldo i przycisk Kup lub Wybierz.",
+            "- Strzałki lub mysz wybierają, [Enter] kupuje lub wybiera, [Esc] wraca. Kupiona skórka od razu jest założona.",
+            "- Ceny: 30, 60, 100, 150, 225, 325 i 450. Pierwsza skórka (dotychczasowy wygląd) jest darmowa, a w T-Rex Runner także cztery stare kolory."
+          ]
+        },
+        {
+          "h": "Zarabianie",
+          "body": [
+            "Co daje ile, opisuje strona wiki każdej gry w sekcji Sklep i skórki - np. 1 jabłko za jabłko w Snake, 1 kryształ za linię w Tetrisie albo 3/8/20 flag za wygraną w Minesweeper.",
+            "Zarobek trafia na konto na koniec rundy lub przy wyjściu; po game over żeton pokazuje, ile doszło.",
+            "W grze wieloosobowej każdy profil zarabia dla siebie. Gość nic nie zarabia i gra domyślną skórką."
+          ]
+        },
+        {
+          "h": "Gra wieloosobowa, powtórki i zapis",
+          "body": [
+            "Snake, Tetris, Minigolf i Bowling pokazują każdemu graczowi jego skórkę; gry planszowe i stołowe pokazują skórkę gracza 1.",
+            "Powtórki pokazują skórkę, z którą zostały nagrane - starsze powtórki domyślną.",
+            "Saldo i skórki należą do profilu (mem.json, sekcja skins). Cztery osiągnięcia nagradzają kolekcjonowanie: Nowy wygląd, Modniś, Garderoba i Ikona stylu."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Osiągnięcia, rzadkość i poziom",
@@ -544,6 +592,14 @@
             "- Przy włączonym przenikaniu możesz uciec przez krawędź, gdy sam się zablokujesz.",
             "- W rywalizacji fioletowe jabłka opłacają się najbardziej, gdy masz zapas długości do obstawienia."
           ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: jabłka - 1 za każde zjedzone jabłko, złote jabłko 5; w grze wieloosobowej każdy zbiera dla siebie.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolor i wzór węża (paski, tęcza, złoto), także w trybie 3D.",
+            "We dwoje każdy ma swoją skórkę. Jeśli gracz 2 jest gościem albo ma tę samą skórkę, jego wąż dostaje własny kolor."
+          ]
         }
       ]
     },
@@ -695,6 +751,13 @@
             "- Prowadź piłkę wzdłuż bocznych ścian za blok cegieł - tam sama je zbija.",
             "- Tarcza łapie dokładnie jedno przebicie: zachowaj ją na ryzykowne fazy z wieloma piłkami."
           ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: cegły - 1 za każde 10 zbitych cegieł, złota cegła +3, każdy ukończony poziom +5.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: paletka (drewno, metal, neon, laser, lawa, tęcza, złoto)."
+          ]
         }
       ]
     },
@@ -781,6 +844,14 @@
             "- Używaj schowka, by zachować I na Tetris albo odłożyć niepasujący klocek.",
             "- W pojedynku opłaca się Back-to-Back: dwa Tetrisy z rzędu wysyłają 4 + 5 linii.",
             "- Osiągnięcia: Tetris! (4 linie naraz), Mistrz obrotu (T-Spin Double), Czyściutko (Perfect Clear), Sprinter (Sprint 40 poniżej 2:00). We dwoje nie ma osiągnięć."
+          ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: kryształy - 1 za linię, Tetris +4, T-spin +3; wygrana z SI 5 × (poziom SI + 1).",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolory siedmiu klocków i styl bloków (relief, szkło, piksel, płaski).",
+            "We dwoje każdy gracz ma swoją skórkę; gość gra domyślną."
           ]
         }
       ]
@@ -930,6 +1001,13 @@
             "- Krótkie, regularne dotknięcia utrzymują tor lotu spokojniejszym niż rzadkie długie.",
             "- Trudność ustala rozmiar przerwy i prędkość - przerwa zwęża się wraz ze wzrostem wyniku."
           ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: pióra - 1 za każde 3 minięte rury, każda zebrana moneta +1, medal na koniec: Brąz 2, Srebro 4, Złoto 7, Platyna 12.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: ptak (kolory, paski, połysk, kokarda, okulary przeciwsłoneczne, korona)."
+          ]
         }
       ]
     },
@@ -1052,6 +1130,13 @@
             "- Przesuwaj głównie w dwóch kierunkach - plansza pozostaje uporządkowana.",
             "- W trybie na czas liczy się tempo: łącz wcześnie i trzymaj kafelki razem w jednym rogu."
           ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: kafelki - 1 za każde 250 punktów (cofanie nie liczy się podwójnie), pierwszy kafelek 2048 w partii +20.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolory kafelków do 2048 i plansza."
+          ]
         }
       ]
     },
@@ -1087,6 +1172,13 @@
           "body": [
             "- Zacznij od liczb na krawędzi otwartych obszarów - wzory są tam jednoznaczne.",
             "- Jedynka w rogu z tylko jednym zakrytym sąsiadem to zawsze pewna flaga."
+          ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: flagi - za każdą wygraną: Początkujący 3, Zaawansowany 8, Ekspert 20.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: pola i kolory cyfr (retro, łąka, lód, lawa ...)."
           ]
         }
       ]
@@ -1383,6 +1475,13 @@
             "- Małe, spokojne ruchy myszą trafiają lepiej niż gwałtowne machnięcia - widok podąża 1:1.",
             "- Niska czułość do precyzji, wyższa do refleksu i ruchomych celów.",
             "- Odległe cele mają niewielki margines tolerancji - trzymaj stabilnie zamiast nadmiernie korygować."
+          ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: pierścienie - 1 za każde 10 trafień; +3 na koniec rundy przy celności co najmniej 80% z 20 lub więcej strzałów.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: celownik (krzyż, kropka, koło, kształt T, otwarty, pierścień) i jego kolor."
           ]
         }
       ]
@@ -1886,6 +1985,14 @@
             "- Krótkie dotknięcie oszczędza wysokość na szybkie podwójne przeszkody.",
             "- Po kraksie kontynuuj od razu klawiszem [Enter]/[Space]."
           ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: kości - 1 za każde 100 punktów w biegu.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolor i dodatki dinozaura (kokarda, czapka, szkielet, korona).",
+            "[C] na ekranie startowym przełącza twoje skórki. Cztery stare kolory (szary, zielony, pomarańczowy, niebieski) są darmowe, a wcześniej wybrany kolor zostaje."
+          ]
         }
       ]
     },
@@ -1927,6 +2034,13 @@
             "Tryb jednoosobowy oferuje trzy poziomy siły AI (minimax + alpha-beta), wybierasz je w ustawieniach klawiszami [<]/[>].",
             "Najlepszy wynik liczy twoje zwycięstwa przeciwko AI w tej sesji; tryb wieloosobowy nie jest punktowany.",
             "Po grze: [Enter] nowa runda, [S] powrót do ustawień."
+          ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: korony - wygrana z SI 5 × (poziom + 1); partia we dwoje daje obu graczom po 2.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: plansza i pionki."
           ]
         }
       ]
@@ -2059,6 +2173,13 @@
             "- W zadaniach najpierw szukaj szachów, bić i zagrożeń.",
             "- Z zegarem nie myśl za długo - dodatek czasu w 3+2 i 10+5 ratuje niejedną końcówkę."
           ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: pionki - wygrana z SI 5 × (poziom + 1), remis z SI po co najmniej 30 półruchach 2, każde nowo rozwiązane zadanie 3. Partie we dwoje nic nie dają.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: szachownica i figury."
+          ]
         }
       ]
     },
@@ -2184,6 +2305,13 @@
             "Do wyboru są trzy poziomy AI; we dwoje uderzacie na zmianę przy jednym komputerze.",
             "Wynik liczy partie wygrane z AI, a w trybie treningu wbite bile.",
             "Po partii: [Enter] nowa partia, [S] powrót do ustawień."
+          ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: kreda - 1 za każdą własną wbitą bilę (8-ball) lub każdą wbitą bilę (9-ball); wygrana z SI 5 × (poziom + 1), wygrany pojedynek 3. Tryb treningowy nic nie daje.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: sukno, bandy i kij."
           ]
         }
       ]
@@ -2537,6 +2665,14 @@
             "Każdy dołek daje 600 punktów plus 300 za każde uderzenie poniżej par (i 300 mniej za każde powyżej, nigdy poniżej 100).",
             "Hole in one dokłada 500 punktów. Suma wszystkich dołków to rekord; dodatkowo zapisywana jest najmniejsza liczba uderzeń na każdym polu."
           ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: tee - za każdy trafiony dołek (par − uderzenia + 1) × 2, hole-in-one +10, cały kurs +5 - każdy gracz dla siebie.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: piłka i jej smuga (futbolówka, połysk, tęczowa smuga).",
+            "We dwoje każdy gracz ma swoją skórkę; gość gra domyślną."
+          ]
         }
       ]
     },
@@ -2695,6 +2831,14 @@
           "body": [
             "Dziesięć kręgli to koła z prawdziwą masą: kula je uderza, a one przewracają się nawzajem. Strike jest więc wynikiem fizyki, a nie przypadku.",
             "Suma gry to rekord; dodatkowo zapisywany jest najlepszy wynik dla każdego poziomu."
+          ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: kręgle - strike 3, spare 2, na koniec punkty ÷ 30 - każdy gracz dla siebie.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kula (marmur, wir, gwiazdy, plamy lamy).",
+            "We dwoje każdy gracz ma swoją skórkę; gość gra domyślną."
           ]
         }
       ]
@@ -2871,6 +3015,13 @@
             "Twój rekord to suma gwiazdek (najwyżej 135) i może tylko rosnąć. Dla każdego poziomu gra zapamiętuje najlepszy wynik procentowy w trybie Normalnym i Treningu, znalezione monety oraz liczbę prób.",
             "- Osiągnięcia: \"W rytmie\" za pierwszy ukończony poziom, \"Łowca monet\" za wszystkie trzy monety z poziomu, \"Pogromca demonów\" za Lama Inferno - oraz kamień milowy przy 20 gwiazdkach.",
             "W zakładce POZIOMY budujesz, grasz i udostępniasz własne poziomy - zobacz stronę \"Własne poziomy (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Sklep i skórki",
+          "body": [
+            "Waluta: odłamki - 2 za każdy nowy próg 10% w trybie normalnym; pierwsze ukończenie poziomu: gwiazdki × 5 (poziomy z Więcej: 5), potem 2; każda nowa moneta 10. Tryb treningowy nic nie daje.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolory i twarz sześcianu (dla wszystkich form)."
           ]
         }
       ]

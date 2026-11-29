@@ -12,6 +12,7 @@
 use std::collections::HashMap;
 use std::f64::consts::PI;
 
+use pgz_core::skins::Skin;
 use pgz_core::{replay, store};
 use pgz_engine::prelude::*;
 use serde_json::{json, Map, Value};
@@ -20,6 +21,59 @@ use crate::minigolf_draw::{self as mdraw, View, COL_AIM, COL_BALL, COL_GREEN, CO
 use crate::minigolf_edit::{EditAction, MapEditor, MapList};
 use crate::minigolf_gen::{self as gen, hole_with, Hole, BORDER, CH, CW, HOLES_PER_ROUND};
 use crate::ugc;
+
+// Skin-Shop (skins.py "minigolf"): Ball, Rand, Muster und Spur.
+const SKIN_TRAIL: [(i32, i32, i32); 7] =
+    [(255, 80, 80), (255, 160, 60), (255, 230, 70), (110, 220, 90), (70, 190, 240), (120, 110, 240), (220, 90, 220)];
+
+/// `draw_skin_ball(s, px, py, r, sk, trail_pts)` - Golfball (Radius r) mit
+/// Spur in den Farben/dem Muster eines Skins.
+fn draw_skin_ball(s: &mut Surface, px: f64, py_: f64, r: i32, sk: Skin, trail_pts: &[(f64, f64)]) {
+    let ball = sk.rgb("ball").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(COL_BALL);
+    let rim = sk.rgb("rim").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or((206, 210, 200));
+    let n = trail_pts.len();
+    let rf = r as f64;
+    for (i, (tpx, tpy)) in trail_pts.iter().enumerate() {
+        let a = (i + 1) as f64 / (n + 1) as f64;
+        let col = if sk.text("trail", "") == "rainbow" {
+            ui::mix(COL_GREEN, SKIN_TRAIL[i % SKIN_TRAIL.len()], a * 0.8)
+        } else {
+            ui::mix(COL_GREEN, ball, a * 0.35)
+        };
+        draw::circle(s, col, (*tpx as i32, *tpy as i32), 1.max((rf * 0.6) as i32), 0);
+    }
+    draw::circle(s, (18, 46, 28), ((px + 2.0) as i32, (py_ + 2.0) as i32), r, 0);
+    draw::circle(s, ball, (px as i32, py_ as i32), r, 0);
+    let pat = sk.text("pat", "plain");
+    if pat == "soccer" && r >= 5 {
+        let pr = 1.max(r / 5);
+        for k in 0..5 {
+            let ang = py::radians((k * 72 - 90) as f64);
+            draw::circle(s, rim, ((px + ang.cos() * rf * 0.72) as i32, (py_ + ang.sin() * rf * 0.72) as i32), pr, 0);
+        }
+        draw::circle(s, rim, (px as i32, py_ as i32), 1.max(r / 3), 0);
+    }
+    draw::circle(s, rim, (px as i32, py_ as i32), r, 1);
+    if r >= 5 {
+        draw::circle(s, (255, 255, 255), ((px - (r / 3) as f64) as i32, (py_ - (r / 3) as f64) as i32), 1.max(r / 3), 0);
+        if pat == "shine" {
+            draw::circle(s, ui::mix(ball, (255, 255, 255), 0.6), ((px + (r / 3) as f64) as i32, (py_ + (r / 4) as f64) as i32), 1.max(r / 5), 0);
+        }
+    }
+}
+
+/// `MiniGolfGame.skin_preview(s, rect, p, anim)` - Ball mit Spur auf einem
+/// Stueck Rasen.
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+    let lawn = rect.inflate(-(4.max(rect.w / 10)), -(4.max(rect.h / 6)));
+    draw::rect_r(s, COL_GREEN, lawn, 0, 4.max(lawn.h / 4));
+    let r = 3.max((lawn.w.min(lawn.h) as f64 * 0.16) as i32);
+    let (bx, by) = (lawn.centerx() + lawn.w / 5, lawn.centery());
+    let pts: Vec<(f64, f64)> = (0..8)
+        .map(|i| (bx as f64 - ((8 - i) * r) as f64 * 0.55, by as f64 + ((8 - i) * r) as f64 * 0.12))
+        .collect();
+    draw_skin_ball(s, bx as f64, by as f64, r, p, &pts);
+}
 
 const BR: f64 = gen::BALL_R;
 const CUP_R: f64 = 3.0;
@@ -1258,9 +1312,12 @@ impl MiniGolfGame {
         let mut pts;
         if holed {
             pts = 100.max(600 + (self.par - self.strokes) * 300);
+            // Skin-Shop: 2 Tees je Schlag unter Par + 1, Hole-in-One +10.
+            self.b.earn(0.max(self.par - self.strokes + 1) * 2, self.player);
             if self.strokes == 1 {
                 pts += 500;
                 self.b.ach_event("golf_ace", None);
+                self.b.earn(10, self.player);
             }
         } else {
             pts = 100;
@@ -1452,6 +1509,9 @@ impl MiniGolfGame {
             self.b.report_result(total <= par_total);
         }
         self.b.score = self.points[0];
+        for seat in 0..self.players {
+            self.b.earn(5, seat); // Skin-Shop: Kurs geschafft
+        }
         self.rec_finish(total, par_total);
         self.build_over_layout();
         self.state = St::Over;
@@ -1505,6 +1565,7 @@ impl MiniGolfGame {
         meta.insert("total".into(), json!(total));
         meta.insert("par".into(), json!(par_total));
         meta.insert("points".into(), json!(self.points[0]));
+        meta.insert("sk".into(), self.b.replay_skin_json());
         self.replay = r.result(&name, &sub, meta);
     }
 
@@ -1648,18 +1709,9 @@ impl MiniGolfGame {
     fn draw_ball(&self, s: &mut Surface) {
         let (px, py_) = self.project(self.bx, self.by);
         let r = 2.max((BR * self.scale) as i32);
-        let n = self.trail.len();
-        for (i, (tx, ty)) in self.trail.iter().enumerate() {
-            let a = (i + 1) as f64 / (n + 1) as f64;
-            let (tpx, tpy) = self.project(*tx, *ty);
-            draw::circle(s, ui::mix(COL_GREEN, COL_BALL, a * 0.35), (tpx as i32, tpy as i32), 1.max((r as f64 * 0.6) as i32), 0);
-        }
-        draw::circle(s, (18, 46, 28), ((px + 2.0) as i32, (py_ + 2.0) as i32), r, 0);
-        draw::circle(s, COL_BALL, (px as i32, py_ as i32), r, 0);
-        draw::circle(s, (206, 210, 200), (px as i32, py_ as i32), r, 1);
-        if r >= 5 {
-            draw::circle(s, (255, 255, 255), ((px - (r / 3) as f64) as i32, (py_ - (r / 3) as f64) as i32), 1.max(r / 3), 0);
-        }
+        let sk = self.b.skin(self.player);
+        let pts: Vec<(f64, f64)> = self.trail.iter().map(|(tx, ty)| self.project(*tx, *ty)).collect();
+        draw_skin_ball(s, px, py_, r, sk, &pts);
     }
 
     fn draw_aim(&self, s: &mut Surface) {

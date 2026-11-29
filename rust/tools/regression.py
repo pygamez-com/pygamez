@@ -17,6 +17,12 @@ Eintrag ``{"seed": n, "daten": name}``: anderer Startwert fuer ``random``
 bzw. ein Spielstand aus ``DATENSAETZE`` (wird in beide Datenordner kopiert,
 wie ``vergleich.py --daten``).
 
+Skin-Shops: die 14 Shop-Spiele laufen zusaetzlich mit den Datensaetzen
+``skins5`` (alle Skins, Auswahl Nr. 5) und ``skins7`` (Auswahl Nr. 7, die
+goldenen) aus ``testdaten.skins_abschnitt``; dazu Chip-Laeufe mit Verdienst bis
+zum Game Over (``bots/bot_skins.py``) und die Shop-Bildschirme in 640x480 und
+480x360 (``screen:shop:<spiel>``).
+
 Statt fester Tokens darf ein Lauf eine Funktion ``(aufloesung) -> tokens``
 tragen - fuer Ablaeufe, die vom heutigen Datum abhaengen (Tages-Archiv).
 
@@ -112,6 +118,19 @@ DATENSAETZE = {
     # Pleite beim Start (5 Chips unter dem Mindesteinsatz 10)
     "lcx_pleite": lambda: _lcx_mem(5, {"hist": [], "fair": _lcx_fair(3)}),
 }
+
+
+def _skins_mem(auswahl):
+    """Alle Skins aller 14 Shop-Spiele, Auswahl Nr. ``auswahl`` (testdaten.py)."""
+    sys.path.insert(0, HIER)
+    if WURZEL not in sys.path:
+        sys.path.insert(0, WURZEL)
+    import testdaten
+    return {"mem": {"lang": "de"}, "skins": testdaten.skins_abschnitt(auswahl)}
+
+
+DATENSAETZE["skins5"] = lambda: _skins_mem(5)
+DATENSAETZE["skins7"] = lambda: _skins_mem(7)
 
 
 def datensatz(name, ordner):
@@ -457,7 +476,77 @@ LAEUFE = {
 }
 
 
+# Skin-Shops: jedes der 14 Shop-Spiele zusaetzlich mit "alle Skins, Auswahl Nr. 5"
+# und den goldenen Skins (Auswahl 7) - erster Lauf des Spiels, bei Snake/Tetris auch
+# der Mehrspieler-Lauf (Spieler 2 = Gast: Ausweich-Look bzw. Standard-Skin).
+SKIN_SPIELE = ("snake", "breakout", "tetris", "flappy", "2048", "minesweeper", "aim", "trex", "dame",
+               "chess", "billiard", "minigolf", "bowling", "geodash")
+for _sp in SKIN_SPIELE:
+    _erst = tuple(LAEUFE[_sp][0][:4])
+    LAEUFE[_sp] = LAEUFE[_sp] + [_erst + ({"daten": "skins5"},), _erst + ({"daten": "skins7"},)]
+LAEUFE["snake"] += [tuple(LAEUFE["snake"][3][:4]) + ({"daten": "skins5"},),
+                    # Replay mit Skins (meta "sk") ansehen und exportieren
+                    tuple(LAEUFE["snake"][1][:4]) + ({"daten": "skins7"},)]
+LAEUFE["tetris"] += [tuple(LAEUFE["tetris"][3][:4]) + ({"daten": "skins7"},)]
+# Chip "+N <Waehrung>" bei Game Over (Spuren aus bots/bot_skins.py, 640x480,
+# Startwert 7): Minesweeper-Sieg (3 Fahnen), Snake mit 3 Aepfeln in die Wand,
+# Flappy bis Bronze;
+# T-Rex: Taste C wechselt durch die eigenen Skins (ohne Daten die 4 Gratisfarben).
+_MS_SIEG = spur("Return _*2 @320:266 _*2 @144:90 _*2 @232:90 _*2 @320:90 _*2 @364:90 _*2 @408:90 _*2 @144:134 "
+                "_*2 @188:134 _*2 @276:134 _*2 @320:134 _*2 @364:134 _*2 @188:178 _*2 @144:222 _*2 @144:266 "
+                "_*2 @144:310 _*2 @144:442")
+_SN_WAND = spur("Return _*107 Down _*21 Left _*6 Up _*21 Left _*42 Up _*49 Left")
+# Flappy: 10 Roehren (3 Federn) bis Bronze (+2), dann Absturz -> "+5 Federn"
+_FB_BRONZE = spur("Return space _*14 space _*31 space _*31 space _*32 space _*31 space _*31 space _*35 space _*31 "
+                "space _*32 space _*31 space _*30 space _*31 space _*32 space _*31 space _*31 space _*45 space "
+                "_*31 space _*31 space _*31 space _*31 space _*32 space _*31 space _*30 space _*24 space _*32 "
+                "space _*31 space _*31 space _*14 space _*27 space _*31 space _*32 space _*31 space _*37 space "
+                "_*32 space _*31 space _*40 space _*30 space _*32 space _*31 space _*21 space _*14 space _*27 "
+                "space _*31 space _*32 space")
+LAEUFE["minesweeper"] += [("single", 300, _MS_SIEG, 0), ("single", 300, _MS_SIEG, 0, {"daten": "skins5"})]
+LAEUFE["flappy"] += [("single", 1650, _FB_BRONZE, 0), ("single", 1650, _FB_BRONZE, 0, {"daten": "skins7"})]
+LAEUFE["snake"] += [("single", 640, _SN_WAND, 0), ("single", 640, _SN_WAND, 0, {"daten": "skins7"})]
+LAEUFE["trex"] += [("single", 200, "c c c c c Return " + wdh("space _ _ Down", 4), 8),
+                   ("single", 200, "c c c c c Return " + wdh("space _ _ Down", 4), 8, {"daten": "skins5"})]
+
+
+def shop_punkte(w, h):
+    """Mitten der 8 Karten und des Kaufen-Knopfs (wie skinshop.ShopScreen._build)."""
+    compact = h < 420
+    top = 88 if compact else 98
+    gw = min(w - 36, 760)
+    gap = max(6, w // 100)
+    detail_h = 34 if compact else 44
+    bottom = h - (30 if compact else 36)
+    avail = bottom - top - detail_h - gap * 2
+    cw = (gw - gap * 3) / 4
+    ch = min(cw * 0.92, (avail - gap) / 2)
+    x0 = w // 2 - gw / 2
+    karten = []
+    for i in range(8):
+        x, y = int(x0 + (i % 4) * (cw + gap)), int(top + (i // 4) * (ch + gap))
+        karten.append((x + int(cw) // 2, y + int(ch) // 2))
+    dy = int(top + (ch + gap)) + int(ch) + gap * 2
+    bw = int(gw * 0.34)
+    kauf = (w // 2 - gw // 2 + gw - bw - 4 + bw // 2, dy + 4 + (detail_h - 8) // 2)
+    return karten, kauf
+
+
+def shop_tokens(w, h):
+    """Shop mit den Testdaten (Skins 0-3 + 5, Auswahl 5, 160 je Spiel): Skin 4
+    kaufen (150), Skin 6 zu teuer (Meldung), Skin 2 waehlen, Maus ueber Karte 7,
+    Klick auf Karte 0 (gehoert: waehlen) und Karte 6 (fremd: nur Cursor), Maus
+    ueber dem Knopf, Klick auf den Knopf (zu teuer)."""
+    karten, kauf = shop_punkte(w, h)
+
+    def pt(p):
+        return "%d:%d" % p
+    return ("Left Return _ _ Right Right Return _ Up Return _ ~%s _ @%s _ @%s _ ~%s @%s _ _"
+            % (pt(karten[7]), pt(karten[0]), pt(karten[6]), pt(kauf), pt(kauf)))
+
+
 # Bildschirme (keine Spiele): (schluessel, bilder, tokens, abstand, testdaten?)
+# testdaten: True/False, ein Design-Name oder {"design": ..., "res": (w, h)}.
 BILDSCHIRME = [
     ("screen:profiles", 160, "n L a m a _ Right Return _ _ n B o b Left Return _ Up Up F2 _ BackSpace x "
                              "@130:230 @200:290 Return _ Down Delete _ ~520:270 _ n _ Escape", 1, False),
@@ -502,10 +591,23 @@ BILDSCHIRME = [
     ("screen:matches:lamaplinko:all", 30, "", 3, True),
     ("screen:matches:pong", 30, "Tab Tab", 3, True),
     ("screen:matches:tetris", 30, "Tab", 3, True),
-    ("screen:pregame:snake", 70, "Down Down Down Return _ _ Tab Escape _ Down", 3, True),
+    ("screen:pregame:snake", 70, "Down Down Down Down Return _ _ Tab Escape _ Down", 3, True),
+    # Vorspiel mit Shop-Knopf: gestapelt (640x480) und kompakt in der Fuenferreihe mit
+    # Kurzformen (480x360; Aim mit vier Modi auch in 640x480): Shop hin und zurueck
+    ("screen:pregame:snake", 70, "Down Down Down Return _ _ Right Escape _ Down", 3, True),
+    ("screen:pregame:snake", 70, "Down Down Right Return _ _ Left Escape _ Up", 3, {"res": (480, 360)}),
+    ("screen:pregame:aim", 70, "Down Down Down Down Right Return _ _ Down Escape _ Right Right", 3, True),
+    ("screen:pregame:aim", 50, "Down Down Down Down Right Right Right Right ~240:300", 3, {"res": (480, 360)}),
     ("screen:pregame:solitaire", 40, "Down Down Down Down Down Right Right Left", 3, True),
     ("screen:pregame:sudoku", 30, "Down Down Down Down Down", 3, True),
 ]
+
+
+for _sp in SKIN_SPIELE:
+    BILDSCHIRME.append(("screen:shop:" + _sp, 50, shop_tokens(640, 480), 2, True))
+    BILDSCHIRME.append(("screen:shop:" + _sp, 50, shop_tokens(480, 360), 2, {"res": (480, 360)}))
+# Shop ohne Eintrag (leerer Datenordner): alles verdeckt, 0 Guthaben
+BILDSCHIRME.append(("screen:shop:snake", 30, "Right Return _ Left Return", 3, False))
 
 
 def main():
@@ -525,7 +627,7 @@ def main():
     ordner = tempfile.mkdtemp(prefix="pgz_regression_")
     schlecht = 0
 
-    def mit_aufloesung(quelle, name, design=None):
+    def mit_aufloesung(quelle, name, design=None, res=None):
         """Datenordner: Dateien aus 'quelle' (oder leer) + settings.json."""
         ziel = os.path.join(ordner, name)
         os.makedirs(ziel, exist_ok=True)
@@ -533,8 +635,8 @@ def main():
             for datei in os.listdir(quelle):
                 shutil.copyfile(os.path.join(quelle, datei), os.path.join(ziel, datei))
         st = {}
-        if aufloesung:
-            st["resolution"] = list(aufloesung)
+        if res or aufloesung:
+            st["resolution"] = list(res or aufloesung)
         if design:
             st["theme"] = design
         with open(os.path.join(ziel, "settings.json"), "w", encoding="utf-8") as f:
@@ -591,10 +693,12 @@ def main():
                 subprocess.run([exe, os.path.join(HIER, "testdaten.py"), daten], cwd=WURZEL,
                                capture_output=True, text=True)
             extra = ["--daten", daten]
-            if isinstance(testdaten, str) or eigen:
+            if isinstance(testdaten, (str, dict)) or eigen:
                 # Eigenes Design bzw. eigene Aufloesung: Testdaten + settings.json.
-                design = testdaten if isinstance(testdaten, str) else None
-                extra = ["--daten", mit_aufloesung(daten, "testdaten_%d" % nr, design)]
+                wahl = testdaten if isinstance(testdaten, dict) else {}
+                design = testdaten if isinstance(testdaten, str) else wahl.get("design")
+                res = None if aufloesung else wahl.get("res")
+                extra = ["--daten", mit_aufloesung(daten, "testdaten_%d" % nr, design, res)]
         elif eigen:
             extra = spiel_daten
         datei = "%s_%d" % (key.replace(":", "_"), nr)

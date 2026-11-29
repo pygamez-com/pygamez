@@ -57,6 +57,8 @@ COLORS = {
 }
 COL_P1 = COLORS["S"]
 COL_P2 = COLORS["I"]
+# Skin-Shop (skins.py "tetris"): "cols" = Farben von I O T S Z J L.
+SKIN_KINDS = "IOTSZJL"
 COL_B2B = (255, 206, 92)
 COL_PC = (255, 236, 150)
 
@@ -82,6 +84,55 @@ KEYS_P2 = dict(hold=("Shift_R",), ccw=("Control_R",), cw=())
 RESTART_KEYS = ("r", "R")
 SETUP_KEYS = ("s", "S")
 REPLAY_KEYS = ("p", "P")
+
+
+def skin_block(surf, base, c, look):
+    """Zeichnet einen Block (Zellgröße c) im Stil eines Skins auf surf.
+
+    "bevel" = bisheriger 3D-Block, "flat" = flache Kachel (auch UI v1),
+    "glass" = Glas mit Lichtkante, "pixel" = eckiger Pixel-Block.
+    """
+    s = c - 1
+    if look == "flat":
+        pygame.draw.rect(surf, base, (0, 0, s, s), border_radius=max(0, c // 9))
+        pygame.draw.rect(surf, tuple(int(v * 0.7) for v in base), (0, 0, s, s),
+                         1, border_radius=max(0, c // 9))
+    elif look == "glass":
+        rad = max(1, c // 8)
+        pygame.draw.rect(surf, _rgba(ui.mix(base, (0, 0, 0), 0.2), 230), (0, 0, s, s),
+                         border_radius=rad)
+        pygame.draw.rect(surf, _rgba(ui.mix(base, (255, 255, 255), 0.3), 235),
+                         (1, 1, s - 2, s // 2), border_radius=rad)
+        pygame.draw.rect(surf, _rgba(ui.mix(base, (255, 255, 255), 0.6), 255), (0, 0, s, s),
+                         1, border_radius=rad)
+        pygame.draw.line(surf, (255, 255, 255, 170), (rad + 1, 2), (s - rad - 2, 2))
+    elif look == "pixel":
+        dark = tuple(int(v * 0.5) for v in base)
+        pygame.draw.rect(surf, dark, (0, 0, s, s))
+        pygame.draw.rect(surf, base, (1, 1, s - 2, s - 2))
+        q = max(2, c // 4)
+        pygame.draw.rect(surf, ui.mix(base, (255, 255, 255), 0.45), (2, 2, q, q))
+        pygame.draw.rect(surf, ui.mix(base, (0, 0, 0), 0.25), (s - 1 - q, s - 1 - q, q - 1, q - 1))
+    else:
+        bev = max(2, c // 6)
+        light = ui.mix(base, (255, 255, 255), 0.42)
+        dark = tuple(int(v * 0.58) for v in base)
+        face = ui.mix(base, (255, 255, 255), 0.06)
+        pygame.draw.rect(surf, dark, (0, 0, s, s), border_radius=max(1, c // 10))
+        pygame.draw.polygon(surf, light, [(0, 0), (s - 1, 0), (s - bev, bev),
+                                          (bev, bev), (bev, s - bev), (0, s - 1)])
+        pygame.draw.rect(surf, face, (bev, bev, s - 2 * bev, s - 2 * bev))
+        hl = pygame.Surface((max(1, (s - 2 * bev) // 2), max(1, bev // 2 + 1)),
+                            pygame.SRCALPHA)
+        hl.fill((255, 255, 255, 80))
+        surf.blit(hl, (bev + 1, bev + 1))
+
+
+# Shop-Vorschau: ein kleiner Stapel (Art, Spalte, Zeile) im 6x3-Raster.
+_PREVIEW_CELLS = [("I", 0, 2), ("I", 1, 2), ("I", 2, 2), ("I", 3, 2),
+                  ("O", 4, 1), ("O", 5, 1), ("O", 4, 2), ("O", 5, 2),
+                  ("T", 1, 1), ("T", 2, 1), ("T", 3, 1), ("T", 2, 0),
+                  ("L", 0, 1), ("L", 0, 0), ("S", 4, 0), ("S", 5, 0)]
 
 
 def _rgba(color, alpha):
@@ -806,6 +857,10 @@ class TetrisGame(Game):
         lines = info["lines"]
         if human or lines:
             self.play_sound("lock" if not lines else "line")
+        if human and lines:
+            # Skin-Shop: 1 Kristall je Zeile, Tetris +4, T-Spin +3.
+            self.earn(lines + (4 if lines == 4 else 0) + (3 if info.get("spin") else 0),
+                      i if self.multiplayer else 0)
         if lines:
             f.clear_t = 0.0
             f.clear_rows = [(r, info["cleared"][k]) for k, r in enumerate(info["rows"])]
@@ -821,7 +876,7 @@ class TetrisGame(Game):
                     continue
                 y = field.y + (r - BUFFER) * c + c // 2
                 for x, kind in enumerate(row):
-                    col = COLORS.get(kind or "G", COLORS["G"])
+                    col = self._kcol(kind or "G", i)
                     for _ in range(2 if human else 1):
                         self._particle(field.x + x * c + c // 2, y, col, c)
             if lines == 4 or info["spin"]:
@@ -971,6 +1026,8 @@ class TetrisGame(Game):
             if self.mode == "versus_ai" and winner is not None:
                 rec = self.best["vs"][self.ai_level]
                 rec[0 if winner == 0 else 1] += 1
+                if winner == 0:
+                    self.earn(5 * (int(self.ai_level) + 1))   # Skin-Shop
                 self._save_best()
                 self.report_result(winner == 0)
             elif self.multiplayer and winner is not None:
@@ -1120,7 +1177,8 @@ class TetrisGame(Game):
             title = t("tetris.variant." + self.variant)
         self.replay = self.rec.result(title=title, sub=self._rec_sub(),
                                       score=self.boards[0].score,
-                                      time=round(self.elapsed, 2))
+                                      time=round(self.elapsed, 2),
+                                      sk=self.replay_skin_ids())
         self.rec = None
 
     def _open_replay(self):
@@ -1369,17 +1427,31 @@ class TetrisGame(Game):
         self._deco = [d if d[2] < 1.15 else self._new_deco() for d in self._deco]
 
     # ===================================================== Zeichen-Helfer
-    def _sprite(self, kind, c, style="block"):
+    def _kcol(self, kind, seat=0):
+        """Identitätsfarbe eines Steins im Skin des Sitzplatzes."""
+        sk = self.skin(seat)
+        if sk and kind in SKIN_KINDS:
+            return tuple(sk["cols"][SKIN_KINDS.index(kind)])
+        return COLORS.get(kind, COLORS["G"])
+
+    def _kstyle(self, seat=0):
+        sk = self.skin(seat)
+        return sk.get("style", "bevel") if sk else "bevel"
+
+    def _sprite(self, kind, c, style="block", seat=0):
         """Gecachter Block (Identitätsfarbe) in Zellgröße c."""
         flat = ui.fx("style") == "v1"
-        key = (kind, c, style, flat)
+        look = self._kstyle(seat)
+        key = (kind, c, style, flat, self.skin_id(seat))
         spr = self._sprites.get(key)
         if spr is not None:
             return spr
-        base = COLORS.get(kind, COLORS["G"])
+        base = self._kcol(kind, seat)
         surf = pygame.Surface((c, c), pygame.SRCALPHA)
         s = c - 1
-        if style == "ghost":
+        if style == "block" and kind not in ("G", "X") and look != "bevel" and c >= 9:
+            skin_block(surf, base, c, look)
+        elif style == "ghost":
             pygame.draw.rect(surf, _rgba(base, 50), (1, 1, s - 1, s - 1),
                              border_radius=max(1, c // 7))
             pygame.draw.rect(surf, _rgba(base, 190), (1, 1, s - 1, s - 1),
@@ -1388,35 +1460,22 @@ class TetrisGame(Game):
             pygame.draw.rect(surf, (255, 255, 255, 255), (0, 0, s, s),
                              border_radius=max(1, c // 8))
         elif flat or c < 9:
-            pygame.draw.rect(surf, base, (0, 0, s, s), border_radius=max(0, c // 9))
-            pygame.draw.rect(surf, tuple(int(v * 0.7) for v in base), (0, 0, s, s),
-                             1, border_radius=max(0, c // 9))
+            skin_block(surf, base, c, "flat")
         else:
-            bev = max(2, c // 6)
-            light = ui.mix(base, (255, 255, 255), 0.42)
-            dark = tuple(int(v * 0.58) for v in base)
-            face = ui.mix(base, (255, 255, 255), 0.06)
-            pygame.draw.rect(surf, dark, (0, 0, s, s), border_radius=max(1, c // 10))
-            pygame.draw.polygon(surf, light, [(0, 0), (s - 1, 0), (s - bev, bev),
-                                              (bev, bev), (bev, s - bev), (0, s - 1)])
-            pygame.draw.rect(surf, face, (bev, bev, s - 2 * bev, s - 2 * bev))
-            hl = pygame.Surface((max(1, (s - 2 * bev) // 2), max(1, bev // 2 + 1)),
-                                pygame.SRCALPHA)
-            hl.fill((255, 255, 255, 80))
-            surf.blit(hl, (bev + 1, bev + 1))
+            skin_block(surf, base, c, "bevel")
         self._sprites[key] = surf
         return surf
 
-    def _piece_img(self, kind, mc, alpha=255):
+    def _piece_img(self, kind, mc, alpha=255, seat=0):
         """Kompletter Stein (Zustand 0) als eigene Fläche für Vorschau/Hold."""
-        key = ("piece", kind, mc, alpha, ui.fx("style") == "v1")
+        key = ("piece", kind, mc, alpha, ui.fx("style") == "v1", self.skin_id(seat))
         img = self._sprites.get(key)
         if img is None:
             sh = core.SHAPES[kind][0]
             w = (sh.maxx - sh.minx + 1) * mc
             h = (sh.maxy - sh.miny + 1) * mc
             img = pygame.Surface((w, h), pygame.SRCALPHA)
-            spr = self._sprite(kind if alpha >= 255 else "X", mc)
+            spr = self._sprite(kind if alpha >= 255 else "X", mc, seat=seat)
             for cx, cy in sh.cells:
                 img.blit(spr, ((cx - sh.minx) * mc, (cy - sh.miny) * mc))
             if 0 < alpha < 255:
@@ -1444,7 +1503,7 @@ class TetrisGame(Game):
 
     def _stack_surface(self, i, c, gray_rows):
         b = self.boards[i]
-        key = ("stack", i, b.version, c, gray_rows, ui.fx("style") == "v1")
+        key = ("stack", i, b.version, c, gray_rows, ui.fx("style") == "v1", self.skin_id(i))
         cached = self._caches.get(("stack", i))
         if cached is not None and cached[0] == key:
             return cached[1]
@@ -1457,7 +1516,7 @@ class TetrisGame(Game):
             for x in range(COLS):
                 kind = row[x]
                 if kind is not None:
-                    surf.blit(self._sprite("X" if gray else kind, c),
+                    surf.blit(self._sprite("X" if gray else kind, c, seat=i),
                               (x * c, (y - BUFFER) * c))
         self._caches[("stack", i)] = (key, surf)
         return surf
@@ -1507,6 +1566,21 @@ class TetrisGame(Game):
         return y + img.get_height()
 
     # ===================================================== Zeichnen
+    @classmethod
+    def skin_preview(cls, s, rect, p, anim):
+        """Shop-Vorschau: ein kleiner Stapel in Farben und Stil des Skins."""
+        c = max(6, int(min(rect.w / 6.6, rect.h / 3.3)))
+        ox = rect.centerx - 3 * c
+        oy = rect.centery - (3 * c) // 2
+        look = p.get("style", "bevel")
+        if look == "bevel" and ui.fx("style") == "v1":
+            look = "flat"
+        for kind, x, y in _PREVIEW_CELLS:
+            base = tuple(p["cols"][SKIN_KINDS.index(kind)])
+            surf = pygame.Surface((c, c), pygame.SRCALPHA)
+            skin_block(surf, base, c, look if c >= 9 else "flat")
+            s.blit(surf, (ox + x * c, oy + y * c))
+
     def draw(self):
         s = self.surface
         ui.draw_background(s, self.width, self.height)
@@ -1582,7 +1656,7 @@ class TetrisGame(Game):
         # Hard-Drop-Spur
         if f.trail is not None and f.trail_t < 0.2:
             cols, kind = f.trail
-            strip = self._trail_strip(kind, c)
+            strip = self._trail_strip(kind, c, i)
             strip.set_alpha(int(200 * (1.0 - f.trail_t / 0.2)))
             for x, (top, bot) in cols.items():
                 y0 = max(top, BUFFER) - BUFFER
@@ -1597,11 +1671,11 @@ class TetrisGame(Game):
             if self.ghost:
                 gy = b.ghost_y()
                 if gy != b.y:
-                    spr = self._sprite(b.kind, c, "ghost")
+                    spr = self._sprite(b.kind, c, "ghost", seat=i)
                     for x, y in b.cells_of(y=gy):
                         if y >= BUFFER:
                             s.blit(spr, (rect.x + x * c, rect.y + (y - BUFFER) * c))
-            spr = self._sprite(b.kind, c)
+            spr = self._sprite(b.kind, c, seat=i)
             dim = min(1.0, b.lock_timer / core.LOCK_DELAY) if b.grounded() else 0.0
             for x, y in b.cells_of():
                 if y >= BUFFER - 2:
@@ -1633,13 +1707,13 @@ class TetrisGame(Game):
         pygame.draw.rect(s, border, rect.inflate(4, 4), width,
                          border_radius=max(3, c // 5))
 
-    def _trail_strip(self, kind, c):
-        key = ("trail", kind, c)
+    def _trail_strip(self, kind, c, seat=0):
+        key = ("trail", kind, c, self.skin_id(seat))
         surf = self._caches.get(key)
         if surf is None:
             h = VISIBLE * c
             surf = pygame.Surface((c, h), pygame.SRCALPHA)
-            col = COLORS.get(kind, COLORS["G"])
+            col = self._kcol(kind, seat)
             for y in range(h):
                 a = int(110 * (y / h) ** 2)
                 pygame.draw.line(surf, _rgba(col, a), (c // 5, y), (c - c // 5 - 1, y))
@@ -1652,7 +1726,7 @@ class TetrisGame(Game):
         self._panel(s, r)
         y = self._label(s, t("tetris.hud.hold"), r, r.y + L["pad"] // 2 + 1)
         if b.hold_kind:
-            img = self._piece_img(b.hold_kind, L["mini"], 255 if not b.hold_used else 120)
+            img = self._piece_img(b.hold_kind, L["mini"], 255 if not b.hold_used else 120, i)
             area_top = y + 2
             cy = area_top + (r.bottom - area_top) // 2
             s.blit(img, img.get_rect(center=(r.centerx, cy)))
@@ -1667,7 +1741,7 @@ class TetrisGame(Game):
         rest = (r.bottom - y - slot1 - 4) / 4.0
         for k, kind in enumerate(kinds):
             mc = L["mini"] if k == 0 else L["mini2"]
-            img = self._piece_img(kind, mc)
+            img = self._piece_img(kind, mc, seat=i)
             if k == 0:
                 cy = y + slot1 // 2
             else:

@@ -215,6 +215,7 @@ class ReplayScreen(_Screen):
             try:
                 inst = cls(self.surface, self.width, self.height,
                            mode="single", game_settings=self.settings)
+                inst.replay_use_skins(rep)      # aufgenommene Skins zeigen
                 inst.replay_begin(rep)
                 self.inst = inst
             except Exception:           # defekte Aufnahme -> Hinweis statt Absturz

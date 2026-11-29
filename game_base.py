@@ -411,6 +411,108 @@ class Game:
         except Exception:
             pass
 
+    # ----- Skin-Shops (skins.py) -------------------------------------------
+    def _seat_skin(self, seat):
+        key = (seat, tuple(self.player_ids))
+        cache = self.__dict__.setdefault("_skin_cache", {})
+        hit = cache.get(key)
+        if hit is None:
+            hit = (None, {})
+            try:
+                import skins
+                if skins.has_shop(self.highscore_key):
+                    hit = skins.seat_skin(self.highscore_key, self.player_ids, seat)
+            except Exception:
+                pass
+            cache[key] = hit
+        return hit
+
+    def skin(self, seat=0):
+        """Zeichen-Parameter des gewählten Skins eines Sitzplatzes ({} ohne Shop).
+
+        Wird erst beim ersten Zugriff geladen (reset() läuft, bevor main.py
+        das Profil von Spieler 2 setzt) und danach je Sitzplatz gecacht.
+        """
+        return self._seat_skin(seat)[1]
+
+    def skin_id(self, seat=0):
+        """Id des Skins eines Sitzplatzes (für Cache-Schlüssel und Replays)."""
+        return self._seat_skin(seat)[0]
+
+    def replay_skin_ids(self):
+        """Skin-Ids für die Replay-Kopfdaten ("sk"): Spieler 1 [, Spieler 2]."""
+        out = [self.skin_id(0)]
+        if self.multiplayer:
+            out.append(self.skin_id(1))
+        return [s for s in out if isinstance(s, str)]
+
+    def replay_use_skins(self, rep):
+        """Wiedergabe: die aufgenommenen Skins zeigen (alte Replays: Standard)."""
+        try:
+            import skins
+            key = self.highscore_key
+            if not skins.has_shop(key):
+                return
+            meta = rep.get("meta") if isinstance(rep, dict) else None
+            sk = meta.get("sk") if isinstance(meta, dict) else None
+            sk = sk if isinstance(sk, list) else []
+            cache = self.__dict__.setdefault("_skin_cache", {})
+            cache.clear()
+            for seat in (0, 1):
+                sid = sk[seat] if seat < len(sk) else None
+                if seat == 1 and sid == skins.P2_LOOK_ID and key in skins.P2_LOOK:
+                    hit = (sid, skins.P2_LOOK[key][0])
+                elif isinstance(sid, str) and skins.item(key, sid) is not None:
+                    hit = (sid, skins.params(key, skin_id=sid))
+                elif seat == 1 and key in skins.P2_LOOK:
+                    hit = (skins.P2_LOOK_ID, skins.P2_LOOK[key][0])
+                else:
+                    did = skins.default_id(key)
+                    hit = (did, skins.params(key, skin_id=did))
+                cache[(seat, tuple(self.player_ids))] = hit
+        except Exception:
+            pass
+
+    def earn(self, n, seat=0):
+        """Verdient n Einheiten der Spielwährung (Skin-Shop) für einen Sitzplatz.
+
+        Nur gesammelt - gutgeschrieben wird einmal bei Game Over bzw. beim
+        Verlassen (main._highscore_speichern -> skins.book). Der Gast
+        (Spieler 2 ohne Profil) verdient nichts.
+        """
+        if self.is_menu or n <= 0 or seat not in (0, 1):
+            return
+        if seat == 1 and not self.multiplayer:
+            return
+        buf = self.__dict__.setdefault("_coins_run", [0, 0])
+        buf[seat] += int(n)
+
+    def book_coins(self):
+        """Schreibt den Puffer gut (genau einmal) und gibt die Summe des
+        aktiven Profils zurück. main.py ruft das bei Game Over / Verlassen;
+        Spiele ohne Game Over (Geometry Dash) können es selbst aufrufen."""
+        buf = self.__dict__.get("_coins_run")
+        if not buf or not any(buf):
+            return 0
+        self._coins_run = [0, 0]
+        try:
+            import profiles
+            import skins
+            p1 = self.player_ids[0] or profiles.active_id()
+            amounts = {p1: buf[0]}
+            p2 = self.player_ids[1]
+            if buf[1] and p2 and p2 != profiles.GUEST:
+                amounts[p2] = amounts.get(p2, 0) + buf[1]
+            return skins.book(self.highscore_key, amounts)
+        except Exception:
+            # Die Gutschrift darf das Spiel nie stören.
+            return 0
+
+    def coins_pending(self, seat=0):
+        """Schon verdient, aber noch nicht gutgeschrieben (für eigene HUDs)."""
+        buf = self.__dict__.get("_coins_run")
+        return buf[seat] if buf else 0
+
     def ach_event(self, event_id, value=None):
         """Löst ein Erfolgs-Ereignis aus (z.B. 'kniffel_five').
 

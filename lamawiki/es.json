@@ -382,6 +382,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Tienda y skins",
+      "keywords": [
+        "tienda",
+        "skins",
+        "moneda",
+        "comprar",
+        "look",
+        "aspecto",
+        "saldo"
+      ],
+      "sections": [
+        {
+          "h": "Resumen",
+          "body": [
+            "14 juegos tienen su propia tienda de skins con su propia moneda: manzanas en Snake, huesos en T-Rex Runner, fragmentos en Geometry Dash, etc.",
+            "Cada moneda solo se gana en su juego y solo se gasta en su tienda. Los skins solo cambian el aspecto, nunca el juego.",
+            "Juegos con tienda: Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer, T-Rex Runner, Damas, Ajedrez, Billar, Minigolf, Bowling y Geometry Dash."
+          ]
+        },
+        {
+          "h": "Comprar y elegir",
+          "body": [
+            "El botón Tienda de la pantalla previa abre la tienda: arriba los 8 skins con vista previa, abajo tu saldo y el botón Comprar o Elegir.",
+            "- Flechas o ratón para elegir, [Intro] compra o selecciona, [Esc] vuelve. Un skin comprado se equipa al instante.",
+            "- Precios: 30, 60, 100, 150, 225, 325 y 450. El primer skin (el aspecto de siempre) es gratis, y en T-Rex Runner también los cuatro colores antiguos."
+          ]
+        },
+        {
+          "h": "Ganar",
+          "body": [
+            "Qué da cuánto aparece en la página wiki de cada juego, en la sección Tienda y skins; por ejemplo 1 manzana por manzana en Snake, 1 cristal por línea en Tetris o 3/8/20 banderas por victoria en Minesweeper.",
+            "Las ganancias se abonan al final de una ronda o al salir; en el game over, una ficha muestra cuánto has ganado.",
+            "En multijugador cada perfil gana para sí. El invitado no gana nada y juega con el skin predeterminado."
+          ]
+        },
+        {
+          "h": "Multijugador, repeticiones y guardado",
+          "body": [
+            "Snake, Tetris, Minigolf y Bowling muestran a cada jugador su propio skin; los juegos de tablero y de mesa muestran el del jugador 1.",
+            "Las repeticiones muestran el skin con el que se grabaron; las antiguas, el predeterminado.",
+            "El saldo y los skins pertenecen al perfil (mem.json, sección skins). Cuatro logros premian el coleccionismo: Nuevo look, Fashionista, Armario e Icono de estilo."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Logros, rareza y nivel",
@@ -543,6 +591,14 @@
             "- Con el wrap activado puedes escapar por el borde si te encierras.",
             "- En Competitivo las manzanas lilas valen sobre todo cuando te sobra longitud para apostar."
           ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: manzanas - 1 por manzana comida, manzana dorada 5; en multijugador cada uno gana para sí.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el color y el dibujo de la serpiente (rayas, arcoíris, oro), también en modo 3D.",
+            "A dos, cada uno lleva su propio skin. Si el jugador 2 es invitado o lleva el mismo skin, su serpiente recibe un color propio."
+          ]
         }
       ]
     },
@@ -694,6 +750,13 @@
             "- Cuela la bola por los laterales hasta detrás del bloque de ladrillos - allí limpia sola.",
             "- El escudo detiene exactamente una caída: úsalo en fases arriesgadas de multibola."
           ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: ladrillos - 1 por cada 10 ladrillos destruidos, ladrillo dorado +3, cada nivel superado +5.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la paleta (madera, metal, neón, láser, lava, arcoíris, oro)."
+          ]
         }
       ]
     },
@@ -780,6 +843,14 @@
             "- Usa la reserva para guardar una I para el Tetris o apartar una pieza que no encaja.",
             "- En versus compensa el Back-to-Back: dos Tetris seguidos envían 4 + 5 líneas.",
             "- Logros: ¡Tetris! (4 líneas a la vez), Giro maestro (T-Spin Double), Limpieza total (Perfect Clear), Velocista (Sprint 40 en menos de 2:00). Entre dos jugadores no hay logros."
+          ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: cristales - 1 por línea, Tetris +4, T-spin +3; victoria contra la IA 5 × (nivel de la IA + 1).",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para los colores de las siete piezas y el estilo de bloque (relieve, cristal, píxel, plano).",
+            "A dos, cada jugador muestra su propio skin; el invitado juega con el predeterminado."
           ]
         }
       ]
@@ -929,6 +1000,13 @@
             "- Toques cortos y regulares mantienen la trayectoria más estable que pocos toques largos.",
             "- La dificultad determina el tamaño del hueco y la velocidad - al subir la puntuación el hueco se estrecha."
           ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: plumas - 1 por cada 3 tubos superados, cada moneda recogida +1, medalla al final: Bronce 2, Plata 4, Oro 7, Platino 12.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el pájaro (colores, rayas, brillo, lazo, gafas de sol, corona)."
+          ]
         }
       ]
     },
@@ -1051,6 +1129,13 @@
             "- Desliza principalmente en dos direcciones - así el tablero se mantiene ordenado.",
             "- En contrarreloj cuenta la rapidez: fusiona pronto y mantén las fichas juntas en una esquina."
           ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: fichas - 1 por cada 250 puntos (deshacer no cuenta dos veces), la primera ficha 2048 de una partida +20.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para los colores de las fichas hasta 2048 y el tablero."
+          ]
         }
       ]
     },
@@ -1086,6 +1171,13 @@
           "body": [
             "- Empieza por los números al borde de zonas abiertas - allí los patrones son inequívocos.",
             "- Un 1 en una esquina con un solo vecino tapado siempre es bandera segura."
+          ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: banderas - por victoria: Principiante 3, Avanzado 8, Experto 20.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para las casillas y el color de los números (retro, pradera, hielo, lava ...)."
           ]
         }
       ]
@@ -1382,6 +1474,13 @@
             "- Movimientos de ratón pequeños y tranquilos aciertan más que los barridos frenéticos - la vista sigue 1:1.",
             "- Sensibilidad baja para Precisión, más alta para Reflejos y objetivos móviles.",
             "- Los objetivos lejanos tienen un pequeño margen de perdón - apunta con calma en vez de sobrecorregir."
+          ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: anillos - 1 por cada 10 aciertos; +3 al final de la ronda con al menos un 80 % de precisión en 20 disparos o más.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la mira (cruz, punto, círculo, forma de T, abierta, anillo) y su color."
           ]
         }
       ]
@@ -1885,6 +1984,14 @@
             "- Un toque breve reserva altura para obstaculos dobles rapidos.",
             "- Tras chocar, sigue al instante con [Enter]/[Espacio]."
           ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: huesos - 1 por cada 100 puntos de una carrera.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el color y los accesorios del dino (lazo, gorra, esqueleto, corona).",
+            "[C] en la pantalla de inicio cambia entre tus skins. Los cuatro colores antiguos (gris, verde, naranja, azul) son gratis y se conserva el color elegido antes."
+          ]
         }
       ]
     },
@@ -1925,6 +2032,13 @@
             "El modo 1 jugador ofrece tres fuerzas de IA (minimax + poda alfa-beta), eligelas en los ajustes con [<]/[>].",
             "El record cuenta tus victorias contra la IA en la sesion; el multijugador no puntua.",
             "Tras la partida: [Enter] nueva ronda, [S] volver a los ajustes."
+          ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: coronas - victoria contra la IA 5 × (nivel + 1); una partida a dos da 2 a cada uno.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el tablero y las fichas."
           ]
         }
       ]
@@ -2057,6 +2171,13 @@
             "- En los problemas busca primero jaques, capturas y amenazas.",
             "- Con reloj, no pienses demasiado - el incremento de 3+2 y 10+5 salva muchos finales."
           ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: peones - victoria contra la IA 5 × (nivel + 1), tablas contra la IA tras al menos 30 medias jugadas 2, cada problema nuevo resuelto 3. Las partidas a dos no dan nada.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el tablero y las piezas."
+          ]
         }
       ]
     },
@@ -2182,6 +2303,13 @@
             "Hay tres fuerzas de IA; a dos jugadores golpeáis por turnos en el mismo ordenador.",
             "La puntuación cuenta las partidas ganadas contra la IA, o las bolas metidas en el modo práctica.",
             "Tras la partida: [Intro] nueva partida, [S] volver a la preparación."
+          ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: tizas - 1 por bola propia embocada (bola 8) o por bola embocada (bola 9); victoria contra la IA 5 × (nivel + 1), victoria en duelo 3. El modo práctica no da nada.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el paño, las bandas y el taco."
           ]
         }
       ]
@@ -2536,6 +2664,14 @@
             "Cada hoyo vale 600 puntos más 300 por cada golpe bajo par (y 300 menos por cada golpe sobre par, nunca por debajo de 100).",
             "Un hoyo en uno suma 500 puntos extra. La suma de todos los hoyos es tu récord; además se guarda el menor número de golpes por recorrido."
           ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: tees - por hoyo embocado (par − golpes + 1) × 2, hoyo en uno +10, recorrido completo +5; cada jugador para sí.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la bola y su estela (balón, brillo, estela arcoíris).",
+            "A dos, cada jugador muestra su propio skin; el invitado juega con el predeterminado."
+          ]
         }
       ]
     },
@@ -2694,6 +2830,14 @@
           "body": [
             "Los diez bolos son círculos con masa real: la bola los golpea y ellos se derriban entre sí. Un strike es resultado de la física, no de la suerte.",
             "La suma de la partida es tu récord; además se guarda el mejor resultado por dificultad."
+          ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: bolos - strike 3, spare 2, al final puntos ÷ 30; cada jugador para sí.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la bola (mármol, remolino, estrellas, manchas de llama).",
+            "A dos, cada jugador muestra su propio skin; el invitado juega con el predeterminado."
           ]
         }
       ]
@@ -2871,6 +3015,13 @@
             "Tu récord es el total de estrellas (135 como máximo) y solo puede crecer. Para cada nivel el juego guarda el mejor porcentaje en Normal y Práctica, las monedas encontradas y los intentos.",
             "- Logros: \"Al ritmo\" por tu primer nivel superado, \"Cazamonedas\" por las tres monedas de un nivel, \"Cazademonios\" por Lama Inferno - y un hito a las 20 estrellas.",
             "En la pestaña NIVELES creas, juegas y compartes tus propios niveles - consulta la página \"Niveles propios (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Tienda y skins",
+          "body": [
+            "Moneda: fragmentos - 2 por cada nueva marca del 10 % en modo normal; primera vez que superas un nivel: estrellas × 5 (niveles de Más: 5), después 2; cada moneda nueva 10. El modo práctica no da nada.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para los colores y la cara del cubo (para todas las formas)."
           ]
         }
       ]

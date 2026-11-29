@@ -7,7 +7,10 @@
 //! schlagen nur vorwaerts). Schlagzwang, Mehrfachschlag Schritt fuer Schritt,
 //! KI als Minimax mit Alpha-Beta in drei Staerken.
 
+use pgz_core::skins::Skin;
 use pgz_engine::prelude::*;
+
+use crate::skinprev::col;
 
 const EMPTY: u8 = 0;
 const P0_MAN: u8 = 1;
@@ -358,7 +361,54 @@ pub struct DameGame {
     pr: i32,
 }
 
+/// `draw_stone(s, cx, cy, pr, o, king, sk)` - ein Spielstein (Besitzer o,
+/// Radius pr) in den Farben des Skins (skins.py "dame").
+fn draw_stone(s: &mut Surface, cx: i32, cy: i32, pr: i32, o: usize, king: bool, sk: Skin) {
+    let base = if o == 0 { col(sk, "p0", COL_P0) } else { col(sk, "p1", COL_P1) };
+    let hi = if o == 0 { col(sk, "p0_hi", COL_P0_HI) } else { col(sk, "p1_hi", COL_P1_HI) };
+    let dark = rgb((base.r as f64 * 0.55) as i32, (base.g as f64 * 0.55) as i32, (base.b as f64 * 0.55) as i32);
+    let kcol = col(sk, "king", COL_KING);
+    draw::circle(s, rgb(10, 8, 6), (cx, cy + 2), pr, 0);
+    draw::circle(s, dark, (cx, cy), pr, 0);
+    draw::circle(s, base, (cx, cy), (pr as f64 * 0.86) as i32, 0);
+    draw::circle(s, hi, (cx - pr / 3, cy - pr / 3), 2.max(pr / 5), 0);
+    if king {
+        draw::circle(s, kcol, (cx, cy), (pr as f64 * 0.5) as i32, 2);
+        // kleine Krone
+        let kr = (pr as f64 * 0.34) as i32;
+        let pts = [
+            (cx - kr, cy + kr / 2),
+            (cx - kr, cy - kr / 2),
+            (cx - kr / 2, cy),
+            (cx, cy - kr),
+            (cx + kr / 2, cy),
+            (cx + kr, cy - kr / 2),
+            (cx + kr, cy + kr / 2),
+        ];
+        draw::polygon(s, kcol, &pts, 0);
+    }
+}
+
+/// `DameGame.skin_preview(s, rect, sk, anim)` - zwei Felder mit je einem
+/// Stein (rechts eine Dame).
+pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
+    let c = 8.max((rect.w as f64 / 2.3).min(rect.h as f64 * 0.92) as i32);
+    let x0 = rect.centerx() - c;
+    let y0 = rect.centery() - py::fdiv32(c, 2);
+    draw::rect_r(s, col(sk, "plate", COL_PLATE), (x0 - 3, y0 - 3, 2 * c + 6, c + 6), 0, 4);
+    draw::rect(s, col(sk, "dark", COL_DARK), (x0, y0, c, c), 0);
+    draw::rect(s, col(sk, "light", COL_LIGHT), (x0 + c, y0, c, c), 0);
+    let pr = 3.max((c as f64 * 0.38) as i32);
+    draw_stone(s, x0 + py::fdiv32(c, 2), y0 + py::fdiv32(c, 2), pr, 0, false, sk);
+    draw_stone(s, x0 + c + py::fdiv32(c, 2), y0 + py::fdiv32(c, 2), pr, 1, true, sk);
+}
+
 impl DameGame {
+    /// `_dsk()` - Skin-Shop: Brett- und Steinfarben (Skin von Spieler 1).
+    fn dsk(&self) -> Skin {
+        self.b.skin(0)
+    }
+
     /// `DameGame(...)`
     pub fn new(b: GameBase) -> Box<dyn Game> {
         let f = b.font.clone();
@@ -657,6 +707,7 @@ impl DameGame {
                 self.b.score = self.wins[0];
                 self.b.play_sound("win");
                 self.b.report_result(true);
+                self.b.earn(5 * (self.diff as i64 + 1), 0); // Skin-Shop: Kronen
             } else {
                 self.b.play_sound("gameover");
                 self.b.report_result(false);
@@ -664,6 +715,8 @@ impl DameGame {
         } else {
             self.b.report_duel(winner);
             self.b.play_sound("win");
+            self.b.earn(2, 0); // Skin-Shop: Partie beendet
+            self.b.earn(2, 1);
         }
         self.b.game_over = true;
     }
@@ -775,13 +828,14 @@ impl DameGame {
     fn draw_board(&self, s: &mut Surface) {
         let n = self.flags.size;
         let cell = self.cell;
+        let sk = self.dsk();
         let plate = Rect::new(self.bx - 8, self.by - 8, self.bw + 16, self.bh + 16);
-        draw::rect_r(s, COL_PLATE, plate, 0, 10);
-        draw::rect_r(s, ui::mix(COL_PLATE, self.b.accent, 0.45), plate, 1, 10);
+        draw::rect_r(s, col(sk, "plate", COL_PLATE), plate, 0, 10);
+        draw::rect_r(s, ui::mix(col(sk, "plate", COL_PLATE), self.b.accent, 0.45), plate, 1, 10);
         for r in 0..n {
             for c in 0..n {
                 let dark = (r + c) % 2 == 1;
-                draw::rect(s, if dark { COL_DARK } else { COL_LIGHT }, (self.bx + c * cell, self.by + r * cell, cell, cell), 0);
+                draw::rect(s, if dark { col(sk, "dark", COL_DARK) } else { col(sk, "light", COL_LIGHT) }, (self.bx + c * cell, self.by + r * cell, cell, cell), 0);
             }
         }
         let human_turn = self.state == State::Play && (self.b.multiplayer || self.player == 0);
@@ -791,7 +845,7 @@ impl DameGame {
                 draw::line(s, COL_CAP, (x + 6, y + 6), (x + cell - 6, y + cell - 6), 2);
                 draw::line(s, COL_CAP, (x + cell - 6, y + 6), (x + 6, y + cell - 6), 2);
             }
-            let last_col = ui::mix(COL_DARK, self.b.accent, 0.55 + 0.35 * ui::pulse(1.6, 0.0, 1.0));
+            let last_col = ui::mix(col(sk, "dark", COL_DARK), self.b.accent, 0.55 + 0.35 * ui::pulse(1.6, 0.0, 1.0));
             for pos in [lm.start(), lm.end()] {
                 draw::rect(s, last_col, (self.bx + pos.1 * cell, self.by + pos.0 * cell, cell, cell), 2);
             }
@@ -827,29 +881,7 @@ impl DameGame {
 
     fn draw_piece(&self, s: &mut Surface, r: i32, c: i32, v: u8) {
         let (cx, cy) = self.center_of(r, c);
-        let o = owner(v).unwrap_or(0);
-        let base = if o == 0 { COL_P0 } else { COL_P1 };
-        let hi = if o == 0 { COL_P0_HI } else { COL_P1_HI };
-        let dark = rgb((base.r as f64 * 0.55) as i32, (base.g as f64 * 0.55) as i32, (base.b as f64 * 0.55) as i32);
-        let pr = self.pr;
-        draw::circle(s, rgb(10, 8, 6), (cx, cy + 2), pr, 0);
-        draw::circle(s, dark, (cx, cy), pr, 0);
-        draw::circle(s, base, (cx, cy), (pr as f64 * 0.86) as i32, 0);
-        draw::circle(s, hi, (cx - pr / 3, cy - pr / 3), 2.max(pr / 5), 0);
-        if is_king(v) {
-            draw::circle(s, COL_KING, (cx, cy), (pr as f64 * 0.5) as i32, 2);
-            let kr = (pr as f64 * 0.34) as i32;
-            let pts = [
-                (cx - kr, cy + kr / 2),
-                (cx - kr, cy - kr / 2),
-                (cx - kr / 2, cy),
-                (cx, cy - kr),
-                (cx + kr / 2, cy),
-                (cx + kr, cy - kr / 2),
-                (cx + kr, cy + kr / 2),
-            ];
-            draw::polygon(s, COL_KING, &pts, 0);
-        }
+        draw_stone(s, cx, cy, self.pr, owner(v).unwrap_or(0), is_king(v), self.dsk());
     }
 
     fn draw_hud(&self, s: &mut Surface) {
@@ -858,11 +890,11 @@ impl DameGame {
         ui::draw_panel_ex(s, panel, None, None, None, false, Some(self.b.accent));
         let cy = panel.centery();
         let (a, b) = count(&self.board);
-        draw::circle(s, COL_P0, (panel.x + 18, cy), 9, 0);
+        draw::circle(s, col(self.dsk(), "p0", COL_P0), (panel.x + 18, cy), 9, 0);
         draw::circle(s, p.border_light, (panel.x + 18, cy), 9, 1);
         let img = self.small.render(&a.to_string(), true, p.text);
         s.blr(&img, img.get_rect().midleft_at((panel.x + 34, cy)));
-        draw::circle(s, COL_P1, (panel.right() - 18, cy), 9, 0);
+        draw::circle(s, col(self.dsk(), "p1", COL_P1), (panel.right() - 18, cy), 9, 0);
         draw::circle(s, p.border_light, (panel.right() - 18, cy), 9, 1);
         let img = self.small.render(&b.to_string(), true, p.text);
         s.blr(&img, img.get_rect().midright_at((panel.right() - 34, cy)));
@@ -890,7 +922,7 @@ impl DameGame {
         let cx = self.b.width / 2;
         let head = if self.b.multiplayer {
             let name: String = self.b.pname(self.winner).chars().take(10).collect();
-            self.huge.render(&tf("common.player_wins_name", &[("name", &name)]), true, if self.winner == 0 { COL_P0 } else { COL_P1 })
+            self.huge.render(&tf("common.player_wins_name", &[("name", &name)]), true, if self.winner == 0 { col(self.dsk(), "p0", COL_P0) } else { col(self.dsk(), "p1", COL_P1) })
         } else {
             let key = if self.winner == 0 { "dame.win_you" } else { "dame.win_ai" };
             self.huge.render(&t(key), true, if self.winner == 0 { self.b.accent } else { p.text_dim })

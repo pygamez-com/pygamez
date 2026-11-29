@@ -53,6 +53,41 @@ def _ease(k):
     return 1 - (1 - k) ** 3
 
 
+# Skin-Shop (skins.py "chess"): Brett- und Figurenfarben.
+_SKIN_FALLBACK = {"light": COL_LIGHT, "dark": COL_DARK, "plate": COL_PLATE,
+                  "coord": COL_COORD, "white": COL_WHITE, "black": COL_BLACK}
+
+
+def _sk(game):
+    sk = game.skin() if hasattr(game, "skin") else None
+    return sk or _SKIN_FALLBACK
+
+
+def piece_surface(p, size, sk):
+    """Figur p (Typ | Farbe << 3) als Fläche der Größe size im Skin sk."""
+    fnt = pygame.font.SysFont(PIECE_FONT, max(8, int(size * 0.84)))
+    typ = p & 7
+    white = not (p >> 3)
+    fill = fnt.render(GLYPH_FILL[typ], True, tuple(sk["white"] if white else sk["black"]))
+    line = fnt.render(GLYPH_LINE[typ], True,
+                      COL_OUTLINE if white else (118, 110, 122))
+    edge = fnt.render(GLYPH_FILL[typ], True, COL_OUTLINE)
+    shadow = fnt.render(GLYPH_FILL[typ], True, (0, 0, 0))
+    spr = pygame.Surface((size, size), pygame.SRCALPHA)
+    cx, cy = size // 2, size // 2 + max(1, size // 40)
+    o = max(1, size // 36)
+    sh = pygame.Surface(shadow.get_size(), pygame.SRCALPHA)
+    sh.blit(shadow, (0, 0))
+    sh.set_alpha(70)
+    spr.blit(sh, sh.get_rect(center=(cx + o + 1, cy + o * 2)))
+    for ox, oy in ((-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, o),
+                   (-o, o), (o, -o)):
+        spr.blit(edge, edge.get_rect(center=(cx + ox, cy + oy)))
+    spr.blit(fill, fill.get_rect(center=(cx, cy)))
+    spr.blit(line, line.get_rect(center=(cx, cy)))
+    return spr
+
+
 class ChessDraw:
     """Zeichen-Methoden für ChessGame."""
 
@@ -116,32 +151,27 @@ class ChessDraw:
         return s
 
     def _piece_sprite(self, p, size):
-        key = (p, size)
+        sk = _sk(self)
+        key = (p, size, tuple(sk["white"]), tuple(sk["black"]))
         spr = self._pieces.get(key)
         if spr is not None:
             return spr
-        fnt = pygame.font.SysFont(PIECE_FONT, max(8, int(size * 0.84)))
-        typ = p & 7
-        white = not (p >> 3)
-        fill = fnt.render(GLYPH_FILL[typ], True, COL_WHITE if white else COL_BLACK)
-        line = fnt.render(GLYPH_LINE[typ], True,
-                          COL_OUTLINE if white else (118, 110, 122))
-        edge = fnt.render(GLYPH_FILL[typ], True, COL_OUTLINE)
-        shadow = fnt.render(GLYPH_FILL[typ], True, (0, 0, 0))
-        spr = pygame.Surface((size, size), pygame.SRCALPHA)
-        cx, cy = size // 2, size // 2 + max(1, size // 40)
-        o = max(1, size // 36)
-        sh = pygame.Surface(shadow.get_size(), pygame.SRCALPHA)
-        sh.blit(shadow, (0, 0))
-        sh.set_alpha(70)
-        spr.blit(sh, sh.get_rect(center=(cx + o + 1, cy + o * 2)))
-        for ox, oy in ((-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, o),
-                       (-o, o), (o, -o)):
-            spr.blit(edge, edge.get_rect(center=(cx + ox, cy + oy)))
-        spr.blit(fill, fill.get_rect(center=(cx, cy)))
-        spr.blit(line, line.get_rect(center=(cx, cy)))
+        spr = piece_surface(p, size, sk)
         self._pieces[key] = spr
         return spr
+
+    @classmethod
+    def skin_preview(cls, s, rect, sk, anim):
+        """Shop-Vorschau: zwei Felder mit weißem König und schwarzer Dame."""
+        c = max(8, int(min(rect.w / 2.3, rect.h * 0.92)))
+        x0 = rect.centerx - c
+        y0 = rect.centery - c // 2
+        pygame.draw.rect(s, tuple(sk["plate"]), (x0 - 3, y0 - 3, 2 * c + 6, c + 6),
+                         border_radius=4)
+        pygame.draw.rect(s, tuple(sk["light"]), (x0, y0, c, c))
+        pygame.draw.rect(s, tuple(sk["dark"]), (x0 + c, y0, c, c))
+        s.blit(piece_surface(ce.KING, c, sk), (x0, y0))
+        s.blit(piece_surface(8 | ce.QUEEN, c, sk), (x0 + c, y0))
 
     # ===================================================== Haupt-Zeichnen
     def draw(self):
@@ -168,14 +198,16 @@ class ChessDraw:
 
     # ===================================================== Brett
     def _board_surface(self):
-        key = (self.cell, self.frame, self.view_black, tuple(self.accent))
+        sk = _sk(self)
+        key = (self.cell, self.frame, self.view_black, tuple(self.accent), self.skin_id())
         if self._board_key == key and self._board_surf is not None:
             return self._board_surf
         pw = self.plate.w
         surf = pygame.Surface((pw, pw), pygame.SRCALPHA)
         rad = max(6, self.frame // 2)
-        pygame.draw.rect(surf, COL_PLATE, (0, 0, pw, pw), border_radius=rad)
-        pygame.draw.rect(surf, ui.mix(COL_PLATE, self.accent, 0.5), (0, 0, pw, pw),
+        plate = tuple(sk["plate"])
+        pygame.draw.rect(surf, plate, (0, 0, pw, pw), border_radius=rad)
+        pygame.draw.rect(surf, ui.mix(plate, self.accent, 0.5), (0, 0, pw, pw),
                          1, border_radius=rad)
         f = self.frame
         c = self.cell
@@ -183,18 +215,18 @@ class ChessDraw:
             for dc in range(8):
                 sq = self._disp_to_sq(dr, dc)
                 light = ((sq >> 4) + (sq & 7)) % 2 == 1
-                pygame.draw.rect(surf, COL_LIGHT if light else COL_DARK,
+                pygame.draw.rect(surf, tuple(sk["light"] if light else sk["dark"]),
                                  (f + dc * c, f + dr * c, c, c))
         # feine Innenkante ums Spielfeld
-        pygame.draw.rect(surf, ui.mix(COL_PLATE, (0, 0, 0), 0.4),
+        pygame.draw.rect(surf, ui.mix(plate, (0, 0, 0), 0.4),
                          (f - 1, f - 1, 8 * c + 2, 8 * c + 2), 1)
         cf = ui.font(max(9, int(f * 0.62)), bold=True)
         for i in range(8):
             file_ch = ce.FILES[7 - i] if self.view_black else ce.FILES[i]
-            img = cf.render(file_ch, True, COL_COORD)
+            img = cf.render(file_ch, True, tuple(sk["coord"]))
             surf.blit(img, img.get_rect(center=(f + i * c + c // 2, f + 8 * c + f // 2)))
             rank_ch = str(i + 1) if self.view_black else str(8 - i)
-            img = cf.render(rank_ch, True, COL_COORD)
+            img = cf.render(rank_ch, True, tuple(sk["coord"]))
             surf.blit(img, img.get_rect(center=(f // 2, f + i * c + c // 2)))
         self._board_surf = surf
         self._board_key = key
@@ -389,7 +421,7 @@ class ChessDraw:
         pad = 8
         cy1 = rect.y + pad + self._small.get_height() // 2
         dot = max(5, self._small.get_height() // 3)
-        pygame.draw.circle(s, COL_WHITE if color == ce.WHITE else COL_BLACK,
+        pygame.draw.circle(s, tuple(_sk(self)["white"] if color == ce.WHITE else _sk(self)["black"]),
                            (rect.x + pad + dot, cy1), dot)
         pygame.draw.circle(s, ui.BORDER_LIGHT, (rect.x + pad + dot, cy1), dot, 1)
         clock_w = 0
@@ -875,7 +907,7 @@ class ChessDraw:
         # Wer ist am Zug + Ziel
         color = t("chess.white") if self.puz_player == ce.WHITE else t("chess.black")
         dot = max(5, self._small.get_height() // 3)
-        pygame.draw.circle(s, COL_WHITE if self.puz_player == ce.WHITE else COL_BLACK,
+        pygame.draw.circle(s, tuple(_sk(self)["white"] if self.puz_player == ce.WHITE else _sk(self)["black"]),
                            (x + dot, y + self._small.get_height() // 2), dot)
         pygame.draw.circle(s, ui.BORDER_LIGHT, (x + dot, y + self._small.get_height() // 2),
                            dot, 1)

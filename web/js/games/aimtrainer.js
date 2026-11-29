@@ -100,7 +100,71 @@
 
   const rnd = PG.rand;
 
+  // ----- Skin-Shop: Fadenkreuz -------------------------------------------------
+  // 1 Ring je 10 Treffer, Genauigkeit >= 80 % (ab 20 Schüssen) +3.
+  const EARN_HITS = 10;
+  const EARN_ACC = 3;
+
+  /**
+   * Zeichnet das Fadenkreuz eines Skins (skins.py "aim") um (cx, cy) - wie
+   * aimtrainer.draw_crosshair. shape: cross (bisheriger Look) / dot / circle /
+   * tee / gap / ring; kick (0..1) spreizt die Arme, scale vergrößert für die
+   * Shop-Vorschau.
+   */
+  function drawCrosshair(ctx, cx, cy, shape, col, kick = 0, scale = 1) {
+    const ext = Math.trunc(4 * kick * scale);
+    const w = Math.max(1, Math.round(2 * scale));
+    const dot = Math.max(1, Math.round(2 * scale));
+    const arms = (gap, arm, dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]) => {
+      for (const [dx, dy] of dirs) {
+        draw.line(ctx, col, [cx + dx * gap, cy + dy * gap], [cx + dx * (gap + arm), cy + dy * (gap + arm)], w);
+      }
+    };
+    const faintRing = (r, alpha = 120) => draw.circle(ctx, [col[0], col[1], col[2], alpha], [cx, cy], r, Math.max(1, Math.floor(w / 2)));
+    if (shape === "dot") {
+      const r = Math.max(2, Math.round(3 * scale)) + Math.floor(ext / 2);
+      draw.circle(ctx, [10, 10, 14], [cx, cy], r + Math.max(1, Math.floor(w / 2)));
+      draw.circle(ctx, col, [cx, cy], r);
+    } else if (shape === "circle") {
+      const r = Math.round(9 * scale) + ext;
+      draw.circle(ctx, col, [cx, cy], r, w);
+      draw.circle(ctx, col, [cx, cy], dot);
+    } else if (shape === "tee") {
+      arms(Math.round(5 * scale), Math.round(9 * scale) + ext, [[1, 0], [-1, 0], [0, 1]]);
+      draw.circle(ctx, col, [cx, cy], dot);
+    } else if (shape === "gap") {
+      arms(Math.round(8 * scale) + ext, Math.round(7 * scale));
+    } else if (shape === "ring") {
+      const r = Math.round(8 * scale) + ext;
+      draw.circle(ctx, col, [cx, cy], r, w);
+      faintRing(r + Math.round(5 * scale), 150);
+      draw.circle(ctx, col, [cx, cy], dot);
+    } else {
+      // "cross" - bisheriger Look
+      arms(Math.round(5 * scale), Math.round(9 * scale) + ext);
+      draw.circle(ctx, col, [cx, cy], dot);
+      faintRing(Math.round(14 * scale));
+    }
+  }
+
   class AimTrainerGame extends PG.Game {
+    /** Shop-Vorschau: das Fadenkreuz groß vor einem Stück Sternenhimmel. */
+    static skinPreview(ctx, rect, sk, anim) {
+      const th = THEMES.space;
+      const side = Math.trunc(Math.min(rect.w, rect.h) * 0.92);
+      const box = new PG.Rect(rect.centerx - side / 2, rect.centery - side / 2, side, side);
+      draw.rect(ctx, th.sky[1], box, 0, Math.max(4, Math.floor(side / 8)));
+      const r = new PG.Random(7);
+      for (let i = 0; i < 14; i++) {
+        const x = box.x + r.randint(4, Math.max(5, side - 4));
+        const y = box.y + r.randint(4, Math.max(5, side - 4));
+        draw.circle(ctx, [150, 160, 200], [x, y], 1);
+      }
+      const col = sk.col || th.accent;
+      const kick = Math.pow(Math.max(0, Math.sin(anim * 2.2)), 6);
+      drawCrosshair(ctx, Math.round(box.centerx), Math.round(box.centery), sk.shape || "cross", col, kick, Math.max(1, side / 34));
+    }
+
     // Pointer-Lock nur während eines laufenden Durchgangs
     get captureMouse() {
       return !!this._capture;
@@ -341,6 +405,7 @@
       }
       // 100% Genauigkeit bei einer echten Sitzung (min. 20 Schüsse).
       if (this.shots >= 20 && this.hits === this.shots) this.achEvent("aim_perfect");
+      if (this.shots >= 20 && this.hits * 100 >= this.shots * 80) this.earn(EARN_ACC); // Skin-Shop: Genauigkeit >= 80 %
       this.gameOver = true;
       this._capture = false;
       this.playSound("win");
@@ -573,6 +638,7 @@
 
     registerHit(tg, pos, dist) {
       this.hits += 1;
+      if (this.hits % EARN_HITS === 0) this.earn(1); // Skin-Shop: 1 Ring je 10 Treffer
       this.combo += 1;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.lastHitT = this.playT;
@@ -1051,15 +1117,13 @@
 
     drawCrosshair(ctx) {
       const cx = Math.trunc(this._scx), cy = Math.trunc(this._scy);
-      let col = this.theme().accent;
-      if (this._hitmark > 0) col = [255, 255, 255];
-      const ext = Math.trunc(4 * this._kick);
-      const gap = 5, arm = 9 + ext;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        draw.line(ctx, col, [cx + dx * gap, cy + dy * gap], [cx + dx * (gap + arm), cy + dy * (gap + arm)], 2);
+      const sk = this.skin();
+      let col = sk.col || this.theme().accent;
+      if (this._hitmark > 0) {
+        const white = col[0] === 255 && col[1] === 255 && col[2] === 255;
+        col = white ? this.theme().body : [255, 255, 255];
       }
-      draw.circle(ctx, col, [cx, cy], 2);
-      draw.circle(ctx, [col[0], col[1], col[2], 120], [cx, cy], 14, 1);
+      drawCrosshair(ctx, cx, cy, sk.shape || "cross", col, this._kick);
     }
 
     // ----- HUD / Ergebnis ---------------------------------------------------------

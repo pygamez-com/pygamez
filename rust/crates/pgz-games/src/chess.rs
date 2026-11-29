@@ -1510,9 +1510,14 @@ impl ChessGame {
                 if self.diff == 5 {
                     self.b.ach_event("chess_master", None);
                 }
+                self.b.earn(5 * (self.diff as i64 + 1), 0); // Skin-Shop: Bauern
             }
             self.b.play_sound("win");
         } else if winner.is_none() {
+            // Skin-Shop: Remis gegen die KI (erst nach 30 Halbzuegen).
+            if !self.assisted && self.moves.len() >= 30 {
+                self.b.earn(2, 0);
+            }
             self.b.play_sound("select");
         } else {
             self.b.report_result(false);
@@ -1952,6 +1957,7 @@ impl ChessGame {
         if !self.puz_shown && !self.puz_solved.contains(&pid) {
             self.puz_solved.insert(pid);
             self.puz_save_progress();
+            self.b.earn(3, 0); // Skin-Shop: neues Raetsel
             self.b.ach_event("chess_puzzles", Some(self.puz_solved.len() as i64));
         }
         self.b.play_sound("win");

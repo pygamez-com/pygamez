@@ -31,6 +31,50 @@
   const PIECE_COLORS = ["I", "O", "T", "S", "Z", "J", "L"].map((k) => COLORS[k]);
   const COL_P1 = COLORS.S;
   const COL_P2 = COLORS.I;
+  // Skin-Shop (skins.py "tetris"): "cols" = Farben von I O T S Z J L.
+  const SKIN_KINDS = "IOTSZJL";
+
+  /**
+   * Zeichnet einen Block (Zellgröße c) im Stil eines Skins auf g - wie
+   * tetris.skin_block. "bevel" = bisheriger 3D-Block, "flat" = flache Kachel
+   * (auch UI v1), "glass" = Glas mit Lichtkante, "pixel" = eckiger Pixel-Block.
+   */
+  function skinBlock(g, base, c, look) {
+    const s = c - 1;
+    const fl = Math.floor;
+    const rgbaA = (col, a) => [col[0], col[1], col[2], Math.max(0, Math.min(255, Math.trunc(a)))];
+    if (look === "flat") {
+      draw.rect(g, base, [0, 0, s, s], 0, fl(c / 9));
+      draw.rect(g, base.map((v) => fl(v * 0.7)), [0, 0, s, s], 1, fl(c / 9));
+    } else if (look === "glass") {
+      const rad = Math.max(1, fl(c / 8));
+      draw.rect(g, rgbaA(ui.mix(base, [0, 0, 0], 0.2), 230), [0, 0, s, s], 0, rad);
+      draw.rect(g, rgbaA(ui.mix(base, [255, 255, 255], 0.3), 235), [1, 1, s - 2, fl(s / 2)], 0, rad);
+      draw.rect(g, rgbaA(ui.mix(base, [255, 255, 255], 0.6), 255), [0, 0, s, s], 1, rad);
+      draw.line(g, [255, 255, 255, 170], [rad + 1, 2], [s - rad - 2, 2], 1);
+    } else if (look === "pixel") {
+      draw.rect(g, base.map((v) => fl(v * 0.5)), [0, 0, s, s]);
+      draw.rect(g, base, [1, 1, s - 2, s - 2]);
+      const q = Math.max(2, fl(c / 4));
+      draw.rect(g, ui.mix(base, [255, 255, 255], 0.45), [2, 2, q, q]);
+      draw.rect(g, ui.mix(base, [0, 0, 0], 0.25), [s - 1 - q, s - 1 - q, q - 1, q - 1]);
+    } else {
+      const bev = Math.max(2, fl(c / 6));
+      const light = ui.mix(base, [255, 255, 255], 0.42);
+      const dark = base.map((v) => fl(v * 0.58));
+      const face = ui.mix(base, [255, 255, 255], 0.06);
+      draw.rect(g, dark, [0, 0, s, s], 0, Math.max(1, fl(c / 10)));
+      draw.polygon(g, light, [[0, 0], [s - 1, 0], [s - bev, bev], [bev, bev], [bev, s - bev], [0, s - 1]]);
+      draw.rect(g, face, [bev, bev, s - 2 * bev, s - 2 * bev]);
+      draw.rect(g, [255, 255, 255, 80], [bev + 1, bev + 1, Math.max(1, fl((s - 2 * bev) / 2)), Math.max(1, fl(bev / 2) + 1)]);
+    }
+  }
+
+  // Shop-Vorschau: ein kleiner Stapel (Art, Spalte, Zeile) im 6x3-Raster.
+  const PREVIEW_CELLS = [["I", 0, 2], ["I", 1, 2], ["I", 2, 2], ["I", 3, 2],
+    ["O", 4, 1], ["O", 5, 1], ["O", 4, 2], ["O", 5, 2],
+    ["T", 1, 1], ["T", 2, 1], ["T", 3, 1], ["T", 2, 0],
+    ["L", 0, 1], ["L", 0, 0], ["S", 4, 0], ["S", 5, 0]];
   const COL_B2B = [255, 206, 92];
   const COL_PC = [255, 236, 150];
 
@@ -690,6 +734,8 @@
       f.flashT = 0;
       const lines = info.lines;
       if (human || lines) this.playSound(lines ? "line" : "lock");
+      // Skin-Shop: 1 Kristall je Zeile, Tetris +4, T-Spin +3.
+      if (human && lines) this.earn(lines + (lines === 4 ? 4 : 0) + (info.spin ? 3 : 0));
       if (lines) {
         f.clearT = 0;
         f.clearRows = info.rows.map((r, k) => [r, info.cleared[k]]);
@@ -706,7 +752,7 @@
           if (r < BUFFER) continue;
           const y = field.y + (r - BUFFER) * c + c / 2;
           row.forEach((kind, x) => {
-            const col = COLORS[kind || "G"] || COLORS.G;
+            const col = this.kcol(kind || "G", i);
             for (let n = 0; n < (human ? 2 : 1); n++) this.particle(field.x + x * c + c / 2, y, col, c);
           });
         }
@@ -833,6 +879,7 @@
         this.rumble(260);
         if (winner !== null) {
           this.best.vs[this.aiLevel][winner === 0 ? 0 : 1]++;
+          if (winner === 0) this.earn(5 * (Math.trunc(Number(this.aiLevel)) + 1)); // Skin-Shop
           this.saveBest();
           this.reportResult(winner === 0);
           this.confetti(winner);
@@ -960,6 +1007,7 @@
       this.replay = this.rec.result({
         title, sub: this.recSub(), score: this.boards[0].score,
         time: Math.round(this.elapsed * 100) / 100,
+        sk: this.replaySkinIds(),
       });
       this.rec = null;
     }
@@ -1196,34 +1244,56 @@
       return Math.max(1, (PG.app && PG.app.pixelScale) || 1);
     }
 
+    /** Identitätsfarbe eines Steins im Skin des Sitzplatzes. */
+    kcol(kind, seat = 0) {
+      const sk = this.skin(seat);
+      if (sk && sk.cols && SKIN_KINDS.indexOf(kind) >= 0) return sk.cols[SKIN_KINDS.indexOf(kind)];
+      return COLORS[kind] || COLORS.G;
+    }
+
+    kstyle(seat = 0) {
+      const sk = this.skin(seat);
+      return (sk && sk.style) || "bevel";
+    }
+
+    /** Shop-Vorschau: ein kleiner Stapel in Farben und Stil des Skins. */
+    static skinPreview(ctx, rect, p, anim) {
+      const c = Math.max(6, Math.trunc(Math.min(rect.w / 6.6, rect.h / 3.3)));
+      const ox = rect.centerx - 3 * c;
+      const oy = rect.centery - Math.floor((3 * c) / 2);
+      let look = p.style || "bevel";
+      if (look === "bevel" && ui.fx("style") === "v1") look = "flat";
+      for (const [kind, x, y] of PREVIEW_CELLS) {
+        ctx.save();
+        ctx.translate(ox + x * c, oy + y * c);
+        skinBlock(ctx, p.cols[SKIN_KINDS.indexOf(kind)], c, c >= 9 ? look : "flat");
+        ctx.restore();
+      }
+    }
+
     /** Gecachter Block (Identitätsfarbe) als Offscreen-Canvas in Zellgröße c. */
-    sprite(kind, c, style = "block") {
+    sprite(kind, c, style = "block", seat = 0) {
       const ps = this.pixelScale();
       const flat = ui.fx("style") === "v1";
-      const key = kind + "|" + c + "|" + style + "|" + flat + "|" + ps;
+      const look = this.kstyle(seat);
+      const key = kind + "|" + c + "|" + style + "|" + flat + "|" + ps + "|" + this.skinId(seat);
       let cv = this.sprites.get(key);
       if (cv) return cv;
       if (this.sprites.size > 400) this.sprites.clear();
       cv = ui.makeCanvas(Math.ceil(c * ps), Math.ceil(c * ps));
       const g = cv.getContext("2d");
       g.scale(ps, ps);
-      const base = COLORS[kind] || COLORS.G;
+      const base = this.kcol(kind, seat);
       const s = c - 1;
-      if (style === "ghost") {
+      if (style === "block" && kind !== "G" && kind !== "X" && look !== "bevel" && c >= 9) {
+        skinBlock(g, base, c, look);
+      } else if (style === "ghost") {
         draw.rect(g, rgba(base, 50), [1, 1, s - 1, s - 1], 0, Math.max(1, Math.floor(c / 7)));
         draw.rect(g, rgba(base, 190), [1, 1, s - 1, s - 1], Math.max(1, Math.floor(c / 12)), Math.max(1, Math.floor(c / 7)));
       } else if (flat || c < 9) {
-        draw.rect(g, base, [0, 0, s, s], 0, Math.floor(c / 9));
-        draw.rect(g, base.map((v) => Math.floor(v * 0.7)), [0, 0, s, s], 1, Math.floor(c / 9));
+        skinBlock(g, base, c, "flat");
       } else {
-        const bev = Math.max(2, Math.floor(c / 6));
-        const light = ui.mix(base, [255, 255, 255], 0.42);
-        const dark = base.map((v) => Math.floor(v * 0.58));
-        const face = ui.mix(base, [255, 255, 255], 0.06);
-        draw.rect(g, dark, [0, 0, s, s], 0, Math.max(1, Math.floor(c / 10)));
-        draw.polygon(g, light, [[0, 0], [s - 1, 0], [s - bev, bev], [bev, bev], [bev, s - bev], [0, s - 1]]);
-        draw.rect(g, face, [bev, bev, s - 2 * bev, s - 2 * bev]);
-        draw.rect(g, [255, 255, 255, 80], [bev + 1, bev + 1, Math.max(1, Math.floor((s - 2 * bev) / 2)), Math.max(1, Math.floor(bev / 2) + 1)]);
+        skinBlock(g, base, c, "bevel");
       }
       cv.logical = c;
       this.sprites.set(key, cv);
@@ -1235,12 +1305,12 @@
     }
 
     /** Stein in Spawn-Lage, zentriert um (cx, cy). */
-    drawPiece(ctx, kind, mc, cx, cy, alpha = 1) {
+    drawPiece(ctx, kind, mc, cx, cy, alpha = 1, seat = 0) {
       const sh = core.SHAPES[kind][0];
       const w = (sh.maxx - sh.minx + 1) * mc;
       const h = (sh.maxy - sh.miny + 1) * mc;
       const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2);
-      const spr = this.sprite(alpha >= 1 ? kind : "X", mc);
+      const spr = this.sprite(alpha >= 1 ? kind : "X", mc, "block", seat);
       ctx.save();
       ctx.globalAlpha = alpha;
       for (const [x, y] of sh.cells) this.blitSprite(ctx, spr, x0 + (x - sh.minx) * mc, y0 + (y - sh.miny) * mc);
@@ -1350,7 +1420,7 @@
         const py = rect.y + (y - BUFFER) * c + dy;
         const row = b.cells[y];
         for (let x = 0; x < COLS; x++) {
-          if (row[x] !== null) this.blitSprite(ctx, this.sprite(gray ? "X" : row[x], c), rect.x + x * c, py);
+          if (row[x] !== null) this.blitSprite(ctx, this.sprite(gray ? "X" : row[x], c, "block", i), rect.x + x * c, py);
         }
       }
 
@@ -1365,7 +1435,7 @@
 
       if (f.trail && f.trailT < 0.2) {
         const [cols, kind] = f.trail;
-        const col = COLORS[kind] || COLORS.G;
+        const col = this.kcol(kind, i);
         const a = 1 - f.trailT / 0.2;
         for (const [x, [top, bot]] of cols) {
           const y0 = Math.max(top, BUFFER) - BUFFER;
@@ -1384,13 +1454,13 @@
         if (this.ghost) {
           const gy = b.ghostY();
           if (gy !== b.y) {
-            const spr = this.sprite(b.kind, c, "ghost");
+            const spr = this.sprite(b.kind, c, "ghost", i);
             for (const [x, y] of b.cellsOf(b.kind, b.rot, b.x, gy)) {
               if (y >= BUFFER) this.blitSprite(ctx, spr, rect.x + x * c, rect.y + (y - BUFFER) * c);
             }
           }
         }
-        const spr = this.sprite(b.kind, c);
+        const spr = this.sprite(b.kind, c, "block", i);
         const dim = b.grounded() ? Math.min(1, b.lockTimer / core.LOCK_DELAY) : 0;
         for (const [x, y] of b.cellsOf()) {
           if (y < BUFFER - 2) continue;
@@ -1428,7 +1498,7 @@
       const y = this.label(ctx, t("tetris.hud.hold"), r, r.y + Math.floor(L.pad / 2) + 1);
       if (b.holdKind) {
         const areaTop = y + 2;
-        this.drawPiece(ctx, b.holdKind, L.mini, r.centerx, areaTop + (r.bottom - areaTop) / 2, b.holdUsed ? 0.47 : 1);
+        this.drawPiece(ctx, b.holdKind, L.mini, r.centerx, areaTop + (r.bottom - areaTop) / 2, b.holdUsed ? 0.47 : 1, i);
       }
     }
 
@@ -1443,7 +1513,7 @@
       kinds.forEach((kind, k) => {
         const mc = k === 0 ? L.mini : L.mini2;
         const cy = k === 0 ? y + slot1 / 2 : y + slot1 + Math.floor(rest * (k - 0.5));
-        this.drawPiece(ctx, kind, mc, r.centerx, cy);
+        this.drawPiece(ctx, kind, mc, r.centerx, cy, 1, i);
       });
     }
 

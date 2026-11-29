@@ -8,7 +8,171 @@
 
 use std::f64::consts::{PI, TAU};
 
+use pgz_core::skins::Skin;
 use pgz_engine::prelude::*;
+
+// Skin-Shop: 1 Stein je 10 zerstoerten Steinen, Goldstein +3, Level +5.
+const EARN_BRICKS: i64 = 10;
+const EARN_GOLD: i64 = 3;
+const EARN_LEVEL: i64 = 5;
+
+/// `colorsys.hsv_to_rgb(h, s, v)` - Zeile fuer Zeile aus CPython.
+fn hsv_to_rgb(h: f64, s: f64, v: f64) -> (f64, f64, f64) {
+    if s == 0.0 {
+        return (v, v, v);
+    }
+    let i = (h * 6.0) as i64;
+    let f = (h * 6.0) - i as f64;
+    let p = v * (1.0 - s);
+    let q = v * (1.0 - s * f);
+    let t = v * (1.0 - s * (1.0 - f));
+    match py::pmod(i, 6) {
+        0 => (v, t, p),
+        1 => (q, v, p),
+        2 => (p, v, t),
+        3 => (p, q, v),
+        4 => (t, p, v),
+        _ => (v, p, q),
+    }
+}
+
+/// `_hsv(h, s, v)`
+fn hsv(h: f64, s: f64, v: f64) -> (i32, i32, i32) {
+    let (r, g, b) = hsv_to_rgb(py::fpmod(h, 1.0), s, v);
+    ((r * 255.0) as i32, (g * 255.0) as i32, (b * 255.0) as i32)
+}
+
+/// `_lerp(a, b, f)`
+fn lerp3(a: (i32, i32, i32), b: (i32, i32, i32), f: f64) -> (i32, i32, i32) {
+    let k = |x: i32, y: i32| (x as f64 + (y - x) as f64 * f) as i32;
+    (k(a.0, b.0), k(a.1, b.1), k(a.2, b.2))
+}
+
+fn c3(c: Color) -> (i32, i32, i32) {
+    (c.r as i32, c.g as i32, c.b as i32)
+}
+
+/// `draw_paddle(s, rect, sk, anim, fill_default, edge_default, sticky)` -
+/// Schlaeger eines Skins (skins.py "breakout").
+///
+/// fill/edge None = bisherige Theme-Farben; pat: plain / wood / metal / neon /
+/// laser / lava / rainbow / gold. sticky (Klebrig-Power-up) faerbt gruenlich.
+fn draw_paddle_skin(s: &mut Surface, rect: Rect, sk: Skin, anim: f64, fill_default: Color, edge_default: Color, sticky: bool) {
+    let pat = sk.text("pat", "plain");
+    let fill = sk.rgb("fill").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(c3(fill_default));
+    let edge = sk.rgb("edge").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(c3(edge_default));
+    let rad = 8.min(py::fdiv32(rect.h, 2));
+    let klebrig = (150, 240, 160);
+    if pat == "plain" {
+        draw::rect_r(s, if sticky { klebrig } else { fill }, rect, 0, rad);
+        draw::rect_r(s, edge, rect, 2, rad);
+        return;
+    }
+    let (w, h) = (1.max(rect.w), 1.max(rect.h));
+    let (wf, hf) = (w as f64, h as f64);
+    let mut surf = pg::surface_alpha(w, h);
+    surf.fill_c(rgba(fill.0, fill.1, fill.2, 255));
+    match pat {
+        "wood" => {
+            let dark = lerp3(fill, edge, 0.7);
+            for k in 1..4 {
+                let y0 = hf * k as f64 / 4.0;
+                let pts: Vec<(f64, f64)> = (0..w + 6)
+                    .step_by(6)
+                    .map(|x| (x as f64, y0 + (x as f64 * 0.09 + k as f64 * 1.7).sin() * hf * 0.08))
+                    .collect();
+                if pts.len() > 1 {
+                    draw::lines(&mut surf, dark, false, &pts, 1);
+                }
+            }
+            for kx in [0.27, 0.71] {
+                draw::ellipse(&mut surf, dark, ((wf * kx) as i32, (hf * 0.3) as i32, 4.max(h / 2), 3.max(h / 3)), 1);
+            }
+        }
+        "metal" => {
+            let hi = lerp3(fill, (255, 255, 255), 0.45);
+            let lo = lerp3(fill, (0, 0, 0), 0.35);
+            for y in 0..h {
+                draw::line(&mut surf, lerp3(hi, lo, y as f64 / 1.max(h - 1) as f64), (0, y), (w, y), 1);
+            }
+            let r = 1.max(h / 6);
+            for x in [h / 2, w - h / 2] {
+                draw::circle(&mut surf, lerp3(fill, (40, 40, 50), 0.6), (x, h / 2), r, 0);
+                draw::circle(&mut surf, (250, 250, 255), (x - 1, h / 2 - 1), 1.max(r / 2), 0);
+            }
+        }
+        "neon" => {
+            let p = 0.65 + 0.35 * (anim * 5.0).sin();
+            let c = lerp3(fill, edge, 0.25 * p);
+            surf.fill_c(rgba(c.0, c.1, c.2, 255));
+            draw::line(&mut surf, lerp3(fill, edge, p), (h / 2, h / 2), (w - h / 2, h / 2), 1.max(h / 8));
+        }
+        "laser" => {
+            let core = (255, 245, 245);
+            draw::rect(&mut surf, lerp3(fill, core, 0.25), (0, h / 3, w, 1.max(h / 3)), 0);
+            let x = py::fpmod(anim * 160.0, (w + 40) as f64) as i32 - 20;
+            draw::rect(&mut surf, core, (x, h / 3, 16, 1.max(h / 3)), 0);
+        }
+        "lava" => {
+            let mut rnd = py::Random::new(3);
+            for _ in 0..7 {
+                let bx = rnd.uniform(0.0, wf);
+                let sp = rnd.uniform(0.6, 1.4);
+                let by = hf * (0.5 + 0.35 * (anim * sp * 2.0 + bx).sin());
+                let r = 2.max((hf * rnd.uniform(0.18, 0.32)) as i32);
+                draw::circle(&mut surf, edge, (bx as i32, by as i32), r, 0);
+            }
+            draw::line(&mut surf, (120, 30, 10), (0, h - 2), (w, h - 2), 2);
+        }
+        "rainbow" => {
+            let n = 12;
+            for i in 0..n {
+                let (x0, x1) = (w * i / n, w * (i + 1) / n);
+                draw::rect(&mut surf, hsv(i as f64 / n as f64 + anim * 0.25, 0.65, 1.0), (x0, 0, x1 - x0 + 1, h), 0);
+            }
+        }
+        "gold" => {
+            for y in 0..h {
+                let f = (y as f64 / 1.max(h - 1) as f64 - 0.35).abs();
+                draw::line(&mut surf, lerp3(edge, fill, 1f64.min(f * 1.8)), (0, y), (w, y), 1);
+            }
+            let x = py::fpmod(anim * 120.0, (w + 60) as f64) as i32 - 30;
+            draw::polygon(&mut surf, rgba(255, 252, 230, 170), &[(x, 0), (x + 10, 0), (x + 10 - h, h), (x - h, h)], 0);
+        }
+        _ => {}
+    }
+    if sticky {
+        let mut tint = pg::surface_alpha(w, h);
+        tint.fill_c(rgba(150, 240, 160, 120));
+        surf.bl(&tint, (0, 0));
+    }
+    // auf die Abrundung zuschneiden
+    let mut mask = pg::surface_alpha(w, h);
+    draw::rect_r(&mut mask, rgba(255, 255, 255, 255), (0, 0, w, h), 0, rad);
+    surf.bl_flags(&mask, (0, 0), BLEND_RGBA_MIN);
+    if pat == "neon" {
+        let mut glow = pg::surface_alpha(w + 12, h + 12);
+        let a = (70.0 + 50.0 * (anim * 5.0).sin()) as i32;
+        draw::rect_r(&mut glow, rgba(edge.0, edge.1, edge.2, 20.max(a)), (0, 0, w + 12, h + 12), 0, rad + 6);
+        s.bl(&glow, (rect.x - 6, rect.y - 6));
+    }
+    s.bl(&surf, (rect.x, rect.y));
+    draw::rect_r(s, if sticky { klebrig } else { edge }, rect, 2, rad);
+}
+
+/// `BreakoutGame.skin_preview(s, rect, sk, anim)` - der Schlaeger mit einem
+/// huepfenden Ball darueber.
+pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, anim: f64) {
+    let pw = (rect.w as f64 * 0.78) as i32;
+    let ph = 8.max(PADDLE_H.min((rect.h as f64 * 0.2) as i32));
+    let pr = Rect::new(0, 0, pw, ph).center_at((rect.centerx(), rect.centery() + (rect.h as f64 * 0.2) as i32));
+    draw_paddle_skin(s, pr, sk, anim, ui::pal().text, ui::game_color("BreakoutGame"), false);
+    let br = 3.max(BALL_R.min(py::fdiv32(ph, 2)));
+    let by = pr.top() - br - 2 - ((anim * 3.0).sin().abs() * rect.h as f64 * 0.3) as i32;
+    let bx = rect.centerx() + ((anim * 1.3).sin() * pw as f64 * 0.25) as i32;
+    draw::circle(s, BALL_COLORS[0], (bx, by), br, 0);
+    draw::circle(s, (255, 255, 255), (bx - 1, by - 1), 1.max(br / 4), 0);
+}
 
 const STR_COLORS: [(i32, i32, i32); 3] = [(120, 205, 120), (235, 185, 80), (230, 95, 95)];
 
@@ -255,6 +419,8 @@ pub struct BreakoutGame {
     won: bool,
     combo: i32,
     mult: i32,
+    /// Skin-Shop: zerstoerte Steine dieses Laufs (`_earn_bricks`).
+    earn_bricks: i64,
     level_def: LevelDef,
     bricks: Vec<Brick>,
     next_id: u32,
@@ -305,6 +471,7 @@ impl BreakoutGame {
             won: false,
             combo: 0,
             mult: 1,
+            earn_bricks: 0,
             level_def: LEVEL_DEFS[0],
             bricks: Vec::new(),
             next_id: 0,
@@ -509,6 +676,7 @@ impl BreakoutGame {
         self.b.game_over = false;
         self.combo = 0;
         self.mult = 1;
+        self.earn_bricks = 0;
         self.state = State::Play;
         self.load_level();
     }
@@ -707,6 +875,14 @@ impl BreakoutGame {
 
     fn pop_brick(&mut self, brick: &Brick, chain: bool) {
         self.combo += 1;
+        // Skin-Shop: 1 Stein je 10 zerstoerten Steinen, Goldstein extra
+        self.earn_bricks += 1;
+        if self.earn_bricks % EARN_BRICKS == 0 {
+            self.b.earn(1, 0);
+        }
+        if brick.kind == Kind2::Gold {
+            self.b.earn(EARN_GOLD, 0);
+        }
         self.mult = 8.min(1 + self.combo / 4);
         let (base, col) = match brick.kind {
             Kind2::Gold => (60, (255, 215, 90)),
@@ -899,9 +1075,8 @@ impl BreakoutGame {
     fn draw_paddle(&self, s: &mut Surface) {
         let p = ui::pal();
         let rect = Rect::new(self.paddle_x as i32, self.paddle_y, self.paddle_w, PADDLE_H);
-        let base = if self.fx[STICKY] > 0.0 { rgb(150, 240, 160) } else { p.text };
-        draw::rect_r(s, base, rect, 0, 8);
-        draw::rect_r(s, self.b.accent, rect, 2, 8);
+        // fill None = ui.TEXT (hell im Dark-, dunkel im Light-Theme), edge None = Akzent
+        draw_paddle_skin(s, rect, self.b.skin(0), self.anim_t, p.text, self.b.accent, self.fx[STICKY] > 0.0);
         if self.fx[LASER] > 0.0 {
             for gx in [rect.x + 8, rect.right() - 8] {
                 draw::rect_r(s, rgb(255, 90, 90), Rect::new(gx - 3, rect.y - 8, 6, 8), 0, 2);
@@ -1294,6 +1469,7 @@ impl Game for BreakoutGame {
             return;
         }
         if !self.bricks.iter().any(|b| b.breakable()) {
+            self.b.earn(EARN_LEVEL, 0); // Skin-Shop: Level geschafft
             if self.level_index + 1 < NUM_LEVELS {
                 self.level_index += 1;
                 self.b.play_sound("point");

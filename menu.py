@@ -109,13 +109,19 @@ class PreGameScreen(_Screen):
                 self.buttons.append((t("pregame.multi"),
                                      lambda: self._start("multi")))
         self.buttons.append((t("pregame.options"), self._open_options))
+        # Skin-Shop (eigene Währung je Spiel, siehe skins.py)
+        import skins
+        if skins.has_shop(self.game_cls.highscore_key):
+            self.buttons.append((t("pregame.shop"), self._open_shop))
+            self._UTIL = 5
         self.buttons.append((t("pregame.matches"), self._open_matches))
         self.buttons.append((t("pregame.lamawiki"), self._open_lamawiki))
         self.buttons.append((t("pregame.back"), self.app.back_to_menu))
 
         self._layout_buttons()
 
-    # Anzahl der Knöpfe unter den Modi (Optionen, Matches, Wiki, Zurück).
+    # Anzahl der Knöpfe unter den Modi (Optionen, Matches, Wiki, Zurück) -
+    # bei Spielen mit Skin-Shop kommt "Shop" dazu (dann 5).
     _UTIL = 4
 
     def _layout_buttons(self):
@@ -161,12 +167,20 @@ class PreGameScreen(_Screen):
         for j in range(self._UTIL):
             self.rects.append(pygame.Rect(x + j * (cell + gap), row_y, cell, bh))
         self.row_start = n_modes
-        # Vier Knöpfe nebeneinander: passt "Optionen / Steuerung" selbst in
-        # der kleinsten Schrift nicht, steht dort die Kurzform.
+        # Vier (mit Shop fünf) Knöpfe nebeneinander: passt ein langer Text
+        # ("Optionen / Steuerung", "Zurück zum Menü") selbst in der kleinsten
+        # Schrift nicht, steht dort die Kurzform.
+        short = ((self._open_options, "pregame.options_short"),
+                 (self._open_lamawiki, "pregame.lamawiki_short"),
+                 (self.app.back_to_menu, "pregame.back_short"))
         for j in range(self.row_start, n):
             label, cb = self.buttons[j]
-            if cb == self._open_options and ui.font(11).size(label)[0] > self.rects[j].w - 8:
-                self.buttons[j] = (t("pregame.options_short"), cb)
+            if ui.font(11).size(label)[0] <= self.rects[j].w - 8:
+                continue
+            for fn, key in short:
+                if cb == fn:
+                    self.buttons[j] = (t(key), cb)
+                    break
 
     def _button_font(self, i):
         """Schrift je Knopf: in der schmalen Reihe so klein wie nötig."""
@@ -203,6 +217,13 @@ class PreGameScreen(_Screen):
         opts = OptionsScreen(self.surface, self.width, self.height, self.app,
                              on_close=self._reopen)
         self.app.show_screen(opts)
+
+    def _open_shop(self):
+        """Skin-Shop dieses Spiels (eigene Währung, siehe skins.py)."""
+        from skinshop import ShopScreen
+        self.app.show_screen(ShopScreen(self.surface, self.width, self.height,
+                                        self.app, self.game_cls,
+                                        on_close=self._reopen))
 
     def _open_matches(self):
         """Match-Historie dieses Spiels (Letzte Matches / Alle Matches)."""

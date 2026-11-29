@@ -33,7 +33,88 @@
   };
 
   // Skins = Körperfarbe des Dinos (Tag / Nacht wird davon leicht abgeleitet).
-  const SKINS = [[94, 106, 122], [86, 200, 130], [240, 150, 70], [110, 160, 240]];
+  // Skins kommen aus dem Skin-Shop (skins.js, "trex"): Körperfarbe des Dinos
+  // (Tag / Nacht wird davon leicht abgeleitet) + Zubehör. Die vier alten
+  // Farben sind gratis; die frühere Einstellung trex.skin (Index in diese
+  // Liste) wird einmalig übernommen.
+  const LEGACY_SKINS = ["grey", "green", "orange", "blue"];
+
+  /** Zeichnet den Dino in Rechteck r (u = Maßstab, f = Bein-Phase) - wie TRexRunnerGame._paint_dino. */
+  function paintDino(ctx, r, u, body, acc, f, ducking) {
+    const dark = body.map((c) => I(c * 0.6));
+    if (ducking) {
+      // Geduckt: langgestreckter Körper
+      draw.rect(ctx, body, r, 0, I(6 * u));
+      const eye = [r.right - I(8 * u), r.y + I(7 * u)];
+      draw.circle(ctx, [250, 250, 250], eye, Math.max(2, I(3 * u)));
+      draw.circle(ctx, [20, 20, 20], eye, Math.max(1, I(1.5 * u)));
+      // Beinchen
+      for (let i = 0; i < 2; i++) {
+        const lx = r.x + I((10 + i * 22) * u);
+        const ly = r.bottom;
+        const dh = I(((i + f) % 2 ? 6 : 3) * u);
+        draw.rect(ctx, dark, [lx, ly, I(5 * u), dh]);
+      }
+      const head = new PG.Rect(r.right - I(16 * u), r.y, I(16 * u), I(12 * u));
+      paintAcc(ctx, head, r, u, acc, dark, true);
+      return;
+    }
+    // Stehend/Springend: Körper + Kopf + Schwanz
+    const head = new PG.Rect(r.right - I(20 * u), r.y, I(20 * u), I(18 * u));
+    draw.rect(ctx, body, [r.x + I(6 * u), r.y + I(10 * u), r.w - I(10 * u), r.h - I(18 * u)], 0, I(5 * u));
+    draw.rect(ctx, body, head, 0, I(4 * u));
+    // Schwanz
+    draw.polygon(ctx, body, [
+      [r.x + I(6 * u), r.y + I(14 * u)],
+      [r.x - I(8 * u), r.y + I(8 * u)],
+      [r.x + I(6 * u), r.y + I(24 * u)],
+    ]);
+    // Auge
+    const eye = [head.right - I(6 * u), head.y + I(6 * u)];
+    draw.circle(ctx, [250, 250, 250], eye, Math.max(2, I(3 * u)));
+    draw.circle(ctx, [20, 20, 20], eye, Math.max(1, I(1.5 * u)));
+    // Beine
+    for (let i = 0; i < 2; i++) {
+      const lx = r.x + I((10 + i * 14) * u);
+      const ly = r.bottom - I(10 * u);
+      const dh = I(((i + f) % 2 ? 10 : 5) * u);
+      draw.rect(ctx, dark, [lx, ly, I(6 * u), dh]);
+    }
+    paintAcc(ctx, head, r, u, acc, dark, false);
+  }
+
+  /** Zubehör: Schleife, Kappe, Knochen-Zeichnung oder Krone. */
+  function paintAcc(ctx, head, r, u, acc, dark, ducking) {
+    if (acc === "bow") {
+      const cx = head.x + I(5 * u), cy = head.y + I(1 * u);
+      draw.polygon(ctx, [255, 70, 150], [[cx, cy], [cx - I(6 * u), cy - I(4 * u)], [cx - I(6 * u), cy + I(4 * u)]]);
+      draw.polygon(ctx, [255, 70, 150], [[cx, cy], [cx + I(6 * u), cy - I(4 * u)], [cx + I(6 * u), cy + I(4 * u)]]);
+      draw.circle(ctx, [255, 190, 220], [cx, cy], Math.max(1, I(2 * u)));
+    } else if (acc === "cap") {
+      const cap = new PG.Rect(head.x + I(1 * u), head.y - I(5 * u), head.w - I(4 * u), I(7 * u));
+      draw.rect(ctx, [60, 40, 120], cap, 0, I(3 * u));
+      draw.rect(ctx, [60, 40, 120], [cap.right - I(2 * u), cap.bottom - I(3 * u), I(8 * u), I(3 * u)]);
+      draw.circle(ctx, [255, 220, 90], [cap.centerx, cap.y + I(2 * u)], Math.max(1, I(1.5 * u)));
+    } else if (acc === "bones") {
+      let xs, y0, y1;
+      if (ducking) {
+        xs = [8, 16, 24, 32].map((k) => r.x + I(k * u));
+        y0 = r.y + I(4 * u);
+        y1 = r.bottom - I(4 * u);
+      } else {
+        xs = [12, 18, 24].map((k) => r.x + I(k * u));
+        y0 = r.y + I(14 * u);
+        y1 = r.bottom - I(14 * u);
+      }
+      for (const x of xs) draw.line(ctx, dark, [x, y0], [x, y1], Math.max(1, I(2 * u)));
+    } else if (acc === "crown") {
+      const cx = head.centerx - I(1 * u), by = head.y + I(1 * u);
+      const pts = [[cx - I(7 * u), by], [cx - I(7 * u), by - I(7 * u)], [cx - I(3 * u), by - I(3 * u)],
+        [cx, by - I(8 * u)], [cx + I(3 * u), by - I(3 * u)], [cx + I(7 * u), by - I(7 * u)], [cx + I(7 * u), by]];
+      draw.polygon(ctx, [255, 214, 70], pts);
+      draw.polygon(ctx, [170, 120, 20], pts, Math.max(1, I(u)));
+    }
+  }
 
   const DIFFS = ["chill", "normal", "hardcore"];
   // [Start-Tempo, Beschleunigung px/s^2, Vogel-ab-Score] - jeweils Design-Einheiten.
@@ -51,6 +132,32 @@
   const pad5 = (n) => String(n).padStart(5, "0");
 
   class TRexRunnerGame extends PG.Game {
+    // ===================================================== Skins
+    /** Übernimmt die alte Skin-Einstellung (0-3) einmalig in den Shop. */
+    static migrateSkin(tr) {
+      if (!PG.skins || PG.skins.hasEntry("trex")) return;
+      let idx = Math.trunc(Number(tr.skin));
+      if (!Number.isFinite(idx)) idx = 1;
+      PG.skins.select("trex", LEGACY_SKINS[Math.max(0, Math.min(3, idx))]);
+    }
+
+    /** Taste C: zum nächsten eigenen Skin wechseln. */
+    cycleSkin() {
+      const own = PG.skins.owned("trex");
+      const cur = PG.skins.selected("trex");
+      const i = own.indexOf(cur);
+      PG.skins.select("trex", i >= 0 ? own[(i + 1) % own.length] : own[0]);
+      this._skinCache = null;
+    }
+
+    /** Shop-Vorschau: der stehende Dino mit Zubehör. */
+    static skinPreview(ctx, rect, p, anim) {
+      const u = Math.min(rect.w / 64.0, rect.h / 56.0);
+      const w = I(44 * u), h = I(46 * u);
+      const r = new PG.Rect(rect.centerx + I(4 * u) - Math.floor(w / 2), rect.centery + I(2 * u) - Math.floor(h / 2), w, h);
+      paintDino(ctx, r, u, p.body, p.acc || "none", 0, false);
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.gameOver = false;
@@ -58,7 +165,7 @@
 
       const tr = this.opts;
       this.diff = DIFFS.includes(tr.difficulty) ? tr.difficulty : "normal";
-      this.skin = Math.max(0, Math.min(SKINS.length - 1, Math.trunc(Number(tr.skin)) || 0));
+      TRexRunnerGame.migrateSkin(tr);
       this.nightOn = !!tr.night;
 
       this.makeFonts();
@@ -204,8 +311,7 @@
           this.saveSetting("night", this.nightOn);
           this.playSound("click");
         } else if (k === "c" || k === "C") {
-          this.skin = (this.skin + 1) % SKINS.length;
-          this.saveSetting("skin", this.skin);
+          this.cycleSkin();
           this.playSound("click");
         } else if (k === "space" || k === "Up" || k === "Return" || k === "w" || k === "W" || this.isAction(k, "action")) {
           this.state = RUN;
@@ -376,6 +482,7 @@
     die() {
       this.state = OVER;
       this.gameOver = true; // die App sichert den Highscore
+      this.earn(Math.floor(this.score / 100)); // Skin-Shop: 1 Knochen je 100 Punkte
       this.deadT = 0;
       this.ducking = false;
       if (this.score > this.best) this.best = this.score;
@@ -441,51 +548,16 @@
 
     drawDino(ctx) {
       const r = this.dinoRect();
-      let body = SKINS[this.skin];
+      const sk = this.skin().body ? this.skin() : { body: [86, 200, 130], acc: "none" };
+      let body = sk.body;
       if (this.night > 0.5) {
         // nachts leicht aufhellen
         body = body.map((c) => Math.min(255, I(c + 60 * (this.night - 0.5) * 2)));
       }
-      const dark = body.map((c) => I(c * 0.6));
-      const u = this.scale;
-      if (this.ducking && this.onGround) {
-        // Geduckt: langgestreckter Körper
-        draw.rect(ctx, body, r, 0, I(6 * u));
-        const eye = [r.right - I(8 * u), r.y + I(7 * u)];
-        draw.circle(ctx, [250, 250, 250], eye, Math.max(2, I(3 * u)));
-        draw.circle(ctx, [20, 20, 20], eye, Math.max(1, I(1.5 * u)));
-        // Beinchen
-        const f = I(this.runFrame) % 2;
-        for (let i = 0; i < 2; i++) {
-          const lx = r.x + I((10 + i * 22) * u);
-          const ly = r.bottom;
-          const dh = I(((i + f) % 2 ? 6 : 3) * u);
-          draw.rect(ctx, dark, [lx, ly, I(5 * u), dh]);
-        }
-        return;
-      }
-      // Stehend/Springend: Körper + Kopf + Schwanz
-      const head = new PG.Rect(r.right - I(20 * u), r.y, I(20 * u), I(18 * u));
-      draw.rect(ctx, body, [r.x + I(6 * u), r.y + I(10 * u), r.w - I(10 * u), r.h - I(18 * u)], 0, I(5 * u));
-      draw.rect(ctx, body, head, 0, I(4 * u));
-      // Schwanz
-      draw.polygon(ctx, body, [
-        [r.x + I(6 * u), r.y + I(14 * u)],
-        [r.x - I(8 * u), r.y + I(8 * u)],
-        [r.x + I(6 * u), r.y + I(24 * u)],
-      ]);
-      // Auge
-      const eye = [head.right - I(6 * u), head.y + I(6 * u)];
-      draw.circle(ctx, [250, 250, 250], eye, Math.max(2, I(3 * u)));
-      draw.circle(ctx, [20, 20, 20], eye, Math.max(1, I(1.5 * u)));
-      // Beine (laufen nur am Boden animiert)
-      const f = this.onGround && this.state === RUN ? I(this.runFrame) % 2 : 0;
-      for (let i = 0; i < 2; i++) {
-        const lx = r.x + I((10 + i * 14) * u);
-        const ly = r.bottom - I(10 * u);
-        const dh = I(((i + f) % 2 ? 10 : 5) * u);
-        draw.rect(ctx, dark, [lx, ly, I(6 * u), dh]);
-      }
+      const ducking = this.ducking && this.onGround;
+      // Beine laufen nur am Boden animiert (geduckt immer)
+      const f = ducking || (this.onGround && this.state === RUN) ? I(this.runFrame) % 2 : 0;
+      paintDino(ctx, r, this.scale, body, sk.acc || "none", f, ducking);
     }
 
     drawObstacles(ctx) {
@@ -543,7 +615,7 @@
       const opts = [
         "[1-3] " + t("trex.difficulty") + ": " + t("trex.diff." + this.diff),
         "[N] " + t("trex.night") + ": " + onoff,
-        "[C] " + t("trex.skin") + ": " + (this.skin + 1),
+        "[C] " + t("trex.skin") + ": " + t("skin.trex." + this.skinId()),
       ].join("  ·  ");
       ui.text(ctx, opts, cx, I(this.height * 0.52), this.tiny, this.pal("dim"), "center");
     }

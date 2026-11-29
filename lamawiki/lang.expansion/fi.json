@@ -383,6 +383,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Kauppa ja skinit",
+      "keywords": [
+        "kauppa",
+        "skinit",
+        "valuutta",
+        "osta",
+        "tyyli",
+        "ulkoasu",
+        "saldo"
+      ],
+      "sections": [
+        {
+          "h": "Yleiskatsaus",
+          "body": [
+            "14 pelillä on oma skinikauppansa ja oma valuuttansa - omenat Snakessa, luut T-Rex Runnerissa, sirpaleet Geometry Dashissa ja niin edelleen.",
+            "Valuuttaa ansaitaan vain sen omassa pelissä ja käytetään vain sen pelin kaupassa. Skinit muuttavat vain ulkoasua, eivät koskaan itse peliä.",
+            "Pelit, joissa on kauppa: Snake, Breakout, Tetris, Flappy Bird, 2048, Miinaharava, Tähtäysharjoittelija, T-Rex Runner, Tammi, Shakki, Biljardi, Minigolf, Bowling ja Geometry Dash."
+          ]
+        },
+        {
+          "h": "Ostaminen ja valinta",
+          "body": [
+            "Pelin aloitusnäytön Kauppa-painike avaa kaupan: ylhäällä kaikki 8 skiniä esikatseluineen, alhaalla saldosi ja Osta- tai Valitse-painike.",
+            "- Nuolet tai hiiri valitsevat, [Enter] ostaa tai valitsee, [Esc] palaa. Ostettu skini puetaan heti.",
+            "- Hinnat: 30, 60, 100, 150, 225, 325 ja 450. Ensimmäinen skini (vanha ulkoasu) on ilmainen, ja T-Rex Runnerissa myös neljä vanhaa väriä."
+          ]
+        },
+        {
+          "h": "Ansaitseminen",
+          "body": [
+            "Mistä saa kuinka paljon, kerrotaan kunkin pelin wikisivulla kohdassa Kauppa ja skinit - esimerkiksi 1 omena omenasta Snakessa, 1 kristalli riviltä Tetrisissä tai 3/8/20 lippua voitosta Miinaharavassa.",
+            "Ansiot hyvitetään kierroksen lopussa tai poistuttaessa; pelin päättyessä merkki näyttää, paljonko tuli lisää.",
+            "Moninpelissä jokainen profiili ansaitsee itselleen. Vieras ei ansaitse mitään ja pelaa oletusskinillä."
+          ]
+        },
+        {
+          "h": "Moninpeli, uusinnat ja tallennus",
+          "body": [
+            "Snake, Tetris, Minigolf ja Bowling näyttävät jokaiselle pelaajalle oman skinin; lauta- ja pöytäpelit näyttävät pelaajan 1 skinin.",
+            "Uusinnat näyttävät skinin, jolla ne tallennettiin - vanhemmat uusinnat oletuksen.",
+            "Saldo ja skinit kuuluvat profiiliin (mem.json, osio skins). Neljä saavutusta palkitsee keräilystä: Uusi tyyli, Muotitietoinen, Vaatekaappi ja Tyyli-ikoni."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Saavutukset, harvinaisuus ja taso",
@@ -544,6 +592,14 @@
             "- Kun läpikulku on käytössä, voit paeta reunan yli, kun jäät itsesi loukkuun.",
             "- Kilpailussa violetit omenat kannattavat parhaiten, kun sinulla on ylimääräistä pituutta panostettavaksi."
           ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: omenat - 1 jokaisesta syödystä omenasta, kultaomena 5; moninpelissä jokainen ansaitsee itselleen.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: käärmeen väri ja kuvio (raidat, sateenkaari, kulta), myös 3D-tilassa.",
+            "Kaksinpelissä kummallakin on oma skininsä. Jos pelaaja 2 on vieras tai käyttää samaa skiniä, hänen käärmeensä saa oman värin."
+          ]
         }
       ]
     },
@@ -695,6 +751,13 @@
             "- Pelaa pallo sivuseiniä pitkin tiiliblokin taakse - siellä ylhäällä se raivaa tilaa itsestään.",
             "- Kilpi torjuu täsmälleen yhden läpimurron: säästä se riskialttiisiin monipallovaiheisiin."
           ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: tiilet - 1 jokaisesta 10 rikotusta tiilestä, kultatiili +3, jokainen läpäisty taso +5.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: maila (puu, metalli, neon, laser, laava, sateenkaari, kulta)."
+          ]
         }
       ]
     },
@@ -781,6 +844,14 @@
             "- Käytä varastoa säästääksesi I-palan Tetrikseen tai siirtääksesi sopimattoman palan sivuun.",
             "- Versuksessa Back-to-Back kannattaa: kaksi Tetristä peräkkäin lähettää 4 + 5 riviä.",
             "- Saavutukset: Tetris! (4 riviä kerralla), Pyörähdys paikalleen (T-Spin Double), Puhtaaksi pyyhitty (Perfect Clear), Pikajuoksija (Sprintti 40 alle 2:00). Kaksinpelissä ei ole saavutuksia."
+          ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: kristallit - 1 per rivi, Tetris +4, T-spin +3; voitto tekoälyä vastaan 5 × (tekoälyn taso + 1).",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: seitsemän palikan värit ja palikkatyyli (kohokuvio, lasi, pikseli, tasainen).",
+            "Kaksinpelissä kummallakin näkyy oma skininsä; vieras pelaa oletuksella."
           ]
         }
       ]
@@ -930,6 +1001,13 @@
             "- Lyhyet, säännölliset napautukset pitävät lentoradan rauhallisempana kuin harvat pitkät.",
             "- Vaikeus määrittää raon koon ja nopeuden - rako kapenee pistemääräsi kasvaessa."
           ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: höyhenet - 1 jokaisesta 3 ohitetusta putkesta, jokainen kerätty kolikko +1, mitali lopussa: Pronssi 2, Hopea 4, Kulta 7, Platina 12.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: lintu (värit, raidat, kiilto, rusetti, aurinkolasit, kruunu)."
+          ]
         }
       ]
     },
@@ -1052,6 +1130,13 @@
             "- Liu'uta pääasiassa kahteen suuntaan - silloin lauta pysyy järjestyksessä.",
             "- Aikahaasteessa nopeus ratkaisee: yhdistä ajoissa ja pidä laatat koossa yhdessä nurkassa."
           ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: laatat - 1 jokaisesta 250 pisteestä (kumoaminen ei maksa kahdesti), pelin ensimmäinen 2048-laatta +20.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: laattojen värit 2048:aan asti ja lauta."
+          ]
         }
       ]
     },
@@ -1087,6 +1172,13 @@
           "body": [
             "- Aloita avointen alueiden reunan numeroista - siellä kuviot ovat yksiselitteisiä.",
             "- 1 kulmassa, jolla on vain yksi peitetty naapuri, on aina turvallinen lippu."
+          ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: liput - jokaisesta voitosta: Aloittelija 3, Keskitaso 8, Asiantuntija 20.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: ruudut ja numeroiden värit (retro, niitty, jää, laava ...)."
           ]
         }
       ]
@@ -1383,6 +1475,13 @@
             "- Pienet, rauhalliset hiiren liikkeet osuvat paremmin kuin hätäiset heilautukset - näkymä seuraa 1:1.",
             "- Matala herkkyys tarkkuuteen, korkeampi refleksiin ja liikkuviin kohteisiin.",
             "- Kaukaisilla kohteilla on pieni armonvara - pidä vakaana sen sijaan, että ylikorjaisit."
+          ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: renkaat - 1 jokaisesta 10 osumasta; +3 kierroksen lopussa, jos tarkkuus on vähintään 80 % ja laukauksia on 20 tai enemmän.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: tähtäin (risti, piste, ympyrä, T-muoto, avoin, rengas) ja sen väri."
           ]
         }
       ]
@@ -1886,6 +1985,14 @@
             "- Lyhyt napautus säästää korkeutta nopeisiin kaksoisesteisiin.",
             "- Törmäyksen jälkeen jatka heti painamalla [Enter]/[Space]."
           ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: luut - 1 jokaisesta juoksun 100 pisteestä.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: dinon väri ja asusteet (rusetti, lippalakki, luuranko, kruunu).",
+            "[C] aloitusnäytössä vaihtaa skiniesi välillä. Neljä vanhaa väriä (harmaa, vihreä, oranssi, sininen) ovat ilmaisia, ja aiemmin valittu väri säilyy."
+          ]
         }
       ]
     },
@@ -1927,6 +2034,13 @@
             "Yksinpeli tarjoaa kolme tekoälyn vahvuutta (minimax + alfa-beta), valitse ne asetuksissa näppäimillä [<]/[>].",
             "Ennätys laskee voittosi tekoälyä vastaan tässä istunnossa; moninpeliä ei pisteytetä.",
             "Pelin jälkeen: [Enter] uusi kierros, [S] takaisin asetuksiin."
+          ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: kruunut - voitto tekoälyä vastaan 5 × (taso + 1); kaksinpeli antaa molemmille 2.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: lauta ja nappulat."
           ]
         }
       ]
@@ -2059,6 +2173,13 @@
             "- Etsi tehtävissä ensin shakit, lyönnit ja uhkaukset.",
             "- Kellon kanssa älä mieti liian pitkään - 3+2:n ja 10+5:n lisäaika pelastaa monta loppupeliä."
           ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: sotilaat - voitto tekoälyä vastaan 5 × (taso + 1), tasapeli tekoälyä vastaan vähintään 30 puolisiirron jälkeen 2, jokainen uusi ratkaistu tehtävä 3. Kaksinpelit eivät tuota mitään.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: lauta ja nappulat."
+          ]
         }
       ]
     },
@@ -2184,6 +2305,13 @@
             "Tekoälylle on kolme vahvuutta; kaksinpelissä lyötte vuorotellen samalla koneella.",
             "Ennätys laskee tekoälyä vastaan voitetut erät, harjoitustilassa pussitetut pallot.",
             "Erän jälkeen: [Enter] uusi erä, [S] takaisin asetuksiin."
+          ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: liitu - 1 jokaisesta omasta pussitetusta pallosta (8-ball) tai jokaisesta pussitetusta pallosta (9-ball); voitto tekoälyä vastaan 5 × (taso + 1), kaksintaisteluvoitto 3. Harjoitustila ei tuota mitään.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: verka, vallit ja keppi."
           ]
         }
       ]
@@ -2537,6 +2665,14 @@
             "Jokaisesta radasta saa 600 pistettä ja lisäksi 300 jokaisesta parin alittavasta lyönnistä (ja 300 vähemmän jokaisesta ylittävästä, vähintään 100 jää).",
             "Hole in one tuo 500 pistettä lisää. Kaikkien ratojen summa on ennätyksesi; lisäksi tallennetaan kunkin radan pienin lyöntimäärä."
           ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: tiit - jokaisesta reiästä (par − lyönnit + 1) × 2, hole-in-one +10, koko rata +5 - jokainen pelaaja itselleen.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: pallo ja sen vana (jalkapallo, kiilto, sateenkaarivana).",
+            "Kaksinpelissä kummallakin näkyy oma skininsä; vieras pelaa oletuksella."
+          ]
         }
       ]
     },
@@ -2695,6 +2831,14 @@
           "body": [
             "Kymmenen keilaa ovat ympyröitä, joilla on oikea massa: pallo osuu niihin ja ne kaatavat toisiaan. Strike on siis fysiikan eikä onnen tulos.",
             "Pelin summa on ennätyksesi; lisäksi tallennetaan paras tulos kullakin vaikeustasolla."
+          ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: keilat - kaato 3, paikko 2, lopussa pisteet ÷ 30 - jokainen pelaaja itselleen.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: pallo (marmori, pyörre, tähdet, laamatäplät).",
+            "Kaksinpelissä kummallakin näkyy oma skininsä; vieras pelaa oletuksella."
           ]
         }
       ]
@@ -2871,6 +3015,13 @@
             "Ennätyksesi on tähtien kokonaismäärä (enintään 135), ja se voi vain kasvaa. Jokaisesta kentästä peli muistaa parhaan prosentin Normaalissa ja Harjoituksessa, löydetyt kolikot ja yritykset.",
             "- Saavutukset: \"Tahdissa\" ensimmäisestä läpäistystä kentästä, \"Kolikkometsästäjä\" kentän kaikista kolmesta kolikosta, \"Demonintappaja\" Lama Infernosta - sekä virstanpylväs 20 tähden kohdalla.",
             "KENTÄT-välilehdellä rakennat, pelaat ja jaat omia kenttiä - katso sivu \"Omat kentät (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Kauppa ja skinit",
+          "body": [
+            "Valuutta: sirpaleet - 2 jokaisesta uudesta 10 %:n rajasta normaalitilassa; tason ensimmäinen läpäisy: tähdet × 5 (Lisää-välilehden tasot: 5), myöhemmin 2; jokainen uusi kolikko 10. Harjoitustila ei tuota mitään.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: kuution värit ja kasvot (kaikissa muodoissa)."
           ]
         }
       ]

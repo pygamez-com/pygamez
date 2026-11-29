@@ -49,6 +49,15 @@
   }
 
   class GeometryDashGame extends PG.Game {
+    /** Shop-Vorschau: der Würfel mit Farben und Gesicht des Skins. */
+    static skinPreview(ctx, rect, p, anim) {
+      const ren = new gdraw.Renderer();
+      const ts = Math.max(8, Math.trunc(Math.min(rect.w, rect.h) * 0.62));
+      ren.resize(rect.w, rect.h, ts);
+      ren.setSkin(p, "preview");
+      ren.cubeFace(ctx, rect.centerx, rect.centery, ren.ts * 0.96);
+    }
+
     /**
      * Match-Historie: ein Match = ein Level-Besuch (alle Versuche bis zum
      * Ziel oder bis zum Verlassen), gemeldet über Game.logMatch.
@@ -453,14 +462,15 @@
     onDeath() {
       this.deadT = 0;
       const [px, py] = this.playerBlocks();
-      this.burst(px + 0.5, py + 0.5, gdraw.COL_P1, 34);
-      this.burst(px + 0.5, py + 0.5, gdraw.COL_P2, 18);
+      this.burst(px + 0.5, py + 0.5, this.renderer.p1, 34);
+      this.burst(px + 0.5, py + 0.5, this.renderer.p2, 18);
       this.shock = [px + 0.5, py + 0.5, this.t];
       this.playSound("explode");
       this.rumble(160);
       const pct = core.progress(this.run, this.lv);
       this._gdBestPct = Math.max(this._gdBestPct || 0, Math.trunc(pct));
       if (this.recordBest(pct)) this.newBest = [pct, this.t];
+      this.bookCoins(); // Skin-Shop: Splitter sichern
       if (!this.practice) PG.audio.stopMusic(this);
     }
 
@@ -470,6 +480,10 @@
       if (!this.best[key]) this.best[key] = [0, 0];
       const idx = this.practice ? 1 : 0;
       if (pct > this.best[key][idx]) {
+        if (idx === 0 && (this.curKind === "main" || this.curKind === "extra")) {
+          // Skin-Shop: 2 Splitter je neu erreichter 10-%-Marke.
+          this.earn(2 * (Math.floor(Math.trunc(pct) / 10) - Math.floor(Math.trunc(this.best[key][idx]) / 10)));
+        }
         this.best[key][idx] = pct;
         this.dirty = true;
         this.saveProgress();
@@ -485,7 +499,7 @@
       this.playSound("win");
       this.rumble(220);
       const [px, py] = this.playerBlocks();
-      for (const c of [gdraw.COL_P1, gdraw.COL_P2, gdraw.COL_COIN]) this.burst(px + 0.5, py + 0.5, c, 26);
+      for (const c of [this.renderer.p1, this.renderer.p2, gdraw.COL_COIN]) this.burst(px + 0.5, py + 0.5, c, 26);
       ui.spawnConfetti(this.width, this.height);
       const info = {
         attempts: this.sessionAttempts, jumps: this.sessionJumps, time: this.sessionTime, coins: s.coins,
@@ -525,6 +539,14 @@
         info.verified = true;
         if (this.editor) this.editor.markVerified();
       }
+      // Skin-Shop: geschafft = Sterne x 5 beim ersten Mal (Bibliothek 5),
+      // danach 2; jede neue Münze 10 Splitter. Sofort gutschreiben.
+      if ((this.curKind === "main" || this.curKind === "extra") && !this.practice && !this.startBlock) {
+        if (newRecord) this.earn(this.curKind === "main" ? 5 * Math.max(1, Math.trunc(Number(this.cur.stars) || 1)) : 5);
+        else this.earn(2);
+        this.earn(10 * info.newCoins);
+      }
+      info.shards = this.bookCoins();
       this.saveProgress();
       this.completeInfo = info;
       PG.audio.setMusicVolume(0.45);
@@ -818,6 +840,8 @@
 
     // ===================================================== Zeichnen
     draw(ctx) {
+      // Skin-Shop: Spieler-Skin erst hier übernehmen (wie in Python)
+      this.renderer.setSkin(this.skin(), this.skinId());
       if (this.state === EDIT || this.state === SELECT) ui.drawBackground(ctx, this.width, this.height);
       if (this.state === EDIT && this.editor) return this.editor.draw(ctx);
       if (this.state === SELECT) return this.drawSelect(ctx);
@@ -956,6 +980,7 @@
       const extra = [];
       if (info.stars) extra.push(t("gd.stars_won", { n: info.stars }));
       if (info.newCoins) extra.push(t("gd.coins_won", { n: info.newCoins }));
+      if (info.shards) extra.push(t("shop.earned", { n: info.shards, cur: t("cur.shard") }));
       if (info.verified) extra.push(t("gd.verified_now"));
       if (info.practice) extra.push(t("gd.practice_note"));
       if (extra.length) {
@@ -1086,12 +1111,13 @@
     }
 
     thumb(d, w, h) {
-      const key = d.id + "|" + w + "|" + h;
+      const key = d.id + "|" + w + "|" + h + "|" + this.skinId();
       let c = this.thumbs.get(key);
       if (c) return c;
       const lv = core.compile(d);
       gdraw.blockMasks(lv);
       const ren = new gdraw.Renderer();
+      ren.setSkin(this.skin(), this.skinId());
       ren.resize(w, h, Math.max(8, Math.trunc(h / 7.5)));
       const camX = 12, camY = -1.2;
       c = gdraw.offscreen(w, h, (x) => {

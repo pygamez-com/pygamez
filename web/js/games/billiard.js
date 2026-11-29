@@ -72,7 +72,37 @@
   }
   const speed2 = (b) => b.vx * b.vx + b.vy * b.vy;
 
+  // Skin-Shop (skins.py "billiard"): Tuch, Bande, Queue (Kugeln bleiben).
+  const TABLE_FALLBACK = { cloth: COL_CLOTH, cloth_d: COL_CLOTH_D, rail: COL_RAIL, rail_hi: COL_RAIL_HI, stick: COL_STICK, stick_d: COL_STICK_D };
+
   class BilliardGame extends PG.Game {
+    /** Skin-Shop: Tisch- und Queuefarben (Skin von Spieler 1). */
+    tsk() {
+      const sk = this.skin();
+      return sk && sk.cloth ? sk : TABLE_FALLBACK;
+    }
+
+    /** Shop-Vorschau: ein Stück Tisch mit Bande, Tuch, Kugel und Queue. */
+    static skinPreview(ctx, rect, p, anim) {
+      const rail = rect.inflate(-Math.max(4, Math.floor(rect.w / 12)), -Math.max(4, Math.floor(rect.h / 8)));
+      draw.rect(ctx, p.rail, rail, 0, Math.max(3, Math.floor(rail.h / 8)));
+      draw.rect(ctx, p.rail_hi, rail, 3, Math.max(3, Math.floor(rail.h / 8)));
+      const e = Math.max(4, Math.floor(rail.h / 7));
+      const bed = rail.inflate(-2 * e, -2 * e);
+      draw.rect(ctx, p.cloth, bed);
+      draw.rect(ctx, p.cloth_d, bed, 2);
+      for (const [px, py] of [[bed.x, bed.y], [bed.right, bed.y], [bed.x, bed.bottom], [bed.right, bed.bottom], [bed.centerx, bed.y], [bed.centerx, bed.bottom]]) {
+        draw.circle(ctx, COL_POCKET, [px, py], Math.max(2, Math.floor(e / 2) + 1));
+      }
+      const br = Math.max(3, Math.floor(bed.h / 7));
+      const bx = bed.centerx + Math.floor(bed.w / 8), by = bed.centery;
+      draw.circle(ctx, COL_CUE, [bx, by], br);
+      const sx = bx - br - 3, sy = by + Math.floor(br / 2);
+      const ex = bed.x + 2, ey = bed.bottom - 2;
+      draw.line(ctx, p.stick, [sx, sy], [ex, ey], 5);
+      draw.line(ctx, p.stick_d, [sx, sy], [ex, ey], 1);
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.score = 0;
@@ -702,6 +732,11 @@
       else if (obj.length) madeOwn = true; // offener Tisch nach Break
       if (foul) this.foul("bil.foul");
       else if (!madeOwn) this.current = opp; // sonst gleicher Spieler weiter
+      else {
+        // Skin-Shop: 1 Kreide je eigener versenkter Kugel.
+        const g = this.group[cur];
+        this.earn(obj.filter((p) => g == null || this.inGroup(g, p)).length, cur);
+      }
     }
 
     inGroup(group, num) {
@@ -733,6 +768,7 @@
       }
       if (foul) this.foul("bil.foul");
       else if (!this.pottedShot.length) this.current = opp;
+      else this.earn(this.pottedShot.length, cur); // Skin-Shop: Kreide
     }
 
     /** niedrigste Kugel, die vor dem Stoß auf dem Tisch war */
@@ -781,6 +817,7 @@
           this.score = this.wins[0];
           this.playSound("win");
           this.reportResult(true);
+          this.earn(5 * (this.diff + 1)); // Skin-Shop: Sieg gegen KI
         } else {
           this.playSound("gameover");
           this.reportResult(false);
@@ -855,6 +892,7 @@
       this.replay = this.rec.result({
         title: t("bil.var." + this.variant) + "  ·  " + t("bil.view." + this.view),
         sub, winner: this.winner == null ? -1 : this.winner,
+        sk: this.replaySkinIds(),
       });
       this.rec = null;
     }
@@ -865,6 +903,7 @@
       this.replay = this.rec.result({
         title: t("bil.var.practice") + "  ·  " + t("bil.view." + this.view),
         sub: t("bil.potted", { n: this.pottedAll.length }),
+        sk: this.replaySkinIds(),
       });
     }
 
@@ -1077,7 +1116,7 @@
      */
     tableLayer() {
       const ps = Math.max(1, Math.min(3, (PG.app && PG.app.pixelScale) || 1));
-      const key = this.view + ":" + (this.view === "2d" ? "" : this.camYaw.toFixed(4)) + "@" + ps;
+      const key = this.view + ":" + (this.view === "2d" ? "" : this.camYaw.toFixed(4)) + "@" + ps + ":" + this.skinId();
       if (this.tableCache && this.tableCache.key === key) return this.tableCache.canvas;
       const c = this.tableCache && this.tableCache.ps === ps ? this.tableCache.canvas : ui.makeCanvas(this.width * ps, this.height * ps);
       const g = c.getContext("2d");
@@ -1085,11 +1124,12 @@
       g.clearRect(0, 0, this.width, this.height);
       const rail = this.corners(BR * 2.4).map(([x, y]) => this.project(x, y).slice(0, 2));
       const bed = this.corners(0).map(([x, y]) => this.project(x, y).slice(0, 2));
-      draw.polygon(g, COL_RAIL, rail);
-      draw.polygon(g, COL_RAIL_HI, rail, 3);
-      draw.polygon(g, COL_CLOTH, bed);
+      const sk = this.tsk();
+      draw.polygon(g, sk.rail, rail);
+      draw.polygon(g, sk.rail_hi, rail, 3);
+      draw.polygon(g, sk.cloth, bed);
       // leichte Feld-Schattierung
-      draw.polygon(g, COL_CLOTH_D, bed, 2);
+      draw.polygon(g, sk.cloth_d, bed, 2);
       for (const [px, py] of POCKETS) {
         const [sx, sy, sc] = this.project(px, py);
         draw.circle(g, COL_POCKET, [sx, sy], Math.max(4, Math.trunc(POCKET_R * sc)));
@@ -1203,8 +1243,8 @@
       const pull = 4 + this.power * 16;
       const bs2 = this.project(this.cue.x - ox * (BR + pull), this.cue.y - oy * (BR + pull), 0);
       const es2 = this.project(this.cue.x - ox * (BR + pull + 70), this.cue.y - oy * (BR + pull + 70), 0);
-      draw.line(ctx, COL_STICK, bs2, es2, 5);
-      draw.line(ctx, COL_STICK_D, bs2, es2, 1);
+      draw.line(ctx, this.tsk().stick, bs2, es2, 5);
+      draw.line(ctx, this.tsk().stick_d, bs2, es2, 1);
     }
 
     drawHud(ctx) {

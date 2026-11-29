@@ -86,6 +86,7 @@ pub mod pong;
 pub mod prestige;
 pub mod reversi;
 pub mod simon;
+pub mod skinprev;
 pub mod slidepuzzle;
 pub mod snake;
 pub mod solitaire;

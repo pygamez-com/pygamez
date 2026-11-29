@@ -53,6 +53,7 @@ pub fn action_label(action: &str) -> String {
 enum Was {
     Start(String),
     Options,
+    Shop,
     Matches,
     Wiki,
     Back,
@@ -67,10 +68,10 @@ pub struct PreGameScreen {
     rects: Vec<Rect>,
     row_start: usize,
     sel: usize,
+    /// `_UTIL` - Knoepfe unter den Modi (Optionen, Matches, Wiki, Zurueck);
+    /// bei Spielen mit Skin-Shop kommt "Shop" dazu (dann 5).
+    util: usize,
 }
-
-/// Anzahl der Knoepfe unter den Modi (Optionen, Matches, Wiki, Zurueck).
-const UTIL: usize = 4;
 
 impl PreGameScreen {
     /// Baut den Bildschirm fuer ein Spiel.
@@ -78,7 +79,7 @@ impl PreGameScreen {
         // Akzentfarbe des Spiels (Python setzt sie nach super().__init__).
         b.accent = ui::game_color(info.class_name);
         let best = pgz_core::highscore::get(info.key);
-        let mut s = PreGameScreen { b, info, best, buttons: Vec::new(), rects: Vec::new(), row_start: 0, sel: 0 };
+        let mut s = PreGameScreen { b, info, best, buttons: Vec::new(), rects: Vec::new(), row_start: 0, sel: 0, util: 4 };
         s.build_buttons();
         s
     }
@@ -96,6 +97,11 @@ impl PreGameScreen {
             }
         }
         self.buttons.push((t("pregame.options"), Was::Options));
+        // Skin-Shop (eigene Waehrung je Spiel, siehe pgz_core::skins)
+        if pgz_core::skins::has_shop(self.info.key) {
+            self.buttons.push((t("pregame.shop"), Was::Shop));
+            self.util = 5;
+        }
         self.buttons.push((t("pregame.matches"), Was::Matches));
         self.buttons.push((t("pregame.lamawiki"), Was::Wiki));
         self.buttons.push((t("pregame.back"), Was::Back));
@@ -106,7 +112,8 @@ impl PreGameScreen {
         self.rects.clear();
         self.row_start = self.buttons.len();
         let n = self.buttons.len() as i32;
-        let n_modes = n - UTIL as i32;
+        let util = self.util as i32;
+        let n_modes = n - util;
         let (w, h) = (self.b.width, self.b.height);
         let (top, bottom) = (132, h - 34);
         let avail = bottom - top;
@@ -141,16 +148,26 @@ impl PreGameScreen {
             self.rects.push(Rect::new(x, y0 + i * (bh + gap), bw, bh));
         }
         let row_y = y0 + n_modes * (bh + gap);
-        let cell = py::fdiv32(bw - gap * (UTIL as i32 - 1), UTIL as i32);
-        for j in 0..UTIL as i32 {
+        let cell = py::fdiv32(bw - gap * (util - 1), util);
+        for j in 0..util {
             self.rects.push(Rect::new(x + j * (cell + gap), row_y, cell, bh));
         }
         self.row_start = n_modes as usize;
-        // Vier Knoepfe nebeneinander: passt "Optionen / Steuerung" selbst in
-        // der kleinsten Schrift nicht, steht dort die Kurzform.
+        // Vier (mit Shop fuenf) Knoepfe nebeneinander: passt ein langer Text
+        // ("Optionen / Steuerung", "Zurueck zum Menue") selbst in der
+        // kleinsten Schrift nicht, steht dort die Kurzform.
         for j in self.row_start..n as usize {
-            if matches!(self.buttons[j].1, Was::Options) && ui::f(11).width(&self.buttons[j].0) > self.rects[j].w - 8 {
-                self.buttons[j].0 = t("pregame.options_short");
+            if ui::f(11).width(&self.buttons[j].0) <= self.rects[j].w - 8 {
+                continue;
+            }
+            let kurz = match self.buttons[j].1 {
+                Was::Options => Some("pregame.options_short"),
+                Was::Wiki => Some("pregame.lamawiki_short"),
+                Was::Back => Some("pregame.back_short"),
+                _ => None,
+            };
+            if let Some(k) = kurz {
+                self.buttons[j].0 = t(k);
             }
         }
     }
@@ -185,6 +202,7 @@ impl PreGameScreen {
         match self.buttons[i].1.clone() {
             Was::Start(m) => self.start(&m),
             Was::Options => shell::post(Cmd::Options(Some(self.info.key.into()))),
+            Was::Shop => shell::post(Cmd::Shop(self.info.key.into())),
             Was::Matches => shell::post(Cmd::Matches(self.info.key.into())),
             Was::Wiki => shell::post(Cmd::Wiki(Some(format!("game:{}", self.info.class_name)), Some(self.info.key.into()))),
             Was::Back => shell::post(Cmd::BackToMenu),
@@ -229,7 +247,7 @@ impl Game for PreGameScreen {
                     self.b.play_sound("move");
                 } else if self.row_start < n && self.sel >= self.row_start && (links || rechts) {
                     let step = if links { -1 } else { 1 };
-                    let kk = py::pmod(self.sel as i64 - self.row_start as i64 + step, UTIL as i64);
+                    let kk = py::pmod(self.sel as i64 - self.row_start as i64 + step, self.util as i64);
                     self.sel = self.row_start + kk as usize;
                     self.b.play_sound("move");
                 } else if k == "Return" || k == "space" {

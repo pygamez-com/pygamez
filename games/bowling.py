@@ -146,6 +146,48 @@ def total_score(rolls):
     return vals[-1] if vals else 0
 
 
+# Skin-Shop (skins.py "bowling"): Kugel, Glanz, Löcher, Muster (+ Farbe "pc").
+_BOWL_FALLBACK = {"ball": COL_BALL, "hi": COL_BALL_HI, "hole": (18, 22, 60),
+                  "pat": "plain", "pc": COL_BALL}
+
+
+def draw_skin_bowl(s, px, py, r, sk, roll):
+    """Bowlingkugel (Radius r) mit Muster; Muster und Löcher drehen mit 'roll'."""
+    pygame.draw.circle(s, tuple(sk["ball"]), (int(px), int(py)), r)
+    pat = sk.get("pat", "plain")
+    pc = tuple(sk.get("pc", sk["ball"]))
+    if r >= 6 and pat != "plain":
+        if pat == "marble":
+            for k in range(3):
+                a = roll + k * 2.1 + 0.9
+                p1 = (int(px + math.cos(a) * r * 0.2), int(py + math.sin(a) * r * 0.12))
+                p2 = (int(px + math.cos(a + 0.8) * r * 0.8), int(py + math.sin(a + 0.8) * r * 0.5))
+                pygame.draw.line(s, pc, p1, p2, max(1, r // 6))
+        elif pat == "swirl":
+            c = (int(px + math.cos(roll) * r * 0.15), int(py + math.sin(roll) * r * 0.1))
+            pygame.draw.circle(s, pc, c, int(r * 0.55), max(1, r // 7))
+        elif pat == "stars":
+            for k in range(5):
+                a = roll + k * 1.26
+                pygame.draw.circle(s, pc, (int(px + math.cos(a) * r * 0.6),
+                                           int(py + math.sin(a) * r * 0.36)), max(1, r // 8))
+        elif pat == "spots":
+            for k in range(3):
+                a = roll + k * 2.1 + 1.0
+                pygame.draw.circle(s, pc, (int(px + math.cos(a) * r * 0.55),
+                                           int(py + math.sin(a) * r * 0.33)), max(1, r // 4))
+    pygame.draw.circle(s, tuple(sk["hi"]), (int(px - r * 0.35), int(py - r * 0.35)),
+                       max(1, int(r * 0.32)))
+    # Fingerlöcher rotieren mit dem Ball
+    if r >= 6:
+        for k in range(3):
+            a = roll + k * 2.1
+            hx = px + math.cos(a) * r * 0.45
+            hy = py + math.sin(a) * r * 0.45 * 0.6
+            pygame.draw.circle(s, tuple(sk["hole"]), (int(hx), int(hy)),
+                               max(1, int(r * 0.14)))
+
+
 class BowlingGame(Game):
     name = "Bowling"
     highscore_key = "bowling"
@@ -526,12 +568,14 @@ class BowlingGame(Game):
         spare = (not strike and standing == 0)
 
         if strike:
+            self.earn(3, self.player)              # Skin-Shop: Strike = 3 Kegel
             self.strike_run += 1
             self.result_key = "bowl.strike"
             self.play_sound("win")
             if self.strike_run >= 3:
                 self.ach_event("bowl_turkey")
         elif spare:
+            self.earn(2, self.player)              # Skin-Shop: Spare = 2 Kegel
             self.strike_run = 0
             self.result_key = "bowl.spare"
             self.play_sound("level")
@@ -628,6 +672,8 @@ class BowlingGame(Game):
                 self.report_duel(self.winner)
         else:
             self.report_result(final >= 100)
+        for seat in range(self.players):           # Skin-Shop: Punkte // 30
+            self.earn(total_score(self.rolls[seat]) // 30, seat)
         self._rec_finish(final)
         self.state = OVER
         self.game_over = True
@@ -693,7 +739,8 @@ class BowlingGame(Game):
             return
         self.replay = self.rec.result(
             title=t("bowl.diff." + self.diff),
-            sub=t("bowl.final", n=final), score=final)
+            sub=t("bowl.final", n=final), score=final,
+            sk=self.replay_skin_ids())
         self.rec = None
 
     def _open_replay(self):
@@ -899,17 +946,13 @@ class BowlingGame(Game):
         sh = self._project(b["x"], b["y"])
         pygame.draw.ellipse(s, (120, 96, 60),
                             (sh[0] - r, sh[1] - r * 0.4, r * 2, r * 0.8))
-        pygame.draw.circle(s, COL_BALL, (int(px), int(py)), r)
-        pygame.draw.circle(s, COL_BALL_HI, (int(px - r * 0.35), int(py - r * 0.35)),
-                           max(1, int(r * 0.32)))
-        # Fingerlöcher rotieren mit dem Ball
-        if r >= 6:
-            for k in range(3):
-                a = b["roll"] + k * 2.1
-                hx = px + math.cos(a) * r * 0.45
-                hy = py + math.sin(a) * r * 0.45 * 0.6
-                pygame.draw.circle(s, (18, 22, 60), (int(hx), int(hy)),
-                                   max(1, int(r * 0.14)))
+        draw_skin_bowl(s, px, py, r, self.skin(self.player) or _BOWL_FALLBACK, b["roll"])
+
+    @classmethod
+    def skin_preview(cls, s, rect, p, anim):
+        """Shop-Vorschau: die Kugel mit Muster und Fingerlöchern."""
+        r = max(6, int(min(rect.w, rect.h) * 0.36))
+        draw_skin_bowl(s, rect.centerx, rect.centery, r, p, 0.6)
 
     def _draw_controls(self, s):
         """Zielhilfe und der aktive Regler unten am Bild."""
@@ -917,7 +960,8 @@ class BowlingGame(Game):
         p0 = self._project(x0, 0.0)
         # Ball an der Foullinie
         r = max(3, int(BALL_R * p0[2]))
-        pygame.draw.circle(s, COL_BALL, (int(p0[0]), int(p0[1] - r)), r)
+        sk = self.skin(self.player) or _BOWL_FALLBACK
+        pygame.draw.circle(s, tuple(sk["ball"]), (int(p0[0]), int(p0[1] - r)), r)
         if self.guide and self.step >= 1:
             ang = math.radians(self.aim * 4.2)
             pts = []

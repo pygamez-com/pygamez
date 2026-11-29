@@ -310,11 +310,17 @@ def clean_save(sv, n):
     return out
 
 
-def tile_color(v):
+def tile_color(v, sk=None):
+    """Kachelfarbe; mit Skin (skins.py "2048") gelten dessen Farben bis 2048."""
+    if sk and 2 <= v <= WIN_TILE and v in TILE_COLORS:
+        return tuple(sk["tiles"][v.bit_length() - 2])
     return TILE_COLORS.get(v, COL_TILE_BEYOND)
 
 
-def tile_text_color(v):
+def tile_text_color(v, sk=None):
+    if sk and sk.get("text") == "lum" and 2 <= v <= WIN_TILE and v in TILE_COLORS:
+        r, g, b = tile_color(v, sk)
+        return COL_TEXT_DARK if 299 * r + 587 * g + 114 * b > 160000 else COL_TEXT_LIGHT
     if v <= 4:
         return COL_TEXT_DARK
     return COL_TEXT_LIGHT if v in TILE_COLORS else COL_TEXT_BEYOND
@@ -342,6 +348,11 @@ def _shade(col, f):
 # =============================================================================
 #  Das Spiel
 # =============================================================================
+
+# Skin-Shop: Standardwerte (= klassischer Look) ohne Skin.
+_SKIN_FALLBACK = {"tiles": [TILE_COLORS[2 ** k] for k in range(1, 12)],
+                  "board": COL_BOARD, "empty": COL_EMPTY, "text": "classic"}
+
 
 class Game2048(Game):
     name = "2048"
@@ -381,6 +392,27 @@ class Game2048(Game):
         self._build_setup_layout()
         self.state = SETUP
 
+    def _sk48(self):
+        """Skin-Shop: Kachelfarben, Brett und Ziffernregel (skins.py "2048")."""
+        return self.skin() or _SKIN_FALLBACK
+
+    @classmethod
+    def skin_preview(cls, s, rect, sk, anim):
+        """Shop-Vorschau: ein Brettstreifen mit den Kacheln 2, 8, 128 und 2048."""
+        vals = (2, 8, 128, 2048)
+        gap = max(2, rect.w // 40)
+        c = max(8, int(min((rect.w - 5 * gap) / 4.0, rect.h * 0.62)))
+        w = 4 * c + 5 * gap
+        bx, by = rect.centerx - w // 2, rect.centery - (c + 2 * gap) // 2
+        pygame.draw.rect(s, tuple(sk["board"]), (bx, by, w, c + 2 * gap),
+                         border_radius=max(3, c // 6))
+        fnt = ui.font(max(8, int(c * 0.34)), bold=True)
+        for i, v in enumerate(vals):
+            r = pygame.Rect(bx + gap + i * (c + gap), by + gap, c, c)
+            pygame.draw.rect(s, tile_color(v, sk), r, border_radius=max(2, c // 10))
+            img = fnt.render(str(v), True, tile_text_color(v, sk))
+            s.blit(img, img.get_rect(center=r.center))
+
     def _blank_game(self):
         """Grundzustand einer Partie (damit draw()/update() nie scheitern)."""
         n = self.size
@@ -393,6 +425,8 @@ class Game2048(Game):
         self.continued = False
         self.peak = 0
         self.max_tile = 0
+        self._earn_mark = 0              # Skin-Shop: schon vergütete 250er-Punkte
+        self._earn_2048 = False
         self.time_left = TIME_LIMIT
         self.clock_on = False
         self.elapsed = 0.0
@@ -584,6 +618,8 @@ class Game2048(Game):
             for name in ("points", "moves", "undo_used", "assisted", "reached",
                          "continued", "peak", "time_left", "clock_on", "elapsed"):
                 setattr(self, name, sv[name])
+            self._earn_mark = self.points // 250
+            self._earn_2048 = bool(self.reached)
             self.stack = [dict(e) for e in sv["stack"]]
             if self.undo_rule == "off":
                 self.stack = []
@@ -990,6 +1026,15 @@ class Game2048(Game):
             self.play_sound("move")
 
         self.max_tile = max_tile(self.grid)
+        # Skin-Shop: 1 Kachel je 250 Punkte (Rückgängig zählt nicht doppelt),
+        # die erste 2048-Kachel der Partie bringt 20.
+        units = self.points // 250
+        if units > self._earn_mark:
+            self.earn(units - self._earn_mark)
+            self._earn_mark = units
+        if self.max_tile >= WIN_TILE and not self._earn_2048:
+            self._earn_2048 = True
+            self.earn(20)
         new_peak = self.max_tile > self.peak
         self.peak = max(self.peak, self.max_tile)
 
@@ -1067,14 +1112,14 @@ class Game2048(Game):
                     x, y = self._cell_pos(r, c)
                     cx, cy = x + self.cell / 2, y + self.cell / 2
                     n = min(22, 4 + int(math.log2(v)))
-                    self._burst(cx, cy, tile_color(v), n, self.cell * 2.6)
+                    self._burst(cx, cy, tile_color(v, self._sk48()), n, self.cell * 2.6)
                     if v >= WIN_TILE:
-                        self.rings.append([cx, cy, 0.0, tile_color(v)])
+                        self.rings.append([cx, cy, 0.0, tile_color(v, self._sk48())])
             if sl["spawn"]:
                 self.spawns[(sl["spawn"][0], sl["spawn"][1])] = 0.0
             if sl["flash"]:
                 v = sl["flash"]
-                self.flash = [str(v), 0.0, tile_color(v)]
+                self.flash = [str(v), 0.0, tile_color(v, self._sk48())]
                 self.play_sound("powerup")
         if self.win_pending:
             self.win_pending = False
@@ -1085,7 +1130,7 @@ class Game2048(Game):
             for _ in range(3):
                 self._burst(br.centerx + random.uniform(-br.w * 0.3, br.w * 0.3),
                             br.centery + random.uniform(-br.h * 0.3, br.h * 0.3),
-                            tile_color(WIN_TILE), 18, self.cell * 3.2)
+                            tile_color(WIN_TILE, self._sk48()), 18, self.cell * 3.2)
             self.play_sound("win")
             self.rumble(180)
 
@@ -1253,7 +1298,7 @@ class Game2048(Game):
         if surf is not None:
             return surf
         cell = self.cell
-        col = tile_color(v)
+        col = tile_color(v, self._sk48())
         rad = max(3, cell // 10)
         glow = v >= 128
         pad = max(2, cell // 7) if glow else 0
@@ -1279,7 +1324,7 @@ class Game2048(Game):
         text = str(v)
         px = max(7, int(cell * DIGIT_SCALE.get(len(text), 0.20)))
         fnt = self._fit_font(text, px, cell * 0.84, bold=True, min_px=6)
-        img = fnt.render(text, True, tile_text_color(v))
+        img = fnt.render(text, True, tile_text_color(v, self._sk48()))
         surf.blit(img, img.get_rect(center=(pad + cell / 2, pad + (cell - depth) / 2)))
         if len(self._tile_cache) > 120:
             self._tile_cache.clear()
@@ -1313,11 +1358,11 @@ class Game2048(Game):
                 sw, shh = sh.get_size()
                 small = pygame.transform.smoothscale(sh, (max(1, sw // 6), max(1, shh // 6)))
                 surf.blit(pygame.transform.smoothscale(small, (sw, shh)), (0, 0))
-            pygame.draw.rect(surf, COL_BOARD, (pad, pad, br.w, br.h), border_radius=rad)
+            pygame.draw.rect(surf, self._sk48()["board"], (pad, pad, br.w, br.h), border_radius=rad)
             crad = max(3, self.cell // 10)
             for r in range(self.size):
                 for c in range(self.size):
-                    pygame.draw.rect(surf, COL_EMPTY,
+                    pygame.draw.rect(surf, self._sk48()["empty"],
                                      (pad + self.gap + c * (self.cell + self.gap),
                                       pad + self.gap + r * (self.cell + self.gap),
                                       self.cell, self.cell), border_radius=crad)
@@ -1499,7 +1544,7 @@ class Game2048(Game):
                 vw = self._blit_value(s, str(self.max_tile), right, cy, col)
                 sq = max(6, int(fh * 0.62))
                 rc = pygame.Rect(right - vw - sq - 5, cy - sq // 2, sq, sq)
-                pygame.draw.rect(s, tile_color(max(2, self.max_tile)), rc,
+                pygame.draw.rect(s, tile_color(max(2, self.max_tile), self._sk48()), rc,
                                  border_radius=max(2, sq // 4))
                 if self.max_tile not in TILE_COLORS and self.max_tile:
                     pygame.draw.rect(s, COL_TEXT_BEYOND, rc, 1, border_radius=max(2, sq // 4))
@@ -1584,7 +1629,7 @@ class Game2048(Game):
         if r.h <= 0:
             return
         rad = r.h // 2
-        pygame.draw.rect(s, COL_EMPTY, r, border_radius=rad)
+        pygame.draw.rect(s, self._sk48()["empty"], r, border_radius=rad)
         frac = max(0.0, min(1.0, self.time_left / TIME_LIMIT))
         col = ui.GREEN if frac > 0.5 else (ui.GOLD if frac > 0.2 else ui.RED)
         if self.time_left < 15 and self.clock_on and not self.game_over:
@@ -1605,7 +1650,7 @@ class Game2048(Game):
                 p = tt / 0.55
                 rad = int(self.cell * (0.55 + 0.45 * ease_out_cubic(p)))
                 wid = max(1, int(max(2, self.cell // 14) * (1.0 - p)) + 1)
-                pygame.draw.circle(s, ui.mix(ui.mix(col, (255, 255, 255), 0.3), COL_BOARD, p),
+                pygame.draw.circle(s, ui.mix(ui.mix(col, (255, 255, 255), 0.3), self._sk48()["board"], p),
                                    (int(cx), int(cy)), rad, wid)
             s.set_clip(None)
         if self.flash:

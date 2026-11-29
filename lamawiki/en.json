@@ -383,6 +383,54 @@
       ]
     },
     {
+      "id": "shop",
+      "category": "general",
+      "title": "Shop & skins",
+      "keywords": [
+        "shop",
+        "skins",
+        "currency",
+        "buy",
+        "look",
+        "cosmetics",
+        "balance"
+      ],
+      "sections": [
+        {
+          "h": "Overview",
+          "body": [
+            "14 games have their own skin shop with their own currency - apples in Snake, bones in T-Rex Runner, shards in Geometry Dash and so on.",
+            "You only earn a currency in its game and only spend it in that game's shop. Skins only change the look, never the game itself.",
+            "Games with a shop: Snake, Breakout, Tetris, Flappy Bird, 2048, Minesweeper, Aim Trainer, T-Rex Runner, Draughts, Chess, Billiards, Minigolf, Bowling and Geometry Dash."
+          ]
+        },
+        {
+          "h": "Buying & selecting",
+          "body": [
+            "The Shop button in the pre-game screen opens the shop: all 8 skins with a preview at the top, your balance and the Buy or Select button at the bottom.",
+            "- Arrows or mouse pick, [Enter] buys or selects, [Esc] goes back. A skin you buy is put on right away.",
+            "- Prices: 30, 60, 100, 150, 225, 325 and 450. The first skin (the old look) is free, and in T-Rex Runner so are the four old colours."
+          ]
+        },
+        {
+          "h": "Earning",
+          "body": [
+            "What pays how much is listed on each game's wiki page under Shop & skins - for example 1 apple per apple in Snake, 1 crystal per line in Tetris or 3/8/20 flags per win in Minesweeper.",
+            "Earnings are credited at the end of a round or when you leave; on game over a chip shows how much you got.",
+            "In multiplayer every profile earns for itself. The guest earns nothing and plays with the default skin."
+          ]
+        },
+        {
+          "h": "Multiplayer, replays & saving",
+          "body": [
+            "Snake, Tetris, Minigolf and Bowling show every player their own skin; board and table games show player 1's skin.",
+            "Replays show the skin they were recorded with - older replays show the default.",
+            "Balance and skins belong to the profile (mem.json, section skins). Four achievements reward collecting: New look, Fashionista, Wardrobe and Style icon."
+          ]
+        }
+      ]
+    },
+    {
       "id": "achievements",
       "category": "general",
       "title": "Achievements, rarity & level",
@@ -544,6 +592,14 @@
             "- With wrap enabled you can escape over the edge when you box yourself in.",
             "- In competitive, purple apples pay off best when you have spare length to stake."
           ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: apples - 1 per apple eaten, golden apple 5; in multiplayer everyone earns for themselves.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the snake's colour and pattern (stripes, rainbow, gold), also in 3D mode.",
+            "With two players, everyone wears their own skin. If player 2 is a guest or wears the same skin, their snake gets a colour of its own."
+          ]
         }
       ]
     },
@@ -695,6 +751,13 @@
             "- Play the ball along the side walls behind the brick block - it clears by itself up there.",
             "- The shield catches exactly one breakthrough: save it for risky multiball phases."
           ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: bricks - 1 per 10 bricks destroyed, gold brick +3, each level cleared +5.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the paddle (wood, metal, neon, laser, lava, rainbow, gold)."
+          ]
         }
       ]
     },
@@ -781,6 +844,14 @@
             "- Use hold to save an I for a Tetris or to park a piece that doesn't fit.",
             "- In Versus, Back-to-Back pays off: two Tetrises in a row send 4 + 5 lines.",
             "- Achievements: Tetris! (4 lines at once), Spin to Win (T-Spin Double), Squeaky Clean (Perfect Clear), Sprinter (Sprint 40 under 2:00). There are no achievements in 2-player mode."
+          ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: crystals - 1 per line, Tetris +4, T-spin +3; win against the AI 5 × (AI level + 1).",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the colours of the seven pieces and the block style (bevel, glass, pixel, flat).",
+            "With two players, everyone shows their own skin; the guest plays with the default."
           ]
         }
       ]
@@ -930,6 +1001,13 @@
             "- Short, regular taps keep the flight path calmer than rare long ones.",
             "- The difficulty sets gap size and speed - the gap narrows as your score grows."
           ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: feathers - 1 per 3 pipes passed, each coin collected +1, medal at the end: Bronze 2, Silver 4, Gold 7, Platinum 12.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the bird (colours, stripes, shine, bow, sunglasses, crown)."
+          ]
         }
       ]
     },
@@ -1052,6 +1130,13 @@
             "- Slide mainly in two directions - it keeps the board sorted.",
             "- In time attack speed matters: merge early and keep your tiles together in one corner."
           ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: tiles - 1 per 250 points (undo never pays twice), the first 2048 tile of a game +20.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the tile colours up to 2048 and the board."
+          ]
         }
       ]
     },
@@ -1087,6 +1172,13 @@
           "body": [
             "- Start with the numbers at the edge of open areas - the patterns there are unambiguous.",
             "- A 1 in a corner with only one covered neighbor is always a safe flag."
+          ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: flags - per win: Beginner 3, Intermediate 8, Expert 20.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the cells and number colours (retro, meadow, ice, lava ...)."
           ]
         }
       ]
@@ -1383,6 +1475,13 @@
             "- Small, calm mouse movements hit better than frantic swipes - the view follows 1:1.",
             "- Low sensitivity for precision, higher for reflex and moving targets.",
             "- Distant targets have a small forgiveness margin - hold steady instead of overcorrecting."
+          ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: rings - 1 per 10 hits; +3 at the end of a round with at least 80% accuracy over 20 or more shots.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the crosshair (cross, dot, circle, T shape, open, ring) and its colour."
           ]
         }
       ]
@@ -1886,6 +1985,14 @@
             "- Tapping briefly saves height for quick double obstacles.",
             "- After a crash, continue right away with [Enter]/[Space]."
           ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: bones - 1 per 100 points in a run.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the dino's colour and accessories (bow, cap, skeleton, crown).",
+            "[C] on the start screen cycles through your skins. The four old colours (grey, green, orange, blue) are free, and a colour you picked before is kept."
+          ]
         }
       ]
     },
@@ -1927,6 +2034,13 @@
             "Single-player offers three AI strengths (minimax + alpha-beta), pick them in setup with [<]/[>].",
             "The high score counts your wins against the AI this session; multiplayer is not scored.",
             "After a game: [Enter] new round, [S] back to setup."
+          ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: crowns - win against the AI 5 × (level + 1); a two-player game gives both players 2.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the board and pieces."
           ]
         }
       ]
@@ -2059,6 +2173,13 @@
             "- In puzzles look for checks, captures and threats first.",
             "- With a clock, don't think too long - the increment in 3+2 and 10+5 saves many endgames."
           ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: pawns - win against the AI 5 × (level + 1), draw against the AI after at least 30 half-moves 2, each newly solved puzzle 3. Two-player games earn nothing.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the board and pieces."
+          ]
         }
       ]
     },
@@ -2184,6 +2305,13 @@
             "There are three AI strengths; with two players you take turns on the same computer.",
             "The high score counts frames won against the AI, or the balls potted in practice mode.",
             "After the game: [Enter] for a new game, [S] back to the setup."
+          ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: chalk - 1 per own ball potted (8-ball) or per ball potted (9-ball); win against the AI 5 × (level + 1), duel win 3. Practice mode earns nothing.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the cloth, rails and cue."
           ]
         }
       ]
@@ -2537,6 +2665,14 @@
             "Every hole is worth 600 points plus 300 for each stroke under par (and 300 less for each stroke over, never below 100).",
             "A hole in one adds 500 points. The sum of all holes is your high score; the lowest stroke count per course is stored on top of that."
           ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: tees - per hole sunk (par − strokes + 1) × 2, hole-in-one +10, full course +5 - each player for themselves.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the ball and its trail (soccer ball, shine, rainbow trail).",
+            "With two players, everyone shows their own skin; the guest plays with the default."
+          ]
         }
       ]
     },
@@ -2695,6 +2831,14 @@
           "body": [
             "The ten pins are circles with real mass: the ball hits them, they knock each other over. A strike is the result of physics, not of luck.",
             "The game total is your high score; the best result per difficulty is stored as well."
+          ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: pins - strike 3, spare 2, at the end score ÷ 30 - each player for themselves.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the ball (marble, swirl, stars, llama spots).",
+            "With two players, everyone shows their own skin; the guest plays with the default."
           ]
         }
       ]
@@ -2872,6 +3016,13 @@
             "Your high score is your total number of stars (135 at most), and it can only grow. For every level the game remembers the best percentage in Normal and Practice, the coins found and the attempts.",
             "- Achievements: \"On the Beat\" for your first completed level, \"Coin Hunter\" for all three coins of a level, \"Demon Slayer\" for Lama Inferno - plus a milestone at 20 stars.",
             "In the LEVELS tab you build, play and share your own levels - see the page \"Custom levels (Geometry Dash)\"."
+          ]
+        },
+        {
+          "h": "Shop & skins",
+          "body": [
+            "Currency: shards - 2 per new 10% mark in normal mode; first clear of a level: stars × 5 (levels from More: 5), later clears 2; each new coin 10. Practice mode earns nothing.",
+            "The shop (Shop button in the pre-game screen) has 8 skins for the cube's colours and face (used by every form)."
           ]
         }
       ]

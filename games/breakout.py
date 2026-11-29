@@ -32,6 +32,7 @@ Steuerung
          P/Esc = Pause.
 """
 
+import colorsys
 import math
 import random
 import pygame
@@ -120,6 +121,108 @@ LASER_INTERVAL = 0.28       # Sekunden zwischen zwei Laser-Salven
 # Dauer der zeitlich begrenzten Effekte (Sekunden)
 FX_DUR = dict(laser=9.0, fire=7.0, sticky=11.0, shield=10.0)
 
+# Skin-Shop: 1 Stein je 10 zerstörten Steinen, Goldstein +3, Level +5.
+EARN_BRICKS = 10
+EARN_GOLD = 3
+EARN_LEVEL = 5
+
+
+def _hsv(h, s=0.75, v=1.0):
+    r, g, b = colorsys.hsv_to_rgb(h % 1.0, s, v)
+    return int(r * 255), int(g * 255), int(b * 255)
+
+
+def _lerp(a, b, f):
+    return tuple(int(a[i] + (b[i] - a[i]) * f) for i in range(3))
+
+
+def draw_paddle(s, rect, sk, anim, fill_default, edge_default, sticky=False):
+    """Zeichnet den Schläger eines Skins (skins.py "breakout").
+
+    fill/edge None = bisherige Theme-Farben (fill_default/edge_default);
+    pat: plain / wood / metal / neon / laser / lava / rainbow / gold.
+    sticky (Klebrig-Power-up) färbt den Schläger grünlich.
+    """
+    sk = sk or {}
+    pat = sk.get("pat", "plain")
+    fill = tuple(sk["fill"]) if sk.get("fill") else tuple(fill_default)
+    edge = tuple(sk["edge"]) if sk.get("edge") else tuple(edge_default)
+    rad = min(8, rect.h // 2)
+    if pat == "plain":
+        pygame.draw.rect(s, (150, 240, 160) if sticky else fill, rect, border_radius=rad)
+        pygame.draw.rect(s, edge, rect, 2, border_radius=rad)
+        return
+    w, h = max(1, rect.w), max(1, rect.h)
+    surf = pygame.Surface((w, h), pygame.SRCALPHA)
+    surf.fill((*fill, 255))
+    if pat == "wood":
+        dark = _lerp(fill, edge, 0.7)
+        for k in range(1, 4):
+            y0 = h * k / 4.0
+            pts = [(x, y0 + math.sin(x * 0.09 + k * 1.7) * h * 0.08)
+                   for x in range(0, w + 6, 6)]
+            if len(pts) > 1:
+                pygame.draw.lines(surf, dark, False, pts, 1)
+        for kx in (0.27, 0.71):
+            pygame.draw.ellipse(surf, dark, (int(w * kx), int(h * 0.3),
+                                             max(4, h // 2), max(3, h // 3)), 1)
+    elif pat == "metal":
+        hi = _lerp(fill, (255, 255, 255), 0.45)
+        lo = _lerp(fill, (0, 0, 0), 0.35)
+        for y in range(h):
+            pygame.draw.line(surf, _lerp(hi, lo, y / max(1, h - 1)), (0, y), (w, y))
+        r = max(1, h // 6)
+        for x in (h // 2, w - h // 2):
+            pygame.draw.circle(surf, _lerp(fill, (40, 40, 50), 0.6), (x, h // 2), r)
+            pygame.draw.circle(surf, (250, 250, 255), (x - 1, h // 2 - 1), max(1, r // 2))
+    elif pat == "neon":
+        p = 0.65 + 0.35 * math.sin(anim * 5.0)
+        surf.fill((*_lerp(fill, edge, 0.25 * p), 255))
+        pygame.draw.line(surf, _lerp(fill, edge, p), (h // 2, h // 2),
+                         (w - h // 2, h // 2), max(1, h // 8))
+    elif pat == "laser":
+        core = (255, 245, 245)
+        pygame.draw.rect(surf, _lerp(fill, core, 0.25), (0, h // 3, w, max(1, h // 3)))
+        x = int((anim * 160) % (w + 40)) - 20
+        pygame.draw.rect(surf, core, (x, h // 3, 16, max(1, h // 3)))
+    elif pat == "lava":
+        rnd = random.Random(3)
+        for _ in range(7):
+            bx = rnd.uniform(0, w)
+            sp = rnd.uniform(0.6, 1.4)
+            by = h * (0.5 + 0.35 * math.sin(anim * sp * 2.0 + bx))
+            r = max(2, int(h * rnd.uniform(0.18, 0.32)))
+            pygame.draw.circle(surf, edge, (int(bx), int(by)), r)
+        pygame.draw.line(surf, (120, 30, 10), (0, h - 2), (w, h - 2), 2)
+    elif pat == "rainbow":
+        n = 12
+        for i in range(n):
+            x0, x1 = w * i // n, w * (i + 1) // n
+            pygame.draw.rect(surf, _hsv(i / n + anim * 0.25, 0.65, 1.0),
+                             (x0, 0, x1 - x0 + 1, h))
+    elif pat == "gold":
+        for y in range(h):
+            f = abs(y / max(1, h - 1) - 0.35)
+            pygame.draw.line(surf, _lerp(edge, fill, min(1.0, f * 1.8)), (0, y), (w, y))
+        x = int((anim * 120) % (w + 60)) - 30
+        pygame.draw.polygon(surf, (255, 252, 230, 170),
+                            [(x, 0), (x + 10, 0), (x + 10 - h, h), (x - h, h)])
+    if sticky:
+        tint = pygame.Surface((w, h), pygame.SRCALPHA)
+        tint.fill((150, 240, 160, 120))
+        surf.blit(tint, (0, 0))
+    # auf die Abrundung zuschneiden
+    mask = pygame.Surface((w, h), pygame.SRCALPHA)
+    pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=rad)
+    surf.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+    if pat == "neon":
+        glow = pygame.Surface((w + 12, h + 12), pygame.SRCALPHA)
+        a = int(70 + 50 * math.sin(anim * 5.0))
+        pygame.draw.rect(glow, (*edge, max(20, a)), glow.get_rect(), border_radius=rad + 6)
+        s.blit(glow, (rect.x - 6, rect.y - 6))
+    s.blit(surf, rect.topleft)
+    pygame.draw.rect(s, (150, 240, 160) if sticky else edge, rect, 2, border_radius=rad)
+
 # Spielzustände
 SETUP, PLAY, PAUSE, OVER = "setup", "play", "pause", "over"
 
@@ -193,6 +296,20 @@ class BreakoutGame(Game):
     highscore_key = "breakout"
 
     # ----- Setup / Zustand ---------------------------------------------
+    @classmethod
+    def skin_preview(cls, s, rect, sk, anim):
+        """Shop-Vorschau: der Schläger mit einem hüpfenden Ball darüber."""
+        pw = int(rect.w * 0.78)
+        ph = max(8, min(PADDLE_H, int(rect.h * 0.2)))
+        pr = pygame.Rect(0, 0, pw, ph)
+        pr.center = (rect.centerx, rect.centery + int(rect.h * 0.2))
+        draw_paddle(s, pr, sk, anim, ui.TEXT, ui.game_color(cls.__name__))
+        br = max(3, min(BALL_R, ph // 2))
+        by = pr.top - br - 2 - int(abs(math.sin(anim * 3.0)) * rect.h * 0.3)
+        bx = rect.centerx + int(math.sin(anim * 1.3) * pw * 0.25)
+        pygame.draw.circle(s, BALL_COLORS[0][1], (bx, by), br)
+        pygame.draw.circle(s, (255, 255, 255), (bx - 1, by - 1), max(1, br // 4))
+
     def reset(self):
         self.score = 0
         self.game_over = False
@@ -407,6 +524,7 @@ class BreakoutGame(Game):
         self.game_over = False
         self.combo = 0
         self.mult = 1
+        self._earn_bricks = 0
         self.state = PLAY
         self._load_level()
 
@@ -615,6 +733,7 @@ class BreakoutGame(Game):
 
         # Level geschafft? (Stahl zählt nicht)
         if not any(b.breakable for b in self.bricks):
+            self.earn(EARN_LEVEL)              # Skin-Shop: Level geschafft
             if self.level_index + 1 < NUM_LEVELS:
                 self.level_index += 1
                 self.play_sound("point")
@@ -736,6 +855,12 @@ class BreakoutGame(Game):
     def _pop_brick(self, brick, chain):
         """Stein zerstören: Punkte, Combo, Partikel, evtl. Kettenexplosion."""
         self.combo += 1
+        # Skin-Shop: 1 Stein je 10 zerstörten Steinen, Goldstein extra
+        self._earn_bricks = getattr(self, "_earn_bricks", 0) + 1
+        if self._earn_bricks % EARN_BRICKS == 0:
+            self.earn(1)
+        if brick.kind == Brick.GOLD:
+            self.earn(EARN_GOLD)
         self.mult = min(8, 1 + self.combo // 4)
 
         if brick.kind == Brick.GOLD:
@@ -1007,11 +1132,9 @@ class BreakoutGame(Game):
 
     def _draw_paddle(self, s):
         rect = pygame.Rect(int(self.paddle_x), int(self.paddle_y), int(self.paddle_w), PADDLE_H)
-        base = ui.TEXT                      # hell im Dark-, dunkel im Light-Theme
-        if self.fx["sticky"] > 0:
-            base = (150, 240, 160)
-        pygame.draw.rect(s, base, rect, border_radius=8)
-        pygame.draw.rect(s, self.accent, rect, 2, border_radius=8)
+        # fill None = ui.TEXT (hell im Dark-, dunkel im Light-Theme), edge None = Akzent
+        draw_paddle(s, rect, self.skin(), self.anim_t, ui.TEXT, self.accent,
+                    sticky=self.fx["sticky"] > 0)
         # Laser-Kanonen
         if self.fx["laser"] > 0:
             for gx in (rect.left + 8, rect.right - 8):

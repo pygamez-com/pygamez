@@ -27,6 +27,7 @@ pub mod profiles;
 pub mod replay;
 pub mod seedrand;
 pub mod settings;
+pub mod skins;
 pub mod stats;
 pub mod store;
 pub mod swear;
@@ -47,6 +48,8 @@ pub fn init() {
     lamabank::register_switch_hook();
     // matches.py: store.on_switch(reset_cache) - Offenes wegschreiben.
     matches::register_switch_hook();
+    // skins.py: store.on_switch(reset_cache) - Abschnitt des neuen Profils laden.
+    skins::register_switch_hook();
 }
 
 /// Schreibt alles Offene weg (Statistik-Puffer). Vor dem Beenden aufrufen.

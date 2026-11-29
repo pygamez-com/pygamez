@@ -56,6 +56,62 @@ NUMBER_COLORS = {
     4: (180, 140, 255), 5: (230, 160, 90), 6: (110, 220, 220),
     7: (235, 235, 235), 8: (170, 170, 185),
 }
+# Kräftige Zahlenfarben für HELLE Zellen (Skin-Shop, "nums": "dark")
+NUMBER_COLORS_DARK = {
+    1: (20, 60, 210), 2: (20, 128, 40), 3: (200, 30, 30),
+    4: (70, 20, 150), 5: (140, 40, 20), 6: (0, 120, 130),
+    7: (30, 30, 30), 8: (90, 90, 100),
+}
+
+# Skin-Shop: Standardwerte (= bisheriger Look) ohne Skin.
+_SKIN_FALLBACK = {"tile": COL_TILE, "hover": COL_TILE_HOVER, "bev_l": COL_BEVEL_L,
+                  "bev_d": COL_BEVEL_D, "open": COL_OPEN, "line": COL_OPEN_LINE,
+                  "nums": "light"}
+
+# Skin-Shop: Fahnen je Sieg und Stufe
+EARN_WIN = {"beginner": 3, "advanced": 8, "expert": 20}
+
+
+def number_color(n, sk=None):
+    """Farbe der Ziffer n (1-8) passend zur Zellfarbe des Skins."""
+    table = NUMBER_COLORS_DARK if sk and sk.get("nums") == "dark" else NUMBER_COLORS
+    return table.get(n, (235, 235, 235))
+
+
+def draw_open_cell(s, rect, sk, boom=False):
+    """Aufgedeckte Zelle (Grund + Gitterlinie)."""
+    sk = sk or _SKIN_FALLBACK
+    pygame.draw.rect(s, COL_BOOM if boom else tuple(sk["open"]), rect)
+    pygame.draw.rect(s, tuple(sk["line"]), rect, 1)
+
+
+def draw_closed_cell(s, rect, sk, hover=False):
+    """Verdeckte Zelle mit 3D-Kanten."""
+    sk = sk or _SKIN_FALLBACK
+    rx, ry, c = rect.x, rect.y, rect.w
+    pygame.draw.rect(s, tuple(sk["hover"] if hover else sk["tile"]), rect)
+    bl, bd = tuple(sk["bev_l"]), tuple(sk["bev_d"])
+    pygame.draw.line(s, bl, (rx, ry), (rx + c - 1, ry), 2)
+    pygame.draw.line(s, bl, (rx, ry), (rx, ry + c - 1), 2)
+    pygame.draw.line(s, bd, (rx + 1, ry + c - 1), (rx + c - 1, ry + c - 1), 2)
+    pygame.draw.line(s, bd, (rx + c - 1, ry + 1), (rx + c - 1, ry + c - 1), 2)
+
+
+def draw_flag(s, rect, cell):
+    """Fahne mittig in eine Zelle der Kantenlänge cell."""
+    cx, cy = rect.center
+    h = cell * 0.6
+    x = cx - 1
+    pygame.draw.line(s, (200, 205, 215), (x, cy - h / 2), (x, cy + h / 2), 2)
+    pygame.draw.polygon(s, COL_FLAG,
+                        [(x, cy - h / 2), (x + h * 0.55, cy - h * 0.28),
+                         (x, cy - h * 0.06)])
+    pygame.draw.line(s, (200, 205, 215), (x - h * 0.25, cy + h / 2),
+                     (x + h * 0.3, cy + h / 2), 2)
+
+
+# Shop-Vorschau: 3x3-Ausschnitt (None = verdeckt, "F" = Fahne, Zahl = offen)
+_PREVIEW = [[None, "F", 1], [2, 0, None], [3, 1, None]]
 
 # (Schlüssel, Spalten, Zeilen, Minen, Punkte-Grundwert)
 PRESETS = [
@@ -98,6 +154,31 @@ class MinesweeperGame(Game):
     @property
     def preset(self):
         return PRESETS[self.preset_index]
+
+    def _skm(self):
+        """Skin-Shop: Zellfarben und Ziffernregel (skins.py "minesweeper")."""
+        return self.skin() or _SKIN_FALLBACK
+
+    @classmethod
+    def skin_preview(cls, s, rect, sk, anim):
+        """Shop-Vorschau: ein 3x3-Ausschnitt mit verdeckten, offenen und
+        geflaggten Zellen."""
+        c = max(8, int(min(rect.w, rect.h) * 0.9) // 3)
+        bx = rect.centerx - 3 * c // 2
+        by = rect.centery - 3 * c // 2
+        fnt = ui.font(max(8, int(c * 0.55)), bold=True)
+        for y, row in enumerate(_PREVIEW):
+            for x, v in enumerate(row):
+                r = pygame.Rect(bx + x * c, by + y * c, c, c)
+                if v is None or v == "F":
+                    draw_closed_cell(s, r, sk)
+                    if v == "F":
+                        draw_flag(s, r, c)
+                else:
+                    draw_open_cell(s, r, sk)
+                    if v > 0:
+                        img = fnt.render(str(v), True, number_color(v, sk))
+                        s.blit(img, img.get_rect(center=r.center))
 
     # ----- Layout / Theme --------------------------------------------------
     def _make_fonts(self):
@@ -384,6 +465,7 @@ class MinesweeperGame(Game):
             self._save_setting("best", self.best)
         self.report_result(True)
         self.ach_event("mine_win")
+        self.earn(EARN_WIN.get(key, 0))     # Skin-Shop: Fahnen je Stufe
         self._confetti()
         self.play_sound("win")
         self.rumble(200)
@@ -509,29 +591,20 @@ class MinesweeperGame(Game):
         offen = cell in self.revealed
         zeige_mine = self.game_over and cell in self.mines
 
+        sk = self._skm()
         if offen or (zeige_mine and self.flags.get(cell) != 1):
-            grund = COL_BOOM if cell == self.exploded else COL_OPEN
-            pygame.draw.rect(s, grund, rect)
-            pygame.draw.rect(s, COL_OPEN_LINE, rect, 1)
+            draw_open_cell(s, rect, sk, boom=(cell == self.exploded))
             if cell in self.mines:
                 self._draw_mine(s, rect)
             else:
                 zahl = self.numbers.get(cell, 0)
                 if zahl > 0:
                     img = self._num_font.render(str(zahl), True,
-                                                NUMBER_COLORS[zahl])
+                                                number_color(zahl, sk))
                     s.blit(img, img.get_rect(center=rect.center))
         else:
-            grund = COL_TILE_HOVER if (cell == self.hover and not self.game_over) \
-                else COL_TILE
-            pygame.draw.rect(s, grund, rect)
-            # 3D-Kanten
-            pygame.draw.line(s, COL_BEVEL_L, (rx, ry), (rx + c - 1, ry), 2)
-            pygame.draw.line(s, COL_BEVEL_L, (rx, ry), (rx, ry + c - 1), 2)
-            pygame.draw.line(s, COL_BEVEL_D, (rx + 1, ry + c - 1),
-                             (rx + c - 1, ry + c - 1), 2)
-            pygame.draw.line(s, COL_BEVEL_D, (rx + c - 1, ry + 1),
-                             (rx + c - 1, ry + c - 1), 2)
+            draw_closed_cell(s, rect, sk,
+                             hover=(cell == self.hover and not self.game_over))
             zustand = self.flags.get(cell, 0)
             if zustand == 1:
                 self._draw_flag(s, rect)
@@ -542,7 +615,8 @@ class MinesweeperGame(Game):
                     pygame.draw.line(s, (250, 90, 90), rect.topright,
                                      rect.bottomleft, 2)
             elif zustand == 2:
-                img = self._num_font.render("?", True, ui.TEXT_DIM)
+                qcol = (60, 60, 72) if sk.get("nums") == "dark" else ui.TEXT_DIM
+                img = self._num_font.render("?", True, qcol)
                 s.blit(img, img.get_rect(center=rect.center))
 
     def _draw_mine(self, s, rect):
@@ -557,15 +631,7 @@ class MinesweeperGame(Game):
                            max(1, r // 4))
 
     def _draw_flag(self, s, rect):
-        cx, cy = rect.center
-        h = self.cell * 0.6
-        x = cx - 1
-        pygame.draw.line(s, (200, 205, 215), (x, cy - h / 2), (x, cy + h / 2), 2)
-        pygame.draw.polygon(s, COL_FLAG,
-                            [(x, cy - h / 2), (x + h * 0.55, cy - h * 0.28),
-                             (x, cy - h * 0.06)])
-        pygame.draw.line(s, (200, 205, 215), (x - h * 0.25, cy + h / 2),
-                         (x + h * 0.3, cy + h / 2), 2)
+        draw_flag(s, rect, self.cell)
 
     def _draw_result(self, s):
         """Ergebnis-Banner mit Neustart-Hinweis (transluzentes Themen-Panel)."""

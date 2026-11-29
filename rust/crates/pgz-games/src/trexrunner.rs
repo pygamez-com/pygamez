@@ -4,9 +4,12 @@
 //!
 //! Uebertragen aus `games/trexrunner.py`: variable Sprunghoehe, Ducken,
 //! Kakteen und Flugsaurier auf drei Hoehen, Tag/Nacht-Wechsel, Wolken,
-//! scrollender Boden; Schwierigkeit, Figur und Nacht bleiben gespeichert.
+//! scrollender Boden; Schwierigkeit und Nacht bleiben gespeichert. Die Figur
+//! kommt aus dem Skin-Shop (skins.py "trex": Koerperfarbe + Zubehoer; die
+//! alte Einstellung `trex.skin` wird einmalig uebernommen, Taste C wechselt).
 
 use pgz_core::highscore;
+use pgz_core::skins::{self, Skin};
 use pgz_engine::prelude::*;
 
 #[derive(Clone, Copy)]
@@ -43,7 +46,122 @@ const NIGHT: Pal = Pal {
     dim: (150, 156, 178),
 };
 
-const SKINS: [(i32, i32, i32); 4] = [(94, 106, 122), (86, 200, 130), (240, 150, 70), (110, 160, 240)];
+/// Die vier alten Gratisfarben (Index = frueheres `settings.trex.skin`).
+const LEGACY_SKINS: [&str; 4] = ["grey", "green", "orange", "blue"];
+
+/// `TRexRunnerGame._paint_dino(s, r, u, body, acc, f, ducking)` - der Dino in
+/// Rechteck r (u = Massstab, f = Bein-Phase).
+fn paint_dino(s: &mut Surface, r: Rect, u: f64, body: (i32, i32, i32), acc: &str, f: i64, ducking: bool) {
+    let dark = rgb((body.0 as f64 * 0.6) as i32, (body.1 as f64 * 0.6) as i32, (body.2 as f64 * 0.6) as i32);
+    let body = rgb(body.0, body.1, body.2);
+    let iu = |v: f64| (v * u) as i32;
+    if ducking {
+        // Geduckt: langgestreckter Koerper
+        draw::rect_r(s, body, r, 0, iu(6.0));
+        let eye = (r.right() - iu(8.0), r.y + iu(7.0));
+        draw::circle(s, rgb(250, 250, 250), eye, 2.max(iu(3.0)), 0);
+        draw::circle(s, rgb(20, 20, 20), eye, 1.max(iu(1.5)), 0);
+        // Beinchen
+        for i in 0..2i64 {
+            let lx = r.x + (((10 + i * 22) as f64) * u) as i32;
+            let ly = r.bottom();
+            let dh = ((if (i + f) % 2 != 0 { 6.0 } else { 3.0 }) * u) as i32;
+            draw::rect(s, dark, (lx, ly, iu(5.0), dh), 0);
+        }
+        let head = Rect::new(r.right() - iu(16.0), r.y, iu(16.0), iu(12.0));
+        paint_acc(s, head, r, u, acc, dark, true);
+        return;
+    }
+    // Stehend/Springend: Koerper + Kopf + Schwanz
+    let head = Rect::new(r.right() - iu(20.0), r.y, iu(20.0), iu(18.0));
+    draw::rect_r(s, body, (r.x + iu(6.0), r.y + iu(10.0), r.w - iu(10.0), r.h - iu(18.0)), 0, iu(5.0));
+    draw::rect_r(s, body, head, 0, iu(4.0));
+    draw::polygon(
+        s,
+        body,
+        &[(r.x + iu(6.0), r.y + iu(14.0)), (r.x - iu(8.0), r.y + iu(8.0)), (r.x + iu(6.0), r.y + iu(24.0))],
+        0,
+    );
+    let eye = (head.right() - iu(6.0), head.y + iu(6.0));
+    draw::circle(s, rgb(250, 250, 250), eye, 2.max(iu(3.0)), 0);
+    draw::circle(s, rgb(20, 20, 20), eye, 1.max(iu(1.5)), 0);
+    for i in 0..2i64 {
+        let lx = r.x + (((10 + i * 14) as f64) * u) as i32;
+        let ly = r.bottom() - iu(10.0);
+        let dh = ((if (i + f) % 2 != 0 { 10.0 } else { 5.0 }) * u) as i32;
+        draw::rect(s, dark, (lx, ly, iu(6.0), dh), 0);
+    }
+    paint_acc(s, head, r, u, acc, dark, false);
+}
+
+/// `TRexRunnerGame._paint_acc(...)` - Zubehoer: Schleife, Kappe,
+/// Knochen-Zeichnung oder Krone.
+fn paint_acc(s: &mut Surface, head: Rect, r: Rect, u: f64, acc: &str, dark: Color, ducking: bool) {
+    let iu = |v: f64| (v * u) as i32;
+    match acc {
+        "bow" => {
+            let (cx, cy) = (head.x + iu(5.0), head.y + iu(1.0));
+            let pink = rgb(255, 70, 150);
+            draw::polygon(s, pink, &[(cx, cy), (cx - iu(6.0), cy - iu(4.0)), (cx - iu(6.0), cy + iu(4.0))], 0);
+            draw::polygon(s, pink, &[(cx, cy), (cx + iu(6.0), cy - iu(4.0)), (cx + iu(6.0), cy + iu(4.0))], 0);
+            draw::circle(s, rgb(255, 190, 220), (cx, cy), 1.max(iu(2.0)), 0);
+        }
+        "cap" => {
+            let cap = Rect::new(head.x + iu(1.0), head.y - iu(5.0), head.w - iu(4.0), iu(7.0));
+            draw::rect_r(s, rgb(60, 40, 120), cap, 0, iu(3.0));
+            draw::rect(s, rgb(60, 40, 120), (cap.right() - iu(2.0), cap.bottom() - iu(3.0), iu(8.0), iu(3.0)), 0);
+            draw::circle(s, rgb(255, 220, 90), (cap.centerx(), cap.y + iu(2.0)), 1.max(iu(1.5)), 0);
+        }
+        "bones" => {
+            let (xs, y0, y1): (Vec<i32>, i32, i32) = if ducking {
+                ([8, 16, 24, 32].iter().map(|k| r.x + (*k as f64 * u) as i32).collect(), r.y + iu(4.0), r.bottom() - iu(4.0))
+            } else {
+                ([12, 18, 24].iter().map(|k| r.x + (*k as f64 * u) as i32).collect(), r.y + iu(14.0), r.bottom() - iu(14.0))
+            };
+            for x in xs {
+                draw::line(s, dark, (x, y0), (x, y1), 1.max(iu(2.0)));
+            }
+        }
+        "crown" => {
+            let (cx, by) = (head.centerx() - iu(1.0), head.y + iu(1.0));
+            let pts = [
+                (cx - iu(7.0), by),
+                (cx - iu(7.0), by - iu(7.0)),
+                (cx - iu(3.0), by - iu(3.0)),
+                (cx, by - iu(8.0)),
+                (cx + iu(3.0), by - iu(3.0)),
+                (cx + iu(7.0), by - iu(7.0)),
+                (cx + iu(7.0), by),
+            ];
+            draw::polygon(s, rgb(255, 214, 70), &pts, 0);
+            draw::polygon(s, rgb(170, 120, 20), &pts, 1.max(u as i32));
+        }
+        _ => {}
+    }
+}
+
+fn body_of(sk: Skin) -> (i32, i32, i32) {
+    sk.rgb("body").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or((86, 200, 130))
+}
+
+/// `TRexRunnerGame.skin_preview(s, rect, p, anim)` - der stehende Dino mit
+/// Zubehoer.
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+    let u = (rect.w as f64 / 64.0).min(rect.h as f64 / 56.0);
+    let (w, h) = ((44.0 * u) as i32, (46.0 * u) as i32);
+    let r = Rect::new(0, 0, w, h).center_at((rect.centerx() + (4.0 * u) as i32, rect.centery() + (2.0 * u) as i32));
+    paint_dino(s, r, u, body_of(p), p.text("acc", "none"), 0, false);
+}
+
+/// `TRexRunnerGame._migrate_skin(tr)` - uebernimmt die alte Skin-Einstellung
+/// (0-3) einmalig in den Shop.
+fn migrate_skin(idx: Option<i64>) {
+    if skins::has_entry("trex", None) {
+        return;
+    }
+    let idx = idx.unwrap_or(1);
+    skins::select("trex", LEGACY_SKINS[idx.clamp(0, 3) as usize]);
+}
 const DIFFS: [&str; 3] = ["chill", "normal", "hardcore"];
 
 fn diff_params(d: &str) -> (f64, f64, i64) {
@@ -83,7 +201,6 @@ struct Obstacle {
 pub struct TRexRunnerGame {
     b: GameBase,
     diff: &'static str,
-    skin: usize,
     night_on: bool,
     big: Font,
     mid: Font,
@@ -131,7 +248,6 @@ impl TRexRunnerGame {
         let mut g = TRexRunnerGame {
             b,
             diff: "normal",
-            skin: 1,
             night_on: true,
             big: f.clone(),
             mid: f.clone(),
@@ -270,8 +386,7 @@ impl TRexRunnerGame {
                 self.save_setting("night", self.night_on.into());
                 self.b.play_sound("click");
             } else if matches!(k, "c" | "C") {
-                self.skin = (self.skin + 1) % SKINS.len();
-                self.save_setting("skin", (self.skin as i64).into());
+                self.cycle_skin();
                 self.b.play_sound("click");
             } else if matches!(k, "space" | "Up" | "Return" | "w" | "W") || self.b.is_action(k, "action", None) {
                 self.start_running();
@@ -400,9 +515,22 @@ impl TRexRunnerGame {
         self.night += (self.night_target - self.night) * 1.0f64.min(dt * 1.4);
     }
 
+    /// `_cycle_skin()` - Taste C: zum naechsten eigenen Skin wechseln.
+    fn cycle_skin(&mut self) {
+        let own = skins::owned("trex", None);
+        let cur = skins::selected("trex", None);
+        let nxt = match own.iter().position(|s| *s == cur) {
+            Some(i) => own[(i + 1) % own.len()].clone(),
+            None => own[0].clone(),
+        };
+        skins::select("trex", &nxt);
+        self.b.skin_cache_clear();
+    }
+
     fn die(&mut self) {
         self.state = State::Over;
         self.b.game_over = true;
+        self.b.earn(py::fdiv(self.b.score, 100), 0); // Skin-Shop: 1 Knochen je 100 Punkte
         self.dead_t = 0.0;
         self.ducking = false;
         if self.b.score > self.best {
@@ -462,48 +590,17 @@ impl TRexRunnerGame {
 
     fn draw_dino(&self, s: &mut Surface) {
         let r = self.dino_rect();
-        let mut body = SKINS[self.skin];
+        let sk = self.b.skin(0);
+        let mut body = body_of(sk);
         if self.night > 0.5 {
+            // nachts leicht aufhellen
             let lift = |c: i32| 255.min((c as f64 + 60.0 * (self.night - 0.5) * 2.0) as i32);
             body = (lift(body.0), lift(body.1), lift(body.2));
         }
-        let dark = rgb((body.0 as f64 * 0.6) as i32, (body.1 as f64 * 0.6) as i32, (body.2 as f64 * 0.6) as i32);
-        let body = rgb(body.0, body.1, body.2);
-        let u = self.scale;
-        let iu = |v: f64| (v * u) as i32;
-        if self.ducking && self.on_ground {
-            draw::rect_r(s, body, r, 0, iu(6.0));
-            let eye = (r.right() - iu(8.0), r.y + iu(7.0));
-            draw::circle(s, rgb(250, 250, 250), eye, 2.max(iu(3.0)), 0);
-            draw::circle(s, rgb(20, 20, 20), eye, 1.max(iu(1.5)), 0);
-            let f = self.run_frame as i64 % 2;
-            for i in 0..2i64 {
-                let lx = r.x + (((10 + i * 22) as f64) * u) as i32;
-                let ly = r.bottom();
-                let dh = ((if (i + f) % 2 != 0 { 6.0 } else { 3.0 }) * u) as i32;
-                draw::rect(s, dark, (lx, ly, iu(5.0), dh), 0);
-            }
-            return;
-        }
-        let head = Rect::new(r.right() - iu(20.0), r.y, iu(20.0), iu(18.0));
-        draw::rect_r(s, body, (r.x + iu(6.0), r.y + iu(10.0), r.w - iu(10.0), r.h - iu(18.0)), 0, iu(5.0));
-        draw::rect_r(s, body, head, 0, iu(4.0));
-        draw::polygon(
-            s,
-            body,
-            &[(r.x + iu(6.0), r.y + iu(14.0)), (r.x - iu(8.0), r.y + iu(8.0)), (r.x + iu(6.0), r.y + iu(24.0))],
-            0,
-        );
-        let eye = (head.right() - iu(6.0), head.y + iu(6.0));
-        draw::circle(s, rgb(250, 250, 250), eye, 2.max(iu(3.0)), 0);
-        draw::circle(s, rgb(20, 20, 20), eye, 1.max(iu(1.5)), 0);
-        let f = if self.on_ground && self.state == State::Run { self.run_frame as i64 % 2 } else { 0 };
-        for i in 0..2i64 {
-            let lx = r.x + (((10 + i * 14) as f64) * u) as i32;
-            let ly = r.bottom() - iu(10.0);
-            let dh = ((if (i + f) % 2 != 0 { 10.0 } else { 5.0 }) * u) as i32;
-            draw::rect(s, dark, (lx, ly, iu(6.0), dh), 0);
-        }
+        let ducking = self.ducking && self.on_ground;
+        // Beine laufen nur am Boden animiert (geduckt immer)
+        let f = if ducking || (self.on_ground && self.state == State::Run) { self.run_frame as i64 % 2 } else { 0 };
+        paint_dino(s, r, self.scale, body, sk.text("acc", "none"), f, ducking);
     }
 
     fn draw_obstacles(&self, s: &mut Surface) {
@@ -567,7 +664,7 @@ impl TRexRunnerGame {
         let opts = [
             format!("[1-3] {}: {}", t("trex.difficulty"), t(&format!("trex.diff.{}", self.diff))),
             format!("[N] {}: {onoff}", t("trex.night")),
-            format!("[C] {}: {}", t("trex.skin"), self.skin + 1),
+            format!("[C] {}: {}", t("trex.skin"), t(&format!("skin.trex.{}", self.b.skin_id(0).unwrap_or_else(|| "None".into())))),
         ]
         .join("  \u{b7}  ");
         let oimg = self.tiny.render(&opts, true, self.pal(|p| p.dim));
@@ -603,7 +700,7 @@ impl Game for TRexRunnerGame {
         self.b.score = 0;
         let d = self.b.opt_str("trex", "difficulty", "normal");
         self.diff = DIFFS.iter().copied().find(|x| *x == d).unwrap_or("normal");
-        self.skin = self.b.opt_i64("trex", "skin", 1).clamp(0, SKINS.len() as i64 - 1) as usize;
+        migrate_skin(self.b.opt_int_py("trex", "skin", 1));
         self.night_on = self.b.opt_bool("trex", "night", true);
         self.make_fonts();
         self.best = highscore::get("trex");

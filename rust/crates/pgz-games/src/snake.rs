@@ -10,6 +10,7 @@
 use std::collections::HashSet;
 use std::f64::consts::{PI, TAU};
 
+use pgz_core::skins::Skin;
 use pgz_core::{highscore, i18n, replay};
 use pgz_engine::prelude::*;
 use pgz_engine::py::CellSet;
@@ -74,6 +75,91 @@ const COL_HARDCORE: Rgb = (235, 45, 55);
 const SNAKE_COLORS: [(Rgb, Rgb); 2] = [((80, 220, 120), (150, 255, 180)), ((90, 160, 240), (160, 205, 255))];
 const BOOST_GLOW: [Rgb; 2] = [(150, 255, 190), (170, 210, 255)];
 const PORTAL_COLORS: [Rgb; 3] = [(255, 140, 60), (180, 120, 255), (90, 220, 220)];
+
+// Skin-Shop (skins.py): Farbfolge des Regenbogen-Musters (vom Kopf aus) und
+// Glanzwelle des Gold-Musters (Anteil der Glanzfarbe je Segment).
+const SKIN_RAINBOW: [Rgb; 8] =
+    [(255, 80, 80), (255, 150, 60), (255, 220, 60), (120, 220, 80), (60, 200, 200), (80, 130, 255), (170, 100, 240), (240, 90, 200)];
+const SKIN_GOLD_WAVE: [i32; 6] = [0, 20, 45, 70, 45, 20]; // Prozent
+
+fn rgb_of(c: (u8, u8, u8)) -> Rgb {
+    (c.0 as i32, c.1 as i32, c.2 as i32)
+}
+
+/// `{"pat": "plain"}` - Skin einer toten Schlange.
+fn plain_skin() -> Skin {
+    static PLAIN: std::sync::OnceLock<Map<String, Value>> = std::sync::OnceLock::new();
+    Skin(PLAIN.get_or_init(|| {
+        let mut m = Map::new();
+        m.insert("pat".into(), json!("plain"));
+        m
+    }))
+}
+
+/// `skin_segment_color(sk, body, head, i, n)` - Farbe des Segments i (0 =
+/// Schwanz, n-1 = Kopf) fuer einen Skin.
+///
+/// "plain" ist der bisherige Verlauf vom Kopf (hell) zum Schwanz (dunkler) -
+/// zur angezeigten Kopffarbe ("mix": "shown") oder zur Kopffarbe des Skins;
+/// die Muster legen sich darueber: "stripes" (jedes dritte Segment in der
+/// Zweitfarbe), "rainbow" (Farbfolge vom Kopf aus), "gold" (Glanzwelle).
+fn skin_segment_color(sk: Skin, body: Rgb, head: Rgb, i: usize, n: usize) -> Rgb {
+    if i + 1 == n {
+        return head;
+    }
+    let t = i as f64 / 1.max(n as i64 - 1) as f64;
+    let tip = if sk.text("mix", "") == "shown" { head } else { sk.rgb("head").map(rgb_of).unwrap_or(head) };
+    let m = |k: i32, c: i32| (k as f64 + (c - k) as f64 * (1.0 - t * 0.5)) as i32;
+    let mut col = (m(tip.0, body.0), m(tip.1, body.1), m(tip.2, body.2));
+    let pat = sk.text("pat", "plain");
+    let k = (n - 1 - i) as i64; // Abstand zum Kopf
+    match pat {
+        "stripes" => {
+            if k % 3 == 0 {
+                let alt = sk.rgb("alt").map(rgb_of).unwrap_or(body);
+                col = ((alt.0 * 3 + col.0) / 4, (alt.1 * 3 + col.1) / 4, (alt.2 * 3 + col.2) / 4);
+            }
+        }
+        "rainbow" => {
+            col = SKIN_RAINBOW[py::pmod(k - 1, SKIN_RAINBOW.len() as i64) as usize];
+        }
+        "gold" => {
+            let w = SKIN_GOLD_WAVE[(k % SKIN_GOLD_WAVE.len() as i64) as usize];
+            let alt = sk.rgb("alt").map(rgb_of).unwrap_or(body);
+            let g = |a: i32, c: i32| (c * (100 - w) + a * w) / 100;
+            col = (g(alt.0, col.0), g(alt.1, col.1), g(alt.2, col.2));
+        }
+        _ => {}
+    }
+    col
+}
+
+/// Pfad der Vorschau-Schlange im Shop (Zellen, Schwanz -> Kopf).
+const PREVIEW_PATH: [(i32, i32); 7] = [(0, 1), (1, 1), (2, 1), (3, 1), (3, 0), (4, 0), (5, 0)];
+
+/// `SnakeGame.skin_preview(s, rect, p, anim)` - ein Stueck Schlange mit dem
+/// Kopf des Spielers.
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+    let c = 4.max((rect.w as f64 / 6.4).min(rect.h as f64 / 2.6) as i32);
+    let ox = rect.centerx() - 3 * c;
+    let oy = rect.centery() - c;
+    let n = PREVIEW_PATH.len();
+    let head = ngb::head_color();
+    let body = p.rgb("body").map(rgb_of).unwrap_or(SNAKE_COLORS[0].0);
+    let rad = 1.max(c * 5 / CELL);
+    for (i, &(x, y)) in PREVIEW_PATH.iter().enumerate() {
+        let col = skin_segment_color(p, body, head, i, n);
+        draw::rect_r(s, col, (ox + x * c + 1, oy + y * c + 1, c - 2, c - 2), 0, rad);
+    }
+    let (hx, hy) = PREVIEW_PATH[n - 1];
+    let (cx, cy) = ((ox + hx * c) as f64 + c as f64 / 2.0, (oy + hy * c) as f64 + c as f64 / 2.0);
+    let er = 1.max(c * 3 / CELL);
+    for sign in [-1, 1] {
+        let (ex, ey) = (cx + (c * 3) as f64 / CELL as f64, cy + (sign * c * 4) as f64 / CELL as f64);
+        draw::circle(s, (250, 250, 250), (ex as i32, ey as i32), er, 0);
+        draw::circle(s, (20, 20, 30), ((ex + c as f64 * 1.5 / CELL as f64) as i32, ey as i32), 1.max(er / 3), 0);
+    }
+}
 const MODE_KEYS: [&str; 6] = ["classic", "speed", "walls", "portal", "timed", "competitive"];
 const MODES_3D: [&str; 2] = ["classic", "walls"];
 
@@ -1114,7 +1200,8 @@ impl SnakeGame {
             if tot.contains(&i) {
                 self.snakes[i].alive = false;
                 let head = *self.snakes[i].body.last().unwrap_or(&(0, 0));
-                self.spawn_particles(head, SNAKE_COLORS[i % 2].1, 12);
+                let col = self.skin_head(i);
+                self.spawn_particles(head, col, 12);
                 if self.view3d_active() {
                     self.shake = 0.6;
                 }
@@ -1179,6 +1266,7 @@ impl SnakeGame {
         let sn = &mut self.snakes[i];
         sn.stamina = STAMINA_MAX.min(sn.stamina + 0.12);
         sn.apples += gain;
+        self.b.earn(gain, i % 2); // Skin-Shop: Aepfel
         if self.b.multiplayer {
             sn.score += gain * 10;
         } else {
@@ -1200,6 +1288,7 @@ impl SnakeGame {
         sn.stamina = STAMINA_MAX;
         let bonus = 3;
         sn.apples += bonus;
+        self.b.earn(5, i % 2); // Skin-Shop: Goldapfel = 5
         if self.b.multiplayer {
             sn.score += 50;
         } else {
@@ -1625,6 +1714,7 @@ impl SnakeGame {
         let mut meta = Map::new();
         meta.insert("score".into(), json!(self.b.score));
         meta.insert("winner".into(), json!(self.winner.map(|w| w as i64).unwrap_or(-1)));
+        meta.insert("sk".into(), self.b.replay_skin_json());
         self.replay = rec.as_mut().and_then(|r| r.result(&i18n::t(&format!("snake.mode.{}", self.mode_key())), &sub, meta));
         self.rec = None;
     }
@@ -2197,20 +2287,33 @@ impl SnakeGame {
         }
     }
 
-    fn head_color(idx: usize) -> Rgb {
+    /// `_snake_skin(idx)` - Skin-Parameter einer Schlange (Spieler 2 eigener Sitz).
+    fn snake_skin(&self, idx: usize) -> Skin {
+        self.b.skin(idx % 2)
+    }
+
+    /// `_skin_head(idx)` - Kennfarbe einer Schlange fuer HUD/Partikel.
+    fn skin_head(&self, idx: usize) -> Rgb {
+        self.snake_skin(idx).rgb("head").map(rgb_of).unwrap_or(SNAKE_COLORS[idx % 2].1)
+    }
+
+    /// `_head_color(idx)` - Kopffarbe; Spieler 1 nutzt die NGB-Personalisierung.
+    fn head_color(&self, idx: usize) -> Rgb {
         if idx == 0 {
             return ngb::head_color();
         }
-        SNAKE_COLORS[idx % 2].1
+        self.skin_head(idx)
     }
 
     fn draw_snake(&self, s: &mut Surface, idx: usize) {
         let sn = &self.snakes[idx];
-        let mut koerper = SNAKE_COLORS[idx % 2].0;
-        let mut kopf = Self::head_color(idx);
+        let mut sk = self.snake_skin(idx);
+        let mut koerper = sk.rgb("body").map(rgb_of).unwrap_or(SNAKE_COLORS[idx % 2].0);
+        let mut kopf = self.head_color(idx);
         if !sn.alive {
             koerper = (koerper.0 / 2, koerper.1 / 2, koerper.2 / 2);
             kopf = koerper;
+            sk = plain_skin();
         }
         let n = sn.body.len();
         if sn.alive && sn.boost_on && sn.stamina > 0.0 {
@@ -2222,13 +2325,8 @@ impl SnakeGame {
             s.bl(&glow, (hx * CELL + CELL / 2 - CELL * 3 / 2, hy * CELL + CELL / 2 - CELL * 3 / 2));
         }
         for (i, &(x, y)) in sn.body.iter().enumerate() {
-            let farbe = if i == n - 1 {
-                kopf
-            } else {
-                let t = i as f64 / 1.max(n as i64 - 1) as f64;
-                let m = |k: i32, c: i32| (k as f64 + (c - k) as f64 * (1.0 - t * 0.5)) as i32;
-                (m(kopf.0, koerper.0), m(kopf.1, koerper.1), m(kopf.2, koerper.2))
-            };
+            // sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler) + Muster
+            let farbe = skin_segment_color(sk, koerper, kopf, i, n);
             draw::rect_r(s, farbe, Rect::new(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2), 0, 5);
         }
         if !sn.body.is_empty() {
@@ -2477,21 +2575,22 @@ impl SnakeGame {
 
     fn add_snake3d(&self, items: &mut Vec<Item3>, idx: usize) {
         let sn = &self.snakes[idx];
-        let mut col_body = SNAKE_COLORS[idx % 2].0;
-        let mut col_head = Self::head_color(idx);
+        let mut sk = self.snake_skin(idx);
+        let mut col_body = sk.rgb("body").map(rgb_of).unwrap_or(SNAKE_COLORS[idx % 2].0);
+        let mut col_head = self.head_color(idx);
         if !sn.alive {
             col_body = (col_body.0 / 2, col_body.1 / 2, col_body.2 / 2);
             col_head = col_body;
+            sk = plain_skin();
         }
         let cells = self.interp_cells(idx);
         let n = cells.len();
         for (k, &(gx, gz)) in cells.iter().enumerate() {
-            let (farbe, w, h) = if k == n - 1 {
-                (col_head, 0.92, 0.78)
+            let farbe = skin_segment_color(sk, col_body, col_head, k, n);
+            let (w, h) = if k == n - 1 {
+                (0.92, 0.78) // Kopf
             } else {
-                let t = k as f64 / 1.max(n as i64 - 1) as f64;
-                let m = |kc: i32, bc: i32| (kc as f64 + (bc - kc) as f64 * (1.0 - t * 0.5)) as i32;
-                ((m(col_head.0, col_body.0), m(col_head.1, col_body.1), m(col_head.2, col_body.2)), 0.8, 0.58)
+                (0.8, 0.58)
             };
             self.add_box(items, gx, gz, w, h, farbe, Some((farbe.0 / 3, farbe.1 / 3, farbe.2 / 3)));
         }
@@ -2668,8 +2767,8 @@ impl SnakeGame {
         if self.b.multiplayer {
             let n0: String = self.b.pname(0).chars().take(6).collect();
             let n1: String = self.b.pname(1).chars().take(6).collect();
-            let p1 = self.b.font.render(&format!("{}: {}", n0, self.snakes[0].score), true, SNAKE_COLORS[0].1.c());
-            let p2 = self.b.font.render(&format!("{}: {}", n1, self.snakes[1].score), true, SNAKE_COLORS[1].1.c());
+            let p1 = self.b.font.render(&format!("{}: {}", n0, self.snakes[0].score), true, self.skin_head(0).c());
+            let p2 = self.b.font.render(&format!("{}: {}", n1, self.snakes[1].score), true, self.skin_head(1).c());
             s.bl(&p1, (10, 8));
             s.bl(&p2, (w - p2.w() - 10, 8));
             self.draw_boost_bar(s, 10, self.b.height - 22, 150, 0);
@@ -2882,7 +2981,7 @@ impl SnakeGame {
         if self.b.multiplayer {
             let (text, farbe) = match self.winner {
                 None => (i18n::t("common.draw"), p.text),
-                Some(w) => (i18n::tf("common.player_wins_name", &[("name", &self.b.pname(w).chars().take(10).collect::<String>())]), SNAKE_COLORS[w].1.c()),
+                Some(w) => (i18n::tf("common.player_wins_name", &[("name", &self.b.pname(w).chars().take(10).collect::<String>())]), self.skin_head(w).c()),
             };
             self.b.draw_center_text(&text, &self.b.big_font, farbe, -30);
             let (a0, a1) = (self.snakes[0].apples, self.snakes[1].apples);

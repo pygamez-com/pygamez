@@ -9,12 +9,56 @@
 
 use std::f64::consts::PI;
 
+use pgz_core::skins::Skin;
 use pgz_engine::prelude::*;
 
 use crate::chess::{ChessGame, Hover, St, ANIM_TIME, STAGES};
 use crate::chess_engine as ce;
 
 type Rgb = (i32, i32, i32);
+
+/// Skin-Shop (skins.py "chess"): Farbe aus dem Skin oder die bisherige.
+fn skc(sk: Skin, key: &str, fallback: Rgb) -> Rgb {
+    sk.rgb(key).map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(fallback)
+}
+
+/// `piece_surface(p, size, sk)` - Figur p (Typ | Farbe << 3) als Flaeche der
+/// Groesse size im Skin sk.
+fn piece_surface(p: i32, size: i32, sk: Skin) -> Surface {
+    let fnt = Font::sys(PIECE_FONT, 8.max((size as f64 * 0.84) as i32), false, false);
+    let typ = (p & 7) as usize;
+    let white = p >> 3 == 0;
+    let fill = fnt.render(GLYPH_FILL[typ], true, if white { skc(sk, "white", COL_WHITE) } else { skc(sk, "black", COL_BLACK) });
+    let line = fnt.render(GLYPH_LINE[typ], true, if white { COL_OUTLINE } else { (118, 110, 122) });
+    let edge = fnt.render(GLYPH_FILL[typ], true, COL_OUTLINE);
+    let shadow = fnt.render(GLYPH_FILL[typ], true, (0, 0, 0));
+    let mut spr = pg::surface_alpha(size, size);
+    let (cx, cy) = (size / 2, size / 2 + 1.max(size / 40));
+    let o = 1.max(size / 36);
+    let mut sh = pg::surface_alpha(shadow.w(), shadow.h());
+    sh.bl(&shadow, (0, 0));
+    sh.set_alpha(Some(70));
+    spr.blr(&sh, sh.get_rect().center_at((cx + o + 1, cy + o * 2)));
+    for (ox, oy) in [(-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, o), (-o, o), (o, -o)] {
+        spr.blr(&edge, edge.get_rect().center_at((cx + ox, cy + oy)));
+    }
+    spr.blr(&fill, fill.get_rect().center_at((cx, cy)));
+    spr.blr(&line, line.get_rect().center_at((cx, cy)));
+    spr
+}
+
+/// `ChessDraw.skin_preview(s, rect, sk, anim)` - zwei Felder mit weissem
+/// Koenig und schwarzer Dame.
+pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
+    let c = 8.max((rect.w as f64 / 2.3).min(rect.h as f64 * 0.92) as i32);
+    let x0 = rect.centerx() - c;
+    let y0 = rect.centery() - py::fdiv32(c, 2);
+    draw::rect_r(s, skc(sk, "plate", COL_PLATE), (x0 - 3, y0 - 3, 2 * c + 6, c + 6), 0, 4);
+    draw::rect(s, skc(sk, "light", COL_LIGHT), (x0, y0, c, c), 0);
+    draw::rect(s, skc(sk, "dark", COL_DARK), (x0 + c, y0, c, c), 0);
+    s.bl(&piece_surface(ce::KING, c, sk), (x0, y0));
+    s.bl(&piece_surface(8 | ce::QUEEN, c, sk), (x0 + c, y0));
+}
 
 const COL_LIGHT: Rgb = (236, 222, 196);
 const COL_DARK: Rgb = (160, 122, 90);
@@ -124,28 +168,12 @@ impl ChessGame {
     }
 
     pub(crate) fn piece_sprite(&mut self, p: i32, size: i32) -> Surface {
+        // Python: Schluessel (p, size, Weiss-, Schwarzfarbe des Skins) - der
+        // Skin steht je Spielinstanz fest, (p, size) reicht.
         if let Some(s) = self.pieces.get(&(p, size)) {
             return s.clone();
         }
-        let fnt = Font::sys(PIECE_FONT, 8.max((size as f64 * 0.84) as i32), false, false);
-        let typ = (p & 7) as usize;
-        let white = p >> 3 == 0;
-        let fill = fnt.render(GLYPH_FILL[typ], true, if white { COL_WHITE } else { COL_BLACK });
-        let line = fnt.render(GLYPH_LINE[typ], true, if white { COL_OUTLINE } else { (118, 110, 122) });
-        let edge = fnt.render(GLYPH_FILL[typ], true, COL_OUTLINE);
-        let shadow = fnt.render(GLYPH_FILL[typ], true, (0, 0, 0));
-        let mut spr = pg::surface_alpha(size, size);
-        let (cx, cy) = (size / 2, size / 2 + 1.max(size / 40));
-        let o = 1.max(size / 36);
-        let mut sh = pg::surface_alpha(shadow.w(), shadow.h());
-        sh.bl(&shadow, (0, 0));
-        sh.set_alpha(Some(70));
-        spr.blr(&sh, sh.get_rect().center_at((cx + o + 1, cy + o * 2)));
-        for (ox, oy) in [(-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, o), (-o, o), (o, -o)] {
-            spr.blr(&edge, edge.get_rect().center_at((cx + ox, cy + oy)));
-        }
-        spr.blr(&fill, fill.get_rect().center_at((cx, cy)));
-        spr.blr(&line, line.get_rect().center_at((cx, cy)));
+        let spr = piece_surface(p, size, self.b.skin(0));
         self.pieces.insert((p, size), spr.clone());
         spr
     }
@@ -196,25 +224,27 @@ impl ChessGame {
         let pw = self.plate.w;
         let mut surf = pg::surface_alpha(pw, pw);
         let rad = 6.max(self.frame / 2);
-        draw::rect_r(&mut surf, COL_PLATE, (0, 0, pw, pw), 0, rad);
-        draw::rect_r(&mut surf, ui::mix(COL_PLATE, self.b.accent, 0.5), (0, 0, pw, pw), 1, rad);
+        let sk = self.b.skin(0);
+        let plate = skc(sk, "plate", COL_PLATE);
+        draw::rect_r(&mut surf, plate, (0, 0, pw, pw), 0, rad);
+        draw::rect_r(&mut surf, ui::mix(plate, self.b.accent, 0.5), (0, 0, pw, pw), 1, rad);
         let f = self.frame;
         let c = self.cell;
         for dr in 0..8 {
             for dc in 0..8 {
                 let sq = self.disp_to_sq(dr, dc);
                 let light = ((sq >> 4) + (sq & 7)) % 2 == 1;
-                draw::rect(&mut surf, if light { COL_LIGHT } else { COL_DARK }, (f + dc * c, f + dr * c, c, c), 0);
+                draw::rect(&mut surf, if light { skc(sk, "light", COL_LIGHT) } else { skc(sk, "dark", COL_DARK) }, (f + dc * c, f + dr * c, c, c), 0);
             }
         }
-        draw::rect(&mut surf, ui::mix(COL_PLATE, (0, 0, 0), 0.4), (f - 1, f - 1, 8 * c + 2, 8 * c + 2), 1);
+        draw::rect(&mut surf, ui::mix(plate, (0, 0, 0), 0.4), (f - 1, f - 1, 8 * c + 2, 8 * c + 2), 1);
         let cf = ui::font(9.max((f as f64 * 0.62) as i32), true, false);
         for i in 0..8 {
             let file_ch = (if self.view_black { ce::FILES[7 - i as usize] } else { ce::FILES[i as usize] } as char).to_string();
-            let img = cf.render(&file_ch, true, COL_COORD);
+            let img = cf.render(&file_ch, true, skc(sk, "coord", COL_COORD));
             surf.blr(&img, img.get_rect().center_at((f + i * c + c / 2, f + 8 * c + f / 2)));
             let rank_ch = if self.view_black { (i + 1).to_string() } else { (8 - i).to_string() };
-            let img = cf.render(&rank_ch, true, COL_COORD);
+            let img = cf.render(&rank_ch, true, skc(sk, "coord", COL_COORD));
             surf.blr(&img, img.get_rect().center_at((f / 2, f + i * c + c / 2)));
         }
         self.board_cache = Some((key, surf.clone()));
@@ -459,7 +489,8 @@ impl ChessGame {
         let pad = 8;
         let cy1 = rect.y + pad + self.small.get_height() / 2;
         let dot = 5.max(self.small.get_height() / 3);
-        draw::circle(s, if color == ce::WHITE { COL_WHITE } else { COL_BLACK }, (rect.x + pad + dot, cy1), dot, 0);
+        let sk = self.b.skin(0);
+        draw::circle(s, if color == ce::WHITE { skc(sk, "white", COL_WHITE) } else { skc(sk, "black", COL_BLACK) }, (rect.x + pad + dot, cy1), dot, 0);
         draw::circle(s, p.border_light, (rect.x + pad + dot, cy1), dot, 1);
         let mut clock_w = 0;
         if let Some(clock) = self.clock {
@@ -1043,7 +1074,8 @@ impl ChessGame {
         let color = if self.puz_player == ce::WHITE { t("chess.white") } else { t("chess.black") };
         let dot = 5.max(self.small.get_height() / 3);
         let sh = self.small.get_height();
-        draw::circle(s, if self.puz_player == ce::WHITE { COL_WHITE } else { COL_BLACK }, (x + dot, y + sh / 2), dot, 0);
+        let sk = self.b.skin(0);
+        draw::circle(s, if self.puz_player == ce::WHITE { skc(sk, "white", COL_WHITE) } else { skc(sk, "black", COL_BLACK) }, (x + dot, y + sh / 2), dot, 0);
         draw::circle(s, p.border_light, (x + dot, y + sh / 2), dot, 1);
         let you = tf("chess.puz.you_play", &[("color", &color)]);
         let yf = Self::fit(&you, wmax - 2 * dot - 6, &[&self.small, &self.tiny]);

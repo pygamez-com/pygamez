@@ -2,7 +2,7 @@
 
 Die komplette Spielesammlung PyGameZ – alle **50 Spiele**, das Programm mit
 Seitenleiste, Menü und Vorspiel-Bildschirmen, Profile, Erfolge & Statistik,
-Match-Historie, Tages-Archiv, LamaWiki und Replay-Archiv – als natives
+Match-Historie, Tages-Archiv, Skin-Shops, LamaWiki und Replay-Archiv – als natives
 Rust-Programm auf [rustgame](../rustgame), dem pixelgenauen Nachbau von
 pygame-ce.
 
@@ -37,10 +37,10 @@ anderer Datenordner wählen.
 
 | Paket | Inhalt |
 |---|---|
-| `crates/pgz-core` | Daten ohne Grafik: Speicher, Profile, Sprachen (14), Einstellungen, Highscores, Erfolge (274), Statistik, Match-Historie, Level, Replays, Wortfilter, Lama-Bank, erzeugte Stammdaten (`defs.rs`) |
+| `crates/pgz-core` | Daten ohne Grafik: Speicher, Profile, Sprachen (14), Einstellungen, Highscores, Erfolge (278), Statistik, Match-Historie, Skin-Shops (`skins.rs`: Katalog, Guthaben, Kauf, Sitzplätze), Level, Replays, Wortfilter, Lama-Bank, erzeugte Stammdaten (`defs.rs`, auch der Skin-Katalog aus `skins.py`) |
 | `crates/pgz-engine` | Python-Semantik (`py`: Zufall bitgleich zu CPython, `//`/`%`/`round`/`hypot` wie Python), pygame-Fassade (`pg`), `ui.py` (10 Designs), Audio, Erfolgs-Einblendungen, Dateidialoge, Tages-Archiv (Datums-Leiste, Kalender), `Game`-Trait |
-| `crates/pgz-games` | Die 50 Spiele, je Datei eine Vorlage aus `games/` (plus Hilfsmodule wie `tetris_core`, `chess_engine`, `geodash_core`, `minigolf_edit`) |
-| `crates/pygamez` | Das Programm: Fenster, Seitenleiste, Startbildschirm, Vorspiel/Optionen/Sprache/Willkommen, Profile, Erfolge & Statistik (mit Diagrammen), Match-Historie, LamaWiki, Replay-Archiv und -Player |
+| `crates/pgz-games` | Die 50 Spiele, je Datei eine Vorlage aus `games/` (plus Hilfsmodule wie `tetris_core`, `chess_engine`, `geodash_core`, `minigolf_edit`; `skinprev` = Shop-Vorschau der 14 Shop-Spiele) |
+| `crates/pygamez` | Das Programm: Fenster, Seitenleiste, Startbildschirm, Vorspiel/Optionen/Sprache/Willkommen, Profile, Erfolge & Statistik (mit Diagrammen), Match-Historie, Skin-Shop (mit Währungs-Symbolen), LamaWiki, Replay-Archiv und -Player |
 
 `crates/pgz-games/src/lib.rs` wird von `tools/gen_games_list.py` geschrieben
 (Reihenfolge wie `games/__init__.py`), `pgz-core/src/defs.rs` von
@@ -58,7 +58,7 @@ Python-Umgebung des Projekts (`.venv\Scripts\python.exe`).
   Mit `screen:<name>[:arg]` statt eines Spiels werden Bildschirme verglichen
   (`menu` = Startbildschirm, `profiles`, `pick:<spiel>`, `levelintro`,
   `progress[:reiter]`, `wiki[:seite]`, `replays`, `pregame:<spiel>`,
-  `matches:<spiel>[:all]`); `--daten <ordner>`
+  `matches:<spiel>[:all]`, `shop:<spiel>`); `--daten <ordner>`
   kopiert einen Datensatz (etwa aus `testdaten.py`, gern mit einer
   `settings.json` für ein anderes Design) in beide Datenordner.
   Pause-Overlay und Highscore-Banner zeichnet der Prüfstand mit dem echten
@@ -89,8 +89,9 @@ Python-Umgebung des Projekts (`.venv\Scripts\python.exe`).
   `geodash_check.py` (Geometry-Dash-Physik über alle Level-Lösungen),
   `swear_check.py` (Wortfilter), `ui_probe.py` (ui.rs in 10 Designs).
 * **`audit.py`** – jeder Übersetzungsschlüssel in allen 14 Sprachen,
-  Platzhalter nur mit `tf`, Spieleliste gegen `defs.rs`, keine Umlaute im
-  Quelltext.
+  Platzhalter nur mit `tf`, Spieleliste gegen `defs.rs`, Skin-Katalog
+  (`SKINS_JSON`) gegen `skins.py` samt Skin- und Währungsnamen, keine
+  Umlaute im Quelltext.
 * **`tasten_check.py`** – die Tastatur im echten Windows-Weg gegen Tk:
   dieselben Tastennachrichten gehen an ein (verstecktes) Tk-Fenster und an
   `pygamez.exe` mit `PYGAMEZ_TASTEN_PROBE` (verstecktes Fenster mit der
@@ -106,13 +107,19 @@ Python-Umgebung des Projekts (`.venv\Scripts\python.exe`).
   Gewinn in einem Zug (`bet_and_pay`), Pleite und Kredit je Spiel, alter
   Spielstand, Migration, Poker-Tischstapel (5 Fälle, Antworten und
   `mem.json` gleich).
+* **`skins_check.py`** – die Skin-Shops Befehl für Befehl gegen `skins.py`
+  und `game_base.Game` (Beispiel `skins_io` in `pgz-engine`): Bereinigen
+  kaputter Einträge, Kaufen/Auswählen/Gutschreiben (Gast, zwei Profile,
+  Kappe), Erfolge, Profilwechsel, Sitzplatz-Skins mit Ausweich-Look,
+  `earn`/`book_coins` und `replay_use_skins` (5 Fälle, 259 Befehle,
+  Antworten und `mem.json` gleich).
 * **`matches_check.py`** – Match-Historie und Tages-Archiv Befehl für Befehl
   gegen `matches.py`/`dailyarchive.py` (Beispiel `matches_io` in
   `pgz-engine`): Kappe, Summen, Ersetzen, Bereinigen kaputter Einträge und
   Dateien, Sicherung `.bak`, Profile, Archiv-Zeilen, Datumstexte, Seeds,
   `date.fromisoformat` (371 Befehle, Antworten und Datei gleich).
 * `vergleich.py` (und damit `regression.py`), `stats_check.py`,
-  `import_check.py`, `lamabank_check.py` und `matches_check.py` nehmen die `.exe` aus
+  `import_check.py`, `lamabank_check.py`, `matches_check.py` und `skins_check.py` nehmen die `.exe` aus
   `CARGO_TARGET_DIR`, falls gesetzt (eigener Bauordner), sonst aus
   `rust.output/`.
 * **`vollbild_check.py`** – das echte Fenster: Startgröße wie `main.py`,
@@ -141,12 +148,20 @@ Datenordner.
   Filter, Sortierung) und Tages-Archiv (Crossy Road, Sudoku, Wordle:
   Datums-Leiste, Kalender, Archiv-Tage ohne Einfluss auf Serie und
   Statistik) wie in Python – Bild und Daten.
-* Gesamt-Regression (233 Läufe: alle Spiele in mehreren Modi und alle
+* Gesamt-Regression (310 Läufe: alle Spiele in mehreren Modi und alle
   Bildschirme) ohne Abweichung in Bild **und** gespeicherten Daten – in
   allen 14 Sprachen und in jeder Stufe der Auflösungsliste von 480×360 bis
   1280×960 (die Läufe für Match-Historie und Tages-Archiv in 480×360,
-  640×480 und 1280×960 sowie de/en/fi/pl/fr). Dazu gehören Teilen/Export (Schach-PGN, Minigolf-Bahn,
+  640×480 und 1280×960 sowie de/en/fi/pl/fr; die Skin-Shops in 480×360,
+  640×480 und 1280×960 sowie de/en/fi/tr). Dazu gehören Teilen/Export (Schach-PGN, Minigolf-Bahn,
   Geometry-Dash-Level, Replay) und Import ohne Dialog.
+* Skin-Shops (14 Spiele mit eigener Währung): Shop-Bildschirm (Raster mit
+  Vorschau, Kaufen/Auswählen, „zu wenig“-Meldung, 14 Währungs-Symbole),
+  Shop-Knopf im Vorspiel (gestapelt und in der kompakten Fünferreihe mit
+  Kurzformen), Verdienst in allen 14 Spielen, Chip „+N <Währung>“ bei Game
+  Over, Skins je Sitzplatz (Ausweich-Look von Spieler 2), Skins in Replays,
+  T-Rex-Übernahme der alten Farbe und Taste C – Bild und Daten wie in
+  Python (jedes Shop-Spiel auch mit allen Skins, Auswahl 5 und 7).
 * Lama Plinko zusätzlich mit eigenen Spielständen (`vergleich.py --daten`):
   Jackpot ×1000 und MEGA-Gewinn (Fairness-Zustand mit gesuchter Nonce
   vorgegeben), Pleite beim Start, beschädigter Spielstand, Fortsetzen.

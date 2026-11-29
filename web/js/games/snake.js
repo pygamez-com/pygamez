@@ -83,6 +83,47 @@
 
   // Farben der Schlange: [Körper, Kopf]
   const SNAKE_COLORS = [[[80, 220, 120], [150, 255, 180]]];
+
+  // Skin-Shop (skins.py): Farbfolge des Regenbogen-Musters (vom Kopf aus) und
+  // Glanzwelle des Gold-Musters (Anteil der Glanzfarbe je Segment, Prozent).
+  const SKIN_RAINBOW = [[255, 80, 80], [255, 150, 60], [255, 220, 60], [120, 220, 80],
+    [60, 200, 200], [80, 130, 255], [170, 100, 240], [240, 90, 200]];
+  const SKIN_GOLD_WAVE = [0, 20, 45, 70, 45, 20];
+
+  /**
+   * Farbe des Segments i (0 = Schwanz, n-1 = Kopf) für einen Skin - bitgleich
+   * zu snake.skin_segment_color: Verlauf vom Kopf (hell) zum Schwanz
+   * (dunkler) zur angezeigten Kopffarbe ("mix": "shown") bzw. zur Kopffarbe
+   * des Skins; darüber "stripes", "rainbow" oder "gold".
+   */
+  function skinSegmentColor(sk, body, head, i, n) {
+    if (i === n - 1) return head;
+    const tt = i / Math.max(1, n - 1);
+    const tip = sk.mix === "shown" ? head : sk.head || head;
+    let col = tip.map((k, j) => Math.trunc(k + (body[j] - k) * (1 - tt * 0.5)));
+    const pat = sk.pat || "plain";
+    const k = n - 1 - i; // Abstand zum Kopf
+    if (pat === "stripes") {
+      if (k % 3 === 0) {
+        const alt = sk.alt || body;
+        col = col.map((c, j) => Math.floor((alt[j] * 3 + c) / 4));
+      }
+    } else if (pat === "rainbow") {
+      col = SKIN_RAINBOW[PG.mod(k - 1, SKIN_RAINBOW.length)];
+    } else if (pat === "gold") {
+      const w = SKIN_GOLD_WAVE[k % SKIN_GOLD_WAVE.length];
+      const alt = sk.alt || body;
+      col = col.map((c, j) => Math.floor((c * (100 - w) + alt[j] * w) / 100));
+    }
+    return col;
+  }
+
+  const SKIN_FALLBACK = [
+    { body: [80, 220, 120], head: [150, 255, 180], pat: "plain", mix: "shown" },
+    { body: [90, 160, 240], head: [160, 205, 255], pat: "plain", mix: "shown" },
+  ];
+  // Pfad der Vorschau-Schlange im Shop (Zellen, Schwanz -> Kopf).
+  const PREVIEW_PATH = [[0, 1], [1, 1], [2, 1], [3, 1], [3, 0], [4, 0], [5, 0]];
   const BOOST_GLOW = [[150, 255, 190]];
 
   const PORTAL_COLORS = [[255, 140, 60], [180, 120, 255], [90, 220, 220]];
@@ -1526,7 +1567,7 @@
         if (!sn.alive) continue;
         if (tot.has(i)) {
           sn.alive = false;
-          this.spawnParticles(sn.body[sn.body.length - 1], SNAKE_COLORS[0][1], 12);
+          this.spawnParticles(sn.body[sn.body.length - 1], this.skinHead(i), 12);
           if (this.view3dActive) this.shake = 0.6; // Kamera-Wackler beim Crash
           continue;
         }
@@ -1576,6 +1617,7 @@
       sn.grow += gain * PRESTIGE.blocksPerApple(this.prestige);
       sn.stamina = Math.min(STAMINA_MAX, sn.stamina + 0.12);
       sn.apples += gain;
+      this.earn(gain, this.seatOf(sn)); // Skin-Shop: Äpfel
       this.applesTotal += gain;
       this.applesBank += gain;
       sn.score += gain * 10 * this.scoreMultiplier();
@@ -1588,6 +1630,7 @@
       sn.stamina = STAMINA_MAX;
       const bonus = 3;
       sn.apples += bonus;
+      this.earn(5, this.seatOf(sn)); // Skin-Shop: Goldapfel = 5
       this.applesTotal += bonus;
       this.applesBank += bonus;
       sn.score += 50 * this.scoreMultiplier();
@@ -1895,6 +1938,7 @@
         title: t("snake.mode." + this.modeKey),
         sub: t("snake.replay_sub", { score: this.score, apples: this.applesTotal, len: sn.body.length }),
         score: this.score, winner: -1,
+        sk: this.replaySkinIds(),
       });
       this.rec = null;
     }
@@ -2412,16 +2456,58 @@
     }
 
     /** Kopffarbe (NGB-Personalisierung). */
-    headColor() {
-      return NGB.headColor();
+    /** Sitzplatz (0/1) einer Schlange. */
+    seatOf(sn) {
+      const i = this.snakes.indexOf(sn);
+      return i >= 0 ? i % 2 : 0;
+    }
+
+    /** Skin-Parameter einer Schlange (Skin-Shop; Spieler 2 eigener Sitz). */
+    snakeSkin(idx) {
+      const sk = this.skin(idx % 2);
+      return sk && sk.body ? sk : SKIN_FALLBACK[idx % 2];
+    }
+
+    /** Kennfarbe einer Schlange für HUD/Partikel (Kopffarbe des Skins). */
+    skinHead(idx) {
+      return this.snakeSkin(idx).head;
+    }
+
+    /** Kopffarbe einer Schlange. Spieler 1 nutzt die NGB-Personalisierung. */
+    headColor(idx = 0) {
+      return idx === 0 ? NGB.headColor() : this.snakeSkin(idx).head;
+    }
+
+    /** Shop-Vorschau: ein Stück Schlange mit dem Kopf des Spielers. */
+    static skinPreview(ctx, rect, p, anim) {
+      const path = PREVIEW_PATH;
+      const c = Math.max(4, Math.trunc(Math.min(rect.w / 6.4, rect.h / 2.6)));
+      const ox = rect.centerx - 3 * c;
+      const oy = rect.centery - c;
+      const n = path.length;
+      const head = NGB.headColor();
+      const rad = Math.max(1, Math.floor((c * 5) / CELL));
+      path.forEach(([x, y], i) => {
+        draw.rect(ctx, skinSegmentColor(p, p.body, head, i, n), [ox + x * c + 1, oy + y * c + 1, c - 2, c - 2], 0, rad);
+      });
+      const [hx, hy] = path[n - 1];
+      const cx = ox + hx * c + c / 2, cy = oy + hy * c + c / 2;
+      const er = Math.max(1, Math.floor((c * 3) / CELL));
+      for (const sign of [-1, 1]) {
+        const ex = cx + (c * 3) / CELL, ey = cy + (sign * c * 4) / CELL;
+        draw.circle(ctx, [250, 250, 250], [Math.trunc(ex), Math.trunc(ey)], er);
+        draw.circle(ctx, [20, 20, 30], [Math.trunc(ex + (c * 1.5) / CELL), Math.trunc(ey)], Math.max(1, Math.floor(er / 3)));
+      }
     }
 
     drawSnake(ctx, sn, idx) {
-      let koerper = SNAKE_COLORS[0][0];
-      let kopf = this.headColor();
+      let sk = this.snakeSkin(idx);
+      let koerper = sk.body;
+      let kopf = this.headColor(idx);
       if (!sn.alive) {
         koerper = koerper.map((c) => c >> 1);
         kopf = koerper;
+        sk = { pat: "plain" };
       }
       const n = sn.body.length;
       // Boost-Glow um den Kopf
@@ -2431,13 +2517,8 @@
         draw.circle(ctx, [BOOST_GLOW[0][0], BOOST_GLOW[0][1], BOOST_GLOW[0][2], pulse], [hx * CELL + CELL / 2, hy * CELL + CELL / 2], CELL);
       }
       sn.body.forEach(([x, y], i) => {
-        let farbe;
-        if (i === n - 1) farbe = kopf;
-        else {
-          // sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler)
-          const tt = i / Math.max(1, n - 1);
-          farbe = kopf.map((k, j) => Math.trunc(k + (koerper[j] - k) * (1 - tt * 0.5)));
-        }
+        // sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler) + Muster
+        const farbe = skinSegmentColor(sk, koerper, kopf, i, n);
         draw.rect(ctx, farbe, [x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2], 0, 5);
       });
       if (n) this.drawEyes(ctx, sn);
@@ -2660,21 +2741,22 @@
 
     /** Die Schlange als Kette aus Quadern (Kopf größer und heller). */
     addSnake3d(items, sn, idx) {
-      let colBody = SNAKE_COLORS[0][0];
-      let colHead = this.headColor();
+      let sk = this.snakeSkin(idx);
+      let colBody = sk.body;
+      let colHead = this.headColor(idx);
       if (!sn.alive) {
         colBody = colBody.map((c) => c >> 1);
         colHead = colBody;
+        sk = { pat: "plain" };
       }
       const cells = this.interpCells(sn);
       const n = cells.length;
       cells.forEach(([gx, gz], k) => {
-        let farbe, w, h;
+        const farbe = skinSegmentColor(sk, colBody, colHead, k, n);
+        let w, h;
         if (k === n - 1) {
-          farbe = colHead; w = 0.92; h = 0.78;
+          w = 0.92; h = 0.78;
         } else {
-          const tt = k / Math.max(1, n - 1);
-          farbe = colHead.map((kc, j) => Math.trunc(kc + (colBody[j] - kc) * (1 - tt * 0.5)));
           w = 0.8; h = 0.58;
         }
         this.addBox(items, gx, gz, w, h, farbe, farbe.map((c) => Math.trunc(c / 3)));

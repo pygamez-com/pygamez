@@ -98,6 +98,20 @@
       this.w = 0;
       this.h = 0;
       this.cache = new Map();
+      // Spieler-Skin (Skin-Shop, skins.py "geodash"): Grund-/Zweitfarbe + Gesicht
+      this.p1 = COL_P1;
+      this.p2 = COL_P2;
+      this.face = "lama";
+      this.skinKey = null;
+    }
+
+    /** Übernimmt einen Skin (params aus skins.js) - wie Renderer.set_skin. */
+    setSkin(params, key) {
+      if (key === this.skinKey || !params || !params.p1) return;
+      this.skinKey = key;
+      this.p1 = params.p1;
+      this.p2 = params.p2;
+      this.face = params.face || "lama";
     }
 
     resize(w, h, ts) {
@@ -408,12 +422,12 @@
         const pts = trail.map(([px, py]) => [this.sx(px + 0.5, camX), this.sy(py + 0.5, camY)]);
         if (mode === core.WAVE) {
           const w = Math.max(2, Math.trunc(ts / 6));
-          draw.lines(ctx, mix(COL_P2, [255, 255, 255], 0.2), false, pts, w + 4);
+          draw.lines(ctx, mix(this.p2, [255, 255, 255], 0.2), false, pts, w + 4);
           draw.lines(ctx, [255, 255, 255], false, pts, Math.max(1, w >> 1));
         } else {
           for (let i = 0; i < pts.length - 1; i++) {
             const f = i / pts.length;
-            draw.circle(ctx, mix(COL_P2, [255, 255, 255], f), pts[i], Math.max(1, ts * 0.14 * f));
+            draw.circle(ctx, mix(this.p2, [255, 255, 255], f), pts[i], Math.max(1, ts * 0.14 * f));
           }
         }
       }
@@ -428,34 +442,34 @@
       else if (mode === core.BALL) {
         const r = ts * 0.48;
         draw.circle(ctx, DARK, [0, 0], r);
-        draw.circle(ctx, COL_P1, [0, 0], r - lw);
+        draw.circle(ctx, this.p1, [0, 0], r - lw);
         for (let k = 0; k < 4; k++) {
           const a = (k * Math.PI) / 2;
           draw.line(ctx, DARK, [0, 0], [Math.cos(a) * r, Math.sin(a) * r], lw + 1);
         }
-        draw.circle(ctx, COL_P2, [0, 0], r * 0.45);
+        draw.circle(ctx, this.p2, [0, 0], r * 0.45);
         draw.circle(ctx, DARK, [0, 0], r * 0.45, lw);
         draw.circle(ctx, DARK, [0, 0], r, lw);
       } else if (mode === core.SHIP) {
         this.cubeFace(ctx, ts * 0.02, -ts * 0.22, ts * 0.5);
         const hull = [[-ts * 0.55, -ts * 0.02], [ts * 0.62, ts * 0.12], [ts * 0.3, ts * 0.42], [-ts * 0.5, ts * 0.42]];
-        draw.polygon(ctx, COL_P2, hull);
+        draw.polygon(ctx, this.p2, hull);
         draw.polygon(ctx, DARK, hull, lw + 1);
-        draw.line(ctx, COL_P1, [-ts * 0.4, ts * 0.2], [ts * 0.35, ts * 0.24], lw + 1);
+        draw.line(ctx, this.p1, [-ts * 0.4, ts * 0.2], [ts * 0.35, ts * 0.24], lw + 1);
       } else if (mode === core.UFO) {
         const dw = ts * 0.7, dh = ts * 0.62;
         draw.ellipse(ctx, [200, 240, 255, 90], [-dw / 2, ts * 0.08 - dh, dw, dh]);
         this.cubeFace(ctx, 0, -ts * 0.14, ts * 0.42);
         draw.ellipse(ctx, DARK, [-dw / 2, ts * 0.08 - dh, dw, dh], lw);
         const sw = ts * 1.1, sh = ts * 0.36;
-        draw.ellipse(ctx, COL_P2, [-sw / 2, ts * 0.18 - sh / 2, sw, sh]);
+        draw.ellipse(ctx, this.p2, [-sw / 2, ts * 0.18 - sh / 2, sw, sh]);
         draw.ellipse(ctx, DARK, [-sw / 2, ts * 0.18 - sh / 2, sw, sh], lw + 1);
-        for (const k of [-1, 0, 1]) draw.circle(ctx, COL_P1, [k * ts * 0.28, ts * 0.18], Math.max(1, ts / 16));
+        for (const k of [-1, 0, 1]) draw.circle(ctx, this.p1, [k * ts * 0.28, ts * 0.18], Math.max(1, ts / 16));
       } else {
         const pts = [[ts * 0.42, 0], [-ts * 0.34, -ts * 0.3], [-ts * 0.16, 0], [-ts * 0.34, ts * 0.3]];
-        draw.polygon(ctx, COL_P1, pts);
+        draw.polygon(ctx, this.p1, pts);
         draw.polygon(ctx, DARK, pts, lw + 1);
-        draw.circle(ctx, COL_P2, [-ts * 0.02, 0], Math.max(2, ts / 9));
+        draw.circle(ctx, this.p2, [-ts * 0.02, 0], Math.max(2, ts / 9));
       }
       ctx.restore();
     }
@@ -463,17 +477,43 @@
     cubeFace(ctx, cx, cy, size) {
       const lw = Math.max(1, Math.trunc(size / 14));
       const r = [cx - size / 2, cy - size / 2, size, size];
-      draw.rect(ctx, COL_P1, r);
+      draw.rect(ctx, this.p1, r);
       const inner = [r[0] + size / 6, r[1] + size / 6, size - size / 3, size - size / 3];
-      draw.rect(ctx, COL_P2, inner);
+      draw.rect(ctx, this.p2, inner);
       draw.rect(ctx, DARK, inner, lw);
       const eye = Math.max(2, size / 7);
-      draw.rect(ctx, DARK, [inner[0] + inner[2] / 4 - eye / 2, inner[1] + inner[3] / 3 - eye / 2, eye, eye]);
-      draw.rect(ctx, DARK, [inner[0] + inner[2] - inner[2] / 4 - eye / 2, inner[1] + inner[3] / 3 - eye / 2, eye, eye]);
-      draw.rect(ctx, DARK, [inner[0] + inner[2] / 4, inner[1] + inner[3] - inner[3] / 3, inner[2] / 2, Math.max(1, lw)]);
-      const ear = Math.max(2, size / 6);
-      draw.rect(ctx, COL_P2, [r[0] + size / 8, r[1] + 2, ear, ear]);
-      draw.rect(ctx, COL_P2, [r[0] + size - size / 8 - ear, r[1] + 2, ear, ear]);
+      const ex1 = inner[0] + inner[2] / 4, ex2 = inner[0] + inner[2] - inner[2] / 4;
+      const ey = inner[1] + inner[3] / 3;
+      const mouthY = inner[1] + inner[3] - inner[3] / 3;
+      const face = this.face;
+      if (face === "visor") {
+        // Visier: dunkler Balken mit leuchtendem Schlitz
+        const vh = Math.max(3, inner[3] / 3);
+        draw.rect(ctx, DARK, [inner[0] + lw, ey - vh / 2, inner[2] - 2 * lw, vh]);
+        draw.rect(ctx, this.p1, [inner[0] + inner[2] / 6, ey - Math.max(1, vh / 6), inner[2] - 2 * (inner[2] / 6), Math.max(1, vh / 3)]);
+      } else if (face === "star") {
+        // Rauten-Augen
+        for (const ex of [ex1, ex2]) {
+          draw.polygon(ctx, DARK, [[ex, ey - eye], [ex + eye / 2 + 1, ey], [ex, ey + eye], [ex - eye / 2 - 1, ey]]);
+        }
+      } else {
+        draw.rect(ctx, DARK, [ex1 - eye / 2, ey - eye / 2, eye, eye]);
+        draw.rect(ctx, DARK, [ex2 - eye / 2, ey - eye / 2, eye, eye]);
+      }
+      if (face === "smile") {
+        // Lächeln: zwei schräge Striche zur Mitte
+        const mx = inner[0] + inner[2] / 2;
+        draw.line(ctx, DARK, [inner[0] + inner[2] / 4, mouthY - lw], [mx, mouthY + inner[3] / 10], Math.max(1, lw));
+        draw.line(ctx, DARK, [mx, mouthY + inner[3] / 10], [inner[0] + inner[2] - inner[2] / 4, mouthY - lw], Math.max(1, lw));
+      } else if (face !== "visor") {
+        draw.rect(ctx, DARK, [inner[0] + inner[2] / 4, mouthY, inner[2] / 2, Math.max(1, lw)]);
+      }
+      if (face === "lama") {
+        // Lama-Ohren
+        const ear = Math.max(2, size / 6);
+        draw.rect(ctx, this.p2, [r[0] + size / 8, r[1] + 2, ear, ear]);
+        draw.rect(ctx, this.p2, [r[0] + size - size / 8 - ear, r[1] + 2, ear, ear]);
+      }
       draw.rect(ctx, DARK, r, lw + 1);
     }
   }

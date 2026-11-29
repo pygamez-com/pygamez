@@ -54,6 +54,60 @@
 
   const SETUP = "setup", READY = "ready", PLAY = "play", DYING = "dying", GAMEOVER = "gameover";
 
+  // Skin-Shop (skins.py "flappy"): ohne Skin der bisherige gelbe Vogel.
+  const SKIN_FALLBACK = { body: [250, 205, 60], tail: [235, 180, 50], belly: [255, 240, 200],
+    wing: [230, 180, 60], beak: [250, 150, 40], pat: "plain", acc: "none" };
+  const EARN_MEDAL = { platin: 12, gold: 7, silber: 4, bronze: 2 }; // Federn je Medaille
+  const EARN_PIPES = 3; // 1 Feder je 3 durchflogene Röhren
+
+  /**
+   * Vogel (Radius r, Flügelversatz wing) im Skin sk um (0, 0) - wie
+   * flappy.draw_bird: "classic" ist der bisherige Vogel; Muster "stripes"
+   * (Streifenfarbe "alt") und "shine", Zubehör bow/shades/crown.
+   */
+  function drawBirdSkin(ctx, r, wing, sk) {
+    sk = sk && sk.body ? sk : SKIN_FALLBACK;
+    draw.polygon(ctx, sk.tail, [[-r, 0], [-r * 1.5, -r * 0.5], [-r * 1.5, r * 0.5]]);
+    draw.ellipse(ctx, sk.body, [-r, -r * 0.85, r * 2, r * 1.7]);
+    draw.ellipse(ctx, sk.belly, [-r * 0.4, -r * 0.1, r * 1.1, r * 0.9]);
+    const pat = sk.pat || "plain";
+    if (pat === "stripes") {
+      const alt = sk.alt || sk.tail;
+      const w = Math.max(2, Math.trunc(r * 0.22));
+      for (const dx of [-0.55, -0.1]) {
+        const h = r * 0.85 * Math.sqrt(Math.max(0, 1 - dx * dx));
+        draw.rect(ctx, alt, [dx * r - w / 2, -h, w, 2 * h]);
+      }
+    }
+    draw.ellipse(ctx, sk.wing, [-r * 0.35, -r * 0.15 + wing, r * 0.9, r * 0.6]);
+    draw.circle(ctx, [255, 255, 255], [r * 0.45, -r * 0.32], Math.floor(r * 0.32));
+    draw.circle(ctx, [25, 25, 35], [r * 0.55, -r * 0.32], Math.floor(r * 0.15));
+    draw.polygon(ctx, sk.beak, [[r * 0.75, -r * 0.1], [r * 1.35, 0], [r * 0.75, r * 0.25]]);
+    if (pat === "shine") {
+      draw.ellipse(ctx, [255, 255, 255], [-r * 0.7, -r * 0.7, r * 0.55, r * 0.26]);
+      const sx = -r * 1.05, sy = -r * 0.95, k = Math.max(2, Math.trunc(r * 0.22));
+      draw.line(ctx, [255, 250, 220], [sx - k, sy], [sx + k, sy], 2);
+      draw.line(ctx, [255, 250, 220], [sx, sy - k], [sx, sy + k], 2);
+    }
+    const acc = sk.acc || "none";
+    if (acc === "bow") {
+      const bx = r * 0.1, by = -r * 0.8, k = r * 0.3;
+      draw.polygon(ctx, [255, 70, 150], [[bx, by], [bx - k, by - k * 0.7], [bx - k, by + k * 0.7]]);
+      draw.polygon(ctx, [255, 70, 150], [[bx, by], [bx + k, by - k * 0.7], [bx + k, by + k * 0.7]]);
+      draw.circle(ctx, [255, 190, 220], [bx, by], Math.max(1, Math.trunc(r * 0.12)));
+    } else if (acc === "shades") {
+      draw.line(ctx, [25, 25, 35], [-r * 0.2, -r * 0.42], [r * 0.2, -r * 0.34], Math.max(1, Math.trunc(r * 0.1)));
+      draw.rect(ctx, [25, 25, 35], [r * 0.12, -r * 0.52, r * 0.78, r * 0.36], 0, Math.max(1, Math.trunc(r * 0.12)));
+      draw.line(ctx, [120, 130, 160], [r * 0.25, -r * 0.44], [r * 0.5, -r * 0.44], 1);
+    } else if (acc === "crown") {
+      const bx = r * 0.05, by = -r * 0.7, u = r * 0.1;
+      const pts = [[bx - 4 * u, by], [bx - 4 * u, by - 4 * u], [bx - 2 * u, by - 2 * u], [bx, by - 5 * u],
+        [bx + 2 * u, by - 2 * u], [bx + 4 * u, by - 4 * u], [bx + 4 * u, by]];
+      draw.polygon(ctx, [255, 214, 70], pts);
+      draw.polygon(ctx, [170, 120, 20], pts, Math.max(1, Math.trunc(u)));
+    }
+  }
+
   const circleRect = (cx, cy, r, rx, ry, rw, rh) => {
     const nx = Math.max(rx, Math.min(cx, rx + rw));
     const ny = Math.max(ry, Math.min(cy, ry + rh));
@@ -61,6 +115,18 @@
   };
 
   class FlappyGame extends PG.Game {
+    /** Shop-Vorschau: der Vogel vor einem Stück Himmel. */
+    static skinPreview(ctx, rect, p, anim) {
+      const side = Math.trunc(Math.min(rect.w, rect.h) * 0.92);
+      const box = new PG.Rect(rect.centerx - side / 2, rect.centery - side / 2, side, side);
+      draw.rect(ctx, THEMES[0][1], box, 0, Math.max(4, Math.floor(side / 8)));
+      const r = Math.max(4, Math.trunc(side * 0.24));
+      ctx.save();
+      ctx.translate(box.centerx - Math.floor(r / 6), box.centery);
+      drawBirdSkin(ctx, r, Math.sin(anim * 6.0) * r * 0.2, p);
+      ctx.restore();
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.score = 0;
@@ -108,6 +174,7 @@
     newGame() {
       this.score = 0;
       this.coins = 0;
+      this._earnPipes = 0; // Skin-Shop: durchflogene Röhren
       this.gameOver = false;
       this._resultReported = false;
       this.birdY = this.height * 0.45;
@@ -291,6 +358,8 @@
         if (!p.passed && p.x + this.pipeW / 2 < this.birdX) {
           p.passed = true;
           this.score += 1;
+          this._earnPipes += 1;
+          if (this._earnPipes % EARN_PIPES === 0) this.earn(1); // Skin-Shop: 1 Feder je 3 Röhren
           this.playSound("point");
         }
       }
@@ -323,6 +392,7 @@
           if (pk.kind === "coin") {
             this.coins += 1;
             this.score += 2;
+            this.earn(1); // Skin-Shop: Münze = 1 Feder
             this.playSound("eat");
           } else {
             this.shield = true;
@@ -352,6 +422,8 @@
 
     finish() {
       this.gameOver = true;
+      const medal = this.medal()[0];
+      if (medal) this.earn(EARN_MEDAL[medal]); // Skin-Shop: Federn je Medaille
       this.newBest = this.score > this.best;
       this.best = Math.max(this.best, this.score);
       this.overT = ui.now();
@@ -527,15 +599,8 @@
     }
 
     drawBirdBody(ctx, r, wing) {
-      // Vogel um (0, 0) zeichnen (entspricht _bird_surface)
-      const body = [250, 205, 60];
-      draw.polygon(ctx, [235, 180, 50], [[-r, 0], [-r * 1.5, -r * 0.5], [-r * 1.5, r * 0.5]]);
-      draw.ellipse(ctx, body, [-r, -r * 0.85, r * 2, r * 1.7]);
-      draw.ellipse(ctx, [255, 240, 200], [-r * 0.4, -r * 0.1, r * 1.1, r * 0.9]);
-      draw.ellipse(ctx, [230, 180, 60], [-r * 0.35, -r * 0.15 + wing, r * 0.9, r * 0.6]);
-      draw.circle(ctx, [255, 255, 255], [r * 0.45, -r * 0.32], Math.floor(r * 0.32));
-      draw.circle(ctx, [25, 25, 35], [r * 0.55, -r * 0.32], Math.floor(r * 0.15));
-      draw.polygon(ctx, [250, 150, 40], [[r * 0.75, -r * 0.1], [r * 1.35, 0], [r * 0.75, r * 0.25]]);
+      // Vogel um (0, 0) zeichnen (entspricht _bird_surface) - im Skin des Spielers
+      drawBirdSkin(ctx, r, wing, this.skin());
     }
 
     // ----- HUD / Overlays -----------------------------------------------

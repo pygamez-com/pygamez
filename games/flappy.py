@@ -68,6 +68,69 @@ COL_SHIELD = (120, 220, 255)   # Schild-Blau
 
 SETUP, READY, PLAY, DYING, GAMEOVER = "setup", "ready", "play", "dying", "gameover"
 
+# Skin-Shop (skins.py "flappy"): ohne Skin der bisherige gelbe Vogel.
+_SKIN_FALLBACK = {"body": (250, 205, 60), "tail": (235, 180, 50), "belly": (255, 240, 200),
+                  "wing": (230, 180, 60), "beak": (250, 150, 40), "pat": "plain", "acc": "none"}
+# Skin-Shop: Federn je Medaille am Ende einer Partie
+EARN_MEDAL = {"platin": 12, "gold": 7, "silber": 4, "bronze": 2}
+EARN_PIPES = 3                 # 1 Feder je 3 durchflogene Röhren
+
+
+def draw_bird(surf, cx, cy, r, wing, sk):
+    """Zeichnet den Vogel (Radius r, Flügelversatz wing) im Skin sk mittig
+    auf (cx, cy). "classic" ist der bisherige Vogel; Muster "stripes"
+    (Streifenfarbe "alt") und "shine", Zubehör bow/shades/crown."""
+    sk = sk or _SKIN_FALLBACK
+    body, tail = tuple(sk["body"]), tuple(sk["tail"])
+    pygame.draw.polygon(surf, tail,
+                        [(cx - r, cy), (cx - r * 1.5, cy - r * 0.5),
+                         (cx - r * 1.5, cy + r * 0.5)])
+    pygame.draw.ellipse(surf, body, (cx - r, cy - r * 0.85, r * 2, r * 1.7))
+    pygame.draw.ellipse(surf, tuple(sk["belly"]),
+                        (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9))
+    pat = sk.get("pat", "plain")
+    if pat == "stripes":
+        alt = tuple(sk.get("alt", tail))
+        w = max(2, int(r * 0.22))
+        for dx in (-0.55, -0.1):
+            h = r * 0.85 * math.sqrt(max(0.0, 1.0 - dx * dx))
+            pygame.draw.rect(surf, alt, (int(cx + dx * r - w / 2), int(cy - h), w, int(2 * h)))
+    pygame.draw.ellipse(surf, tuple(sk["wing"]),
+                        (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6))
+    pygame.draw.circle(surf, (255, 255, 255),
+                       (int(cx + r * 0.45), int(cy - r * 0.32)), int(r * 0.32))
+    pygame.draw.circle(surf, (25, 25, 35),
+                       (int(cx + r * 0.55), int(cy - r * 0.32)), int(r * 0.15))
+    pygame.draw.polygon(surf, tuple(sk["beak"]),
+                        [(cx + r * 0.75, cy - r * 0.1), (cx + r * 1.35, cy),
+                         (cx + r * 0.75, cy + r * 0.25)])
+    if pat == "shine":
+        pygame.draw.ellipse(surf, (255, 255, 255),
+                            (cx - r * 0.7, cy - r * 0.7, r * 0.55, r * 0.26))
+        sx, sy, k = cx - r * 1.05, cy - r * 0.95, max(2, int(r * 0.22))
+        pygame.draw.line(surf, (255, 250, 220), (sx - k, sy), (sx + k, sy), 2)
+        pygame.draw.line(surf, (255, 250, 220), (sx, sy - k), (sx, sy + k), 2)
+    acc = sk.get("acc", "none")
+    if acc == "bow":
+        bx, by, k = cx + r * 0.1, cy - r * 0.8, r * 0.3
+        pygame.draw.polygon(surf, (255, 70, 150), [(bx, by), (bx - k, by - k * 0.7), (bx - k, by + k * 0.7)])
+        pygame.draw.polygon(surf, (255, 70, 150), [(bx, by), (bx + k, by - k * 0.7), (bx + k, by + k * 0.7)])
+        pygame.draw.circle(surf, (255, 190, 220), (int(bx), int(by)), max(1, int(r * 0.12)))
+    elif acc == "shades":
+        pygame.draw.line(surf, (25, 25, 35), (cx - r * 0.2, cy - r * 0.42),
+                         (cx + r * 0.2, cy - r * 0.34), max(1, int(r * 0.1)))
+        pygame.draw.rect(surf, (25, 25, 35), (cx + r * 0.12, cy - r * 0.52, r * 0.78, r * 0.36),
+                         border_radius=max(1, int(r * 0.12)))
+        pygame.draw.line(surf, (120, 130, 160), (cx + r * 0.25, cy - r * 0.44),
+                         (cx + r * 0.5, cy - r * 0.44), 1)
+    elif acc == "crown":
+        bx, by = cx + r * 0.05, cy - r * 0.7
+        u = r * 0.1
+        pts = [(bx - 4 * u, by), (bx - 4 * u, by - 4 * u), (bx - 2 * u, by - 2 * u), (bx, by - 5 * u),
+               (bx + 2 * u, by - 2 * u), (bx + 4 * u, by - 4 * u), (bx + 4 * u, by)]
+        pygame.draw.polygon(surf, (255, 214, 70), pts)
+        pygame.draw.polygon(surf, (170, 120, 20), pts, max(1, int(u)))
+
 
 class FlappyGame(Game):
     name = "Flappy Bird"
@@ -133,6 +196,7 @@ class FlappyGame(Game):
     def _new_game(self):
         self.score = 0
         self.coins = 0
+        self._earn_pipes = 0       # Skin-Shop: durchflogene Röhren
         self.game_over = False
         self.bird_y = self.height * 0.45
         self.bird_v = 0.0
@@ -306,6 +370,9 @@ class FlappyGame(Game):
             if not p["passed"] and p["x"] + self.pipe_w / 2 < self.bird_x:
                 p["passed"] = True
                 self.score += 1
+                self._earn_pipes += 1
+                if self._earn_pipes % EARN_PIPES == 0:
+                    self.earn(1)               # Skin-Shop: 1 Feder je 3 Röhren
                 self.play_sound("point")
         self.pipes = [p for p in self.pipes if p["x"] + self.pipe_w > -4]
         for pk in self.pickups:
@@ -335,6 +402,7 @@ class FlappyGame(Game):
                 if pk["kind"] == "coin":
                     self.coins += 1
                     self.score += 2
+                    self.earn(1)               # Skin-Shop: Münze = 1 Feder
                     self.play_sound("eat")
                 else:
                     self.shield = True
@@ -366,6 +434,9 @@ class FlappyGame(Game):
         self.game_over = True
         # Erfolg: Gold-Marke (40 Punkte) am Ende der Partie melden
         self.ach_event("flappy_gold", self.score)
+        medal = self._medal()[0]
+        if medal:
+            self.earn(EARN_MEDAL[medal])       # Skin-Shop: Federn je Medaille
         self.new_best = self.score > self.highscore
         self.highscore = max(self.highscore, self.score)
         self._over_t = self.anim_t
@@ -548,24 +619,22 @@ class FlappyGame(Game):
     def _bird_surface(self, r, wing):
         d = int(r * 3)
         surf = pygame.Surface((d, d), pygame.SRCALPHA)
-        cx, cy = d // 2, d // 2
-        body = (250, 205, 60)
-        pygame.draw.polygon(surf, (235, 180, 50),
-                            [(cx - r, cy), (cx - r * 1.5, cy - r * 0.5),
-                             (cx - r * 1.5, cy + r * 0.5)])
-        pygame.draw.ellipse(surf, body, (cx - r, cy - r * 0.85, r * 2, r * 1.7))
-        pygame.draw.ellipse(surf, (255, 240, 200),
-                            (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9))
-        pygame.draw.ellipse(surf, (230, 180, 60),
-                            (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6))
-        pygame.draw.circle(surf, (255, 255, 255),
-                           (int(cx + r * 0.45), int(cy - r * 0.32)), int(r * 0.32))
-        pygame.draw.circle(surf, (25, 25, 35),
-                           (int(cx + r * 0.55), int(cy - r * 0.32)), int(r * 0.15))
-        pygame.draw.polygon(surf, (250, 150, 40),
-                            [(cx + r * 0.75, cy - r * 0.1), (cx + r * 1.35, cy),
-                             (cx + r * 0.75, cy + r * 0.25)])
+        draw_bird(surf, d // 2, d // 2, r, wing, self.skin() or _SKIN_FALLBACK)
         return surf
+
+    @classmethod
+    def skin_preview(cls, s, rect, p, anim):
+        """Shop-Vorschau: der Vogel vor einem Stück Himmel."""
+        side = int(min(rect.w, rect.h) * 0.92)
+        box = pygame.Rect(0, 0, side, side)
+        box.center = rect.center
+        pygame.draw.rect(s, THEMES[0][1], box, border_radius=max(4, side // 8))
+        r = max(4, int(side * 0.24))
+        wing = math.sin(anim * 6.0) * r * 0.2
+        d = int(r * 3)
+        surf = pygame.Surface((d, d), pygame.SRCALPHA)
+        draw_bird(surf, d // 2, d // 2, r, wing, p)
+        s.blit(surf, surf.get_rect(center=(box.centerx - r // 6, box.centery)))
 
     # ----- HUD / Overlays -----------------------------------------------
     def _draw_hud(self, s):

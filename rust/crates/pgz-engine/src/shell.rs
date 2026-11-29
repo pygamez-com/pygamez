@@ -55,6 +55,9 @@ pub enum Cmd {
     /// `PreGameScreen._open_matches()` - Match-Historie eines Spiels
     /// (Schliessen fuehrt zurueck zum Vorspiel-Screen).
     Matches(String),
+    /// `PreGameScreen._open_shop()` - Skin-Shop eines Spiels (Schliessen
+    /// fuehrt zurueck zum Vorspiel-Screen).
+    Shop(String),
     /// Zurueck aus der Wiederholung ins geparkte Spiel (`open_replay`, Rueckweg).
     ReturnFromReplay,
     /// `apply_theme(name)`

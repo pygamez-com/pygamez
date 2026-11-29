@@ -125,7 +125,63 @@
     return vals.length ? vals[vals.length - 1] : 0;
   }
 
+  // Skin-Shop (skins.py "bowling"): Kugel, Glanz, Löcher, Muster (+ Farbe "pc").
+  const BOWL_FALLBACK = { ball: COL_BALL, hi: COL_BALL_HI, hole: [18, 22, 60], pat: "plain", pc: COL_BALL };
+
+  /** Bowlingkugel (Radius r) mit Muster; Muster und Löcher drehen mit roll - wie bowling.draw_skin_bowl. */
+  function drawSkinBowl(ctx, px, py, r, sk, roll) {
+    const fl = Math.floor;
+    draw.circle(ctx, sk.ball, [fl(px), fl(py)], r);
+    const pat = sk.pat || "plain";
+    const pc = sk.pc || sk.ball;
+    if (r >= 6 && pat !== "plain") {
+      if (pat === "marble") {
+        for (let k = 0; k < 3; k++) {
+          const a = roll + k * 2.1 + 0.9;
+          const p1 = [fl(px + Math.cos(a) * r * 0.2), fl(py + Math.sin(a) * r * 0.12)];
+          const p2 = [fl(px + Math.cos(a + 0.8) * r * 0.8), fl(py + Math.sin(a + 0.8) * r * 0.5)];
+          draw.line(ctx, pc, p1, p2, Math.max(1, fl(r / 6)));
+        }
+      } else if (pat === "swirl") {
+        const c = [fl(px + Math.cos(roll) * r * 0.15), fl(py + Math.sin(roll) * r * 0.1)];
+        draw.circle(ctx, pc, c, fl(r * 0.55), Math.max(1, fl(r / 7)));
+      } else if (pat === "stars") {
+        for (let k = 0; k < 5; k++) {
+          const a = roll + k * 1.26;
+          draw.circle(ctx, pc, [fl(px + Math.cos(a) * r * 0.6), fl(py + Math.sin(a) * r * 0.36)], Math.max(1, fl(r / 8)));
+        }
+      } else if (pat === "spots") {
+        for (let k = 0; k < 3; k++) {
+          const a = roll + k * 2.1 + 1.0;
+          draw.circle(ctx, pc, [fl(px + Math.cos(a) * r * 0.55), fl(py + Math.sin(a) * r * 0.33)], Math.max(1, fl(r / 4)));
+        }
+      }
+    }
+    draw.circle(ctx, sk.hi, [fl(px - r * 0.35), fl(py - r * 0.35)], Math.max(1, fl(r * 0.32)));
+    // Fingerlöcher rotieren mit dem Ball
+    if (r >= 6) {
+      for (let k = 0; k < 3; k++) {
+        const a = roll + k * 2.1;
+        const hx = px + Math.cos(a) * r * 0.45;
+        const hy = py + Math.sin(a) * r * 0.45 * 0.6;
+        draw.circle(ctx, sk.hole, [fl(hx), fl(hy)], Math.max(1, fl(r * 0.14)));
+      }
+    }
+  }
+
   class BowlingGame extends PG.Game {
+    /** Skin-Shop: Kugel des Spielers (skins.py "bowling"). */
+    bsk() {
+      const sk = this.skin(0);
+      return sk && sk.ball ? sk : BOWL_FALLBACK;
+    }
+
+    /** Shop-Vorschau: die Kugel mit Muster und Fingerlöchern. */
+    static skinPreview(ctx, rect, p, anim) {
+      const r = Math.max(6, Math.trunc(Math.min(rect.w, rect.h) * 0.36));
+      drawSkinBowl(ctx, rect.centerx, rect.centery, r, p, 0.6);
+    }
+
     // ===================================================== Aufbau / Reset
     reset() {
       this.score = 0;
@@ -498,11 +554,13 @@
       const spare = !strike && standing === 0;
 
       if (strike) {
+        this.earn(3); // Skin-Shop: Strike = 3 Kegel
         this.strikeRun += 1;
         this.resultKey = "bowl.strike";
         this.playSound("win");
         if (this.strikeRun >= 3) this.achEvent("bowl_turkey");
       } else if (spare) {
+        this.earn(2); // Skin-Shop: Spare = 2 Kegel
         this.strikeRun = 0;
         this.resultKey = "bowl.spare";
         this.playSound("level");
@@ -560,6 +618,7 @@
       this.saveBest(final);
       if (final >= 200) this.achEvent("bowl_200", final);
       this.reportResult(final >= 100);
+      this.earn(Math.floor(final / 30)); // Skin-Shop: Punkte // 30
       this.state = OVER;
       this.gameOver = true;
       this.playSound("gameover");
@@ -643,6 +702,7 @@
       const final = totalScore(this.rolls);
       this.replay = this.rec.result({
         title: t("bowl.diff." + this.diff), sub: t("bowl.final", { n: final }), score: final,
+        sk: this.replaySkinIds(),
       });
       this.rec = null;
     }
@@ -806,17 +866,7 @@
       const r = Math.max(3, Math.floor(BALL_R * sc));
       const sh = this.project(b.x, b.y);
       draw.ellipse(ctx, [120, 96, 60], [sh[0] - r, sh[1] - r * 0.4, r * 2, r * 0.8]);
-      draw.circle(ctx, COL_BALL, [Math.floor(px), Math.floor(py)], r);
-      draw.circle(ctx, COL_BALL_HI, [Math.floor(px - r * 0.35), Math.floor(py - r * 0.35)], Math.max(1, Math.floor(r * 0.32)));
-      // Fingerlöcher rotieren mit dem Ball
-      if (r >= 6) {
-        for (let k = 0; k < 3; k++) {
-          const a = b.roll + k * 2.1;
-          const hx = px + Math.cos(a) * r * 0.45;
-          const hy = py + Math.sin(a) * r * 0.45 * 0.6;
-          draw.circle(ctx, [18, 22, 60], [Math.floor(hx), Math.floor(hy)], Math.max(1, Math.floor(r * 0.14)));
-        }
-      }
+      drawSkinBowl(ctx, px, py, r, this.bsk(), b.roll);
     }
 
     /** Zielhilfe und der aktive Regler unten am Bild. */
@@ -825,7 +875,7 @@
       const p0 = this.project(x0, 0);
       // Ball an der Foullinie
       const r = Math.max(3, Math.floor(BALL_R * p0[2]));
-      draw.circle(ctx, COL_BALL, [Math.floor(p0[0]), Math.floor(p0[1] - r)], r);
+      draw.circle(ctx, this.bsk().ball, [Math.floor(p0[0]), Math.floor(p0[1] - r)], r);
       if (this.guide && this.step >= 1) {
         const ang = PG.radians(this.aim * 4.2);
         const pts = [];
