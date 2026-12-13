@@ -213,16 +213,68 @@ def draw_skin_ball(s, px, py, r, sk, trail_pts):
             col = ui.mix(COL_GREEN, ball, a * 0.35)
         pygame.draw.circle(s, col, (int(tpx), int(tpy)), max(1, int(r * 0.6)))
     pygame.draw.circle(s, (18, 46, 28), (int(px + 2), int(py + 2)), r)
-    pygame.draw.circle(s, ball, (int(px), int(py)), r)
+    ix, iy = int(px), int(py)
     pat = sk.get("pat", "plain")
-    if pat == "soccer" and r >= 5:
-        pr = max(1, r // 5)
-        for k in range(5):
-            ang = math.radians(k * 72 - 90)
-            pygame.draw.circle(s, rim, (int(px + math.cos(ang) * r * 0.72),
-                                        int(py + math.sin(ang) * r * 0.72)), pr)
-        pygame.draw.circle(s, rim, (int(px), int(py)), max(1, r // 3))
-    pygame.draw.circle(s, rim, (int(px), int(py)), r, 1)
+    ring = (ix - int(r * 1.6), iy - int(r * 0.4), int(r * 3.2), int(r * 0.8))
+    if pat == "planet" and r >= 5:                    # hinterer Teil des Rings
+        pygame.draw.arc(s, rim, ring, 0, math.pi, max(1, r // 4))
+    if r >= 5:                                        # Schattierung: Licht oben links
+        pygame.draw.circle(s, ui.mix(ball, rim, 0.4), (ix, iy), r)
+        pygame.draw.circle(s, ball, (ix - r // 8, iy - r // 8), r - max(1, r // 7))
+    else:
+        pygame.draw.circle(s, ball, (ix, iy), r)
+    if pat == "plain" and r >= 7:                     # Dellen
+        dc = ui.mix(ball, rim, 0.35)
+        for k in range(6):
+            a = math.radians(k * 60 + 30)
+            pygame.draw.rect(s, dc, (int(ix + math.cos(a) * r * 0.55), int(iy + math.sin(a) * r * 0.55), 1, 1))
+    elif pat == "soccer" and r >= 5:
+        if r >= 8:                                    # echte Fünfecke
+            pc = r * 0.34
+            cen = [(ix + math.cos(math.radians(k * 72 - 90)) * pc, iy + math.sin(math.radians(k * 72 - 90)) * pc)
+                   for k in range(5)]
+            pygame.draw.polygon(s, rim, cen)
+            q = r * 0.2
+            for k in range(5):
+                a = math.radians(k * 72 - 90)
+                ox, oy = ix + math.cos(a) * r * 0.74, iy + math.sin(a) * r * 0.74
+                pygame.draw.polygon(s, rim, [(ox + math.cos(a + math.radians(j * 72)) * q,
+                                              oy + math.sin(a + math.radians(j * 72)) * q) for j in range(5)])
+                pygame.draw.line(s, rim, cen[k], (ix + math.cos(a) * r * 0.56, iy + math.sin(a) * r * 0.56), 1)
+        else:
+            pr = max(1, r // 5)
+            for k in range(5):
+                ang = math.radians(k * 72 - 90)
+                pygame.draw.circle(s, rim, (int(px + math.cos(ang) * r * 0.72),
+                                            int(py + math.sin(ang) * r * 0.72)), pr)
+            pygame.draw.circle(s, rim, (ix, iy), max(1, r // 3))
+    elif pat == "basket" and r >= 5:
+        pygame.draw.line(s, rim, (ix, iy - r + 1), (ix, iy + r - 1), 1)
+        pygame.draw.line(s, rim, (ix - r + 1, iy), (ix + r - 1, iy), 1)
+        if r >= 7:                                    # seitliche Nähte ")" und "("
+            for sg in (-1, 1):
+                pts = [(ix + sg * (r * 1.05 - math.cos(t) * r * 0.6), iy + math.sin(t) * r * 0.85)
+                       for t in (-1.0, -0.6, -0.3, 0.0, 0.3, 0.6, 1.0)]
+                pygame.draw.lines(s, rim, False, pts, 1)
+    elif pat == "disco" and r >= 5:
+        st = max(2, r // 3)
+        lt, dk = ui.mix(ball, (255, 255, 255), 0.5), ui.mix(ball, rim, 0.3)
+        for j in range(-r, r + 1, st):
+            for i in range(-r, r + 1, st):
+                if (i + st // 2) ** 2 + (j + st // 2) ** 2 < (r - 1) ** 2:
+                    col = lt if (i // st + j // st) % 2 == 0 else dk
+                    pygame.draw.rect(s, col, (ix + i, iy + j, st - 1, st - 1))
+    elif pat == "moon" and r >= 5:
+        cc, ce = ui.mix(ball, rim, 0.45), ui.mix(ball, rim, 0.65)
+        for fx, fy, fr in ((-0.35, 0.1, 0.28), (0.3, -0.3, 0.2), (0.25, 0.4, 0.16)):
+            cr = max(1, int(r * fr))
+            cx_, cy_ = int(ix + fx * r), int(iy + fy * r)
+            pygame.draw.circle(s, cc, (cx_, cy_), cr)
+            if cr >= 3:
+                pygame.draw.circle(s, ce, (cx_, cy_), cr, 1)
+    pygame.draw.circle(s, rim, (ix, iy), r, 1)
+    if pat == "planet" and r >= 5:                    # vorderer Teil des Rings
+        pygame.draw.arc(s, rim, ring, math.pi, 2 * math.pi, max(1, r // 4))
     if r >= 5:
         pygame.draw.circle(s, (255, 255, 255),
                            (int(px - r // 3), int(py - r // 3)),
@@ -230,6 +282,10 @@ def draw_skin_ball(s, px, py, r, sk, trail_pts):
         if pat == "shine":
             pygame.draw.circle(s, ui.mix(ball, (255, 255, 255), 0.6),
                                (int(px + r // 3), int(py + r // 4)), max(1, r // 5))
+        elif pat == "disco":
+            k, sx, sy = max(2, r // 3), int(ix + r * 0.7), int(iy - r * 0.7)
+            pygame.draw.line(s, (255, 255, 255), (sx - k, sy), (sx + k, sy), 1)
+            pygame.draw.line(s, (255, 255, 255), (sx, sy - k), (sx, sy + k), 1)
 
 
 class MiniGolfGame(Game):

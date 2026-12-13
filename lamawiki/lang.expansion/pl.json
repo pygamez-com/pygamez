@@ -407,7 +407,7 @@
         {
           "h": "Kupowanie i wybór",
           "body": [
-            "Przycisk Sklep na ekranie przed grą otwiera sklep: u góry wszystkie 8 skórek z podglądem, na dole twoje saldo i przycisk Kup lub Wybierz.",
+            "Przycisk Sklep na ekranie przed grą otwiera sklep: u góry wszystkie skórki z podglądem, na dole twoje saldo i przycisk Kup lub Wybierz.",
             "- Strzałki lub mysz wybierają, [Enter] kupuje lub wybiera, [Esc] wraca. Kupiona skórka od razu jest założona.",
             "- Ceny: 30, 60, 100, 150, 225, 325 i 450. Pierwsza skórka (dotychczasowy wygląd) jest darmowa, a w T-Rex Runner także cztery stare kolory."
           ]
@@ -597,7 +597,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: jabłka - 1 za każde zjedzone jabłko, złote jabłko 5; w grze wieloosobowej każdy zbiera dla siebie.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolor i wzór węża (paski, tęcza, złoto), także w trybie 3D.",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: kolor i wzór węża (paski, tęcza, złoto, pyton, lawa, galaktyka, laska cukrowa), także w trybie 3D.",
             "We dwoje każdy ma swoją skórkę. Jeśli gracz 2 jest gościem albo ma tę samą skórkę, jego wąż dostaje własny kolor."
           ]
         }
@@ -756,7 +756,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: cegły - 1 za każde 10 zbitych cegieł, złota cegła +3, każdy ukończony poziom +5.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: paletka (drewno, metal, neon, laser, lawa, tęcza, złoto)."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: paletka (drewno, metal, neon, laser, lawa, tęcza, złoto, laska cukrowa, lód, płytka drukowana, galaktyka)."
           ]
         }
       ]
@@ -850,7 +850,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: kryształy - 1 za linię, Tetris +4, T-spin +3; wygrana z SI 5 × (poziom SI + 1).",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolory siedmiu klocków i styl bloków (relief, szkło, piksel, płaski).",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: kolory siedmiu klocków i styl bloków (relief, szkło, piksel, płaski, żelki, kamień, ocean, lawa).",
             "We dwoje każdy gracz ma swoją skórkę; gość gra domyślną."
           ]
         }
@@ -1006,7 +1006,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: pióra - 1 za każde 3 minięte rury, każda zebrana moneta +1, medal na koniec: Brąz 2, Srebro 4, Złoto 7, Platyna 12.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: ptak (kolory, paski, połysk, kokarda, okulary przeciwsłoneczne, korona)."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: ptak (kolory, paski, połysk, kokarda, okulary przeciwsłoneczne, korona, sowa, feniks, robot, kruk)."
           ]
         }
       ]
@@ -1135,7 +1135,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: kafelki - 1 za każde 250 punktów (cofanie nie liczy się podwójnie), pierwszy kafelek 2048 w partii +20.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolory kafelków do 2048 i plansza."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: kolory kafelków do 2048 i plansza."
           ]
         }
       ]
@@ -1178,7 +1178,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: flagi - za każdą wygraną: Początkujący 3, Zaawansowany 8, Ekspert 20.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: pola i kolory cyfr (retro, łąka, lód, lawa ...)."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: pola i kolory cyfr (retro, łąka, lód, lawa, laska cukrowa, kosmos, ocean, kamień ...)."
           ]
         }
       ]
@@ -1481,7 +1481,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: pierścienie - 1 za każde 10 trafień; +3 na koniec rundy przy celności co najmniej 80% z 20 lub więcej strzałów.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: celownik (krzyż, kropka, koło, kształt T, otwarty, pierścień) i jego kolor."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: celownik (krzyż, kropka, koło, kształt T, otwarty, pierścień, luneta, gwiazda, szewron, tęcza) i jego kolor."
           ]
         }
       ]
@@ -1990,7 +1990,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: kości - 1 za każde 100 punktów w biegu.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolor i dodatki dinozaura (kokarda, czapka, szkielet, korona).",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: kolor i dodatki dinozaura (kokarda, czapka, szkielet, korona, lawa, ninja, astronauta, pirat).",
             "[C] na ekranie startowym przełącza twoje skórki. Cztery stare kolory (szary, zielony, pomarańczowy, niebieski) są darmowe, a wcześniej wybrany kolor zostaje."
           ]
         }
@@ -2040,7 +2040,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: korony - wygrana z SI 5 × (poziom + 1); partia we dwoje daje obu graczom po 2.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: plansza i pionki."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: plansza i pionki."
           ]
         }
       ]
@@ -2178,7 +2178,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: pionki - wygrana z SI 5 × (poziom + 1), remis z SI po co najmniej 30 półruchach 2, każde nowo rozwiązane zadanie 3. Partie we dwoje nic nie dają.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: szachownica i figury."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: szachownica i figury."
           ]
         }
       ]
@@ -2311,7 +2311,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: kreda - 1 za każdą własną wbitą bilę (8-ball) lub każdą wbitą bilę (9-ball); wygrana z SI 5 × (poziom + 1), wygrany pojedynek 3. Tryb treningowy nic nie daje.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: sukno, bandy i kij."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: sukno, bandy i kij."
           ]
         }
       ]
@@ -2670,7 +2670,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: tee - za każdy trafiony dołek (par − uderzenia + 1) × 2, hole-in-one +10, cały kurs +5 - każdy gracz dla siebie.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: piłka i jej smuga (futbolówka, połysk, tęczowa smuga).",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: piłka i jej smuga (futbolówka, połysk, tęczowa smuga, koszykówka, planeta, kula disco, księżyc).",
             "We dwoje każdy gracz ma swoją skórkę; gość gra domyślną."
           ]
         }
@@ -2837,7 +2837,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: kręgle - strike 3, spare 2, na koniec punkty ÷ 30 - każdy gracz dla siebie.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kula (marmur, wir, gwiazdy, plamy lamy).",
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: kula (marmur, wir, gwiazdy, plamy lamy, ziemia, miętówka, neon, masa perłowa).",
             "We dwoje każdy gracz ma swoją skórkę; gość gra domyślną."
           ]
         }
@@ -3021,7 +3021,7 @@
           "h": "Sklep i skórki",
           "body": [
             "Waluta: odłamki - 2 za każdy nowy próg 10% w trybie normalnym; pierwsze ukończenie poziomu: gwiazdki × 5 (poziomy z Więcej: 5), potem 2; każda nowa moneta 10. Tryb treningowy nic nie daje.",
-            "Sklep (przycisk Sklep na ekranie przed grą) ma 8 skórek: kolory i twarz sześcianu (dla wszystkich form)."
+            "Sklep (przycisk Sklep na ekranie przed grą) ma 12 skórek: kolory i twarz sześcianu (dla wszystkich form; np. robot, kot, neon, tęcza)."
           ]
         }
       ]

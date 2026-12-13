@@ -60,51 +60,130 @@
   const EARN_MEDAL = { platin: 12, gold: 7, silber: 4, bronze: 2 }; // Federn je Medaille
   const EARN_PIPES = 3; // 1 Feder je 3 durchflogene Röhren
 
+  const dk = (col, pct) => col.map((c) => Math.floor((c * pct) / 100));
+  const lt = (col, pct) => col.map((c) => c + Math.floor(((255 - c) * pct) / 100));
+
   /**
    * Vogel (Radius r, Flügelversatz wing) im Skin sk um (0, 0) - wie
-   * flappy.draw_bird: "classic" ist der bisherige Vogel; Muster "stripes"
-   * (Streifenfarbe "alt") und "shine", Zubehör bow/shades/crown.
+   * flappy.draw_bird: Umriss, drei Schwanzfedern, Flügel mit Federlinien,
+   * Augenglanz, zweiteiliger Schnabel; Muster stripes/shine/flame/bolts,
+   * Zubehör bow/shades/crown/tufts/crest/antenna/tophat.
    */
   function drawBirdSkin(ctx, r, wing, sk) {
     sk = sk && sk.body ? sk : SKIN_FALLBACK;
-    draw.polygon(ctx, sk.tail, [[-r, 0], [-r * 1.5, -r * 0.5], [-r * 1.5, r * 0.5]]);
-    draw.ellipse(ctx, sk.body, [-r, -r * 0.85, r * 2, r * 1.7]);
-    draw.ellipse(ctx, sk.belly, [-r * 0.4, -r * 0.1, r * 1.1, r * 0.9]);
+    const T = Math.trunc;
+    const body = sk.body, tail = sk.tail, belly = sk.belly, wcol = sk.wing, beak = sk.beak;
     const pat = sk.pat || "plain";
+    const acc = sk.acc || "none";
+    const out = dk(body, 55);
+    const lw = Math.max(1, T(r * 0.09));
+    if (pat === "flame") {
+      const alt = sk.alt || [255, 240, 150];
+      [-0.45, 0.0, 0.45].forEach((dy, i) => {
+        const ln = i === 1 ? 1.75 : 1.55;
+        draw.polygon(ctx, tail, [[-r * 0.8, dy * r * 0.5 - r * 0.25], [-r * ln, dy * r - r * 0.05],
+          [-r * 1.1, dy * r * 0.6], [-r * ln + r * 0.1, dy * r + r * 0.25], [-r * 0.8, dy * r * 0.5 + r * 0.25]]);
+        draw.polygon(ctx, alt, [[-r * 0.85, dy * r * 0.5 - r * 0.1], [-r * (ln - 0.3), dy * r * 0.85], [-r * 0.85, dy * r * 0.5 + r * 0.12]]);
+      });
+    } else {
+      [-0.42, 0.42, 0.0].forEach((dy, i) => {
+        const pts = [[-r * 0.8, dy * r * 0.35], [-r * 1.55, dy * r - r * 0.2], [-r * 1.62, dy * r + r * 0.14]];
+        draw.polygon(ctx, i < 2 ? tail : lt(tail, 15), pts);
+        if (r >= 8) draw.polygon(ctx, dk(tail, 60), pts, 1);
+      });
+    }
+    draw.ellipse(ctx, body, [-r, -r * 0.85, r * 2, r * 1.7]);
+    draw.ellipse(ctx, belly, [-r * 0.4, -r * 0.1, r * 1.1, r * 0.9]);
     if (pat === "stripes") {
-      const alt = sk.alt || sk.tail;
-      const w = Math.max(2, Math.trunc(r * 0.22));
+      const alt = sk.alt || tail;
+      const w = Math.max(2, T(r * 0.22));
       for (const dx of [-0.55, -0.1]) {
         const h = r * 0.85 * Math.sqrt(Math.max(0, 1 - dx * dx));
         draw.rect(ctx, alt, [dx * r - w / 2, -h, w, 2 * h]);
       }
+    } else if (pat === "bolts") {
+      draw.arc(ctx, dk(body, 75), [-r * 0.75, -r * 0.7, r * 1.3, r * 1.3], 1.9, 3.6, 1);
+      for (const [fx, fy] of [[-0.62, -0.38], [-0.25, -0.66], [-0.7, 0.2], [0.3, 0.58]]) {
+        draw.circle(ctx, dk(body, 60), [T(fx * r), T(fy * r)], Math.max(1, T(r * 0.08)));
+        if (r >= 10) draw.circle(ctx, lt(body, 60), [T(fx * r) - 1, T(fy * r) - 1], 1);
+      }
     }
-    draw.ellipse(ctx, sk.wing, [-r * 0.35, -r * 0.15 + wing, r * 0.9, r * 0.6]);
-    draw.circle(ctx, [255, 255, 255], [r * 0.45, -r * 0.32], Math.floor(r * 0.32));
-    draw.circle(ctx, [25, 25, 35], [r * 0.55, -r * 0.32], Math.floor(r * 0.15));
-    draw.polygon(ctx, sk.beak, [[r * 0.75, -r * 0.1], [r * 1.35, 0], [r * 0.75, r * 0.25]]);
+    draw.ellipse(ctx, out, [-r, -r * 0.85, r * 2, r * 1.7], lw);
+    const wr = [-r * 0.35, -r * 0.15 + wing, r * 0.9, r * 0.6];
+    draw.ellipse(ctx, wcol, wr);
+    if (r >= 8) {
+      draw.ellipse(ctx, dk(wcol, 80), wr, 1);
+      for (const fx of [0.3, 0.55]) {
+        const x = wr[0] + wr[2] * fx;
+        draw.line(ctx, dk(wcol, 84), [T(x), T(wr[1] + wr[3] * 0.45)], [T(x - r * 0.08), T(wr[1] + wr[3] * 0.85)], 1);
+      }
+    }
+    const ex = r * 0.45, ey = -r * 0.32;
+    if (acc === "tufts") {
+      draw.circle(ctx, lt(belly, 30), [ex, ey], T(r * 0.42));
+      draw.circle(ctx, dk(body, 70), [ex, ey], T(r * 0.42), Math.max(1, T(r * 0.06)));
+    }
+    draw.circle(ctx, [255, 255, 255], [ex, ey], T(r * 0.32));
+    if (r >= 8) draw.circle(ctx, dk(body, 50), [ex, ey], T(r * 0.32), 1);
+    draw.circle(ctx, [25, 25, 35], [r * 0.55, ey], T(r * 0.15));
+    if (r >= 8) draw.circle(ctx, [255, 255, 255], [r * 0.6, ey - r * 0.06], Math.max(1, T(r * 0.05)));
+    draw.polygon(ctx, beak, [[r * 0.75, -r * 0.12], [r * 1.38, r * 0.02], [r * 0.75, r * 0.08]]);
+    draw.polygon(ctx, dk(beak, 78), [[r * 0.75, r * 0.08], [r * 1.25, r * 0.06], [r * 0.75, r * 0.27]]);
+    if (r >= 8) draw.line(ctx, dk(beak, 55), [r * 0.78, r * 0.08], [r * 1.3, r * 0.04], 1);
     if (pat === "shine") {
       draw.ellipse(ctx, [255, 255, 255], [-r * 0.7, -r * 0.7, r * 0.55, r * 0.26]);
-      const sx = -r * 1.05, sy = -r * 0.95, k = Math.max(2, Math.trunc(r * 0.22));
+      const sx = -r * 1.05, sy = -r * 0.95, k = Math.max(2, T(r * 0.22));
       draw.line(ctx, [255, 250, 220], [sx - k, sy], [sx + k, sy], 2);
       draw.line(ctx, [255, 250, 220], [sx, sy - k], [sx, sy + k], 2);
+    } else if (r >= 8) {
+      draw.ellipse(ctx, lt(body, 45), [-r * 0.6, -r * 0.68, r * 0.45, r * 0.2]);
     }
-    const acc = sk.acc || "none";
     if (acc === "bow") {
       const bx = r * 0.1, by = -r * 0.8, k = r * 0.3;
-      draw.polygon(ctx, [255, 70, 150], [[bx, by], [bx - k, by - k * 0.7], [bx - k, by + k * 0.7]]);
-      draw.polygon(ctx, [255, 70, 150], [[bx, by], [bx + k, by - k * 0.7], [bx + k, by + k * 0.7]]);
-      draw.circle(ctx, [255, 190, 220], [bx, by], Math.max(1, Math.trunc(r * 0.12)));
+      const l = [[bx, by], [bx - k, by - k * 0.7], [bx - k, by + k * 0.7]], rr = [[bx, by], [bx + k, by - k * 0.7], [bx + k, by + k * 0.7]];
+      draw.polygon(ctx, [255, 70, 150], l);
+      draw.polygon(ctx, [255, 70, 150], rr);
+      if (r >= 8) { draw.polygon(ctx, [190, 40, 110], l, 1); draw.polygon(ctx, [190, 40, 110], rr, 1); }
+      draw.circle(ctx, [255, 190, 220], [bx, by], Math.max(1, T(r * 0.12)));
     } else if (acc === "shades") {
-      draw.line(ctx, [25, 25, 35], [-r * 0.2, -r * 0.42], [r * 0.2, -r * 0.34], Math.max(1, Math.trunc(r * 0.1)));
-      draw.rect(ctx, [25, 25, 35], [r * 0.12, -r * 0.52, r * 0.78, r * 0.36], 0, Math.max(1, Math.trunc(r * 0.12)));
+      draw.line(ctx, [25, 25, 35], [-r * 0.2, -r * 0.42], [r * 0.2, -r * 0.34], Math.max(1, T(r * 0.1)));
+      draw.rect(ctx, [25, 25, 35], [r * 0.12, -r * 0.52, r * 0.78, r * 0.36], 0, Math.max(1, T(r * 0.12)));
       draw.line(ctx, [120, 130, 160], [r * 0.25, -r * 0.44], [r * 0.5, -r * 0.44], 1);
     } else if (acc === "crown") {
       const bx = r * 0.05, by = -r * 0.7, u = r * 0.1;
       const pts = [[bx - 4 * u, by], [bx - 4 * u, by - 4 * u], [bx - 2 * u, by - 2 * u], [bx, by - 5 * u],
         [bx + 2 * u, by - 2 * u], [bx + 4 * u, by - 4 * u], [bx + 4 * u, by]];
       draw.polygon(ctx, [255, 214, 70], pts);
-      draw.polygon(ctx, [170, 120, 20], pts, Math.max(1, Math.trunc(u)));
+      draw.polygon(ctx, [170, 120, 20], pts, Math.max(1, T(u)));
+      if (r >= 8) {
+        for (const [gx, gc] of [[-2, [80, 160, 255]], [0, [240, 60, 80]], [2, [80, 220, 120]]]) {
+          draw.circle(ctx, gc, [bx + gx * u, by - 1.2 * u], Math.max(1, T(u * 0.8)));
+        }
+      }
+    } else if (acc === "tufts") {
+      for (const k of [0.0, 0.55]) {
+        const bx = r * (0.05 + k);
+        const pts = [[bx - r * 0.2, -r * 0.72], [bx - r * 0.02 + r * k * 0.3, -r * 1.22], [bx + r * 0.18, -r * 0.78]];
+        draw.polygon(ctx, tail, pts);
+        draw.polygon(ctx, dk(tail, 60), pts, 1);
+      }
+    } else if (acc === "crest") {
+      const alt = sk.alt || [255, 240, 150];
+      [[-0.1, 0.5], [0.12, 0.62], [0.34, 0.45]].forEach(([fx, h], i) => {
+        const bx = r * fx;
+        draw.polygon(ctx, i !== 1 ? tail : alt, [[bx - r * 0.1, -r * 0.76], [bx + r * 0.02, -r * (0.76 + h)], [bx + r * 0.14, -r * 0.76]]);
+      });
+    } else if (acc === "antenna") {
+      const bx = r * 0.1, by = -r * 0.84;
+      draw.line(ctx, dk(body, 55), [bx, by], [bx + r * 0.12, by - r * 0.45], Math.max(1, T(r * 0.08)));
+      draw.circle(ctx, [240, 60, 60], [bx + r * 0.12, by - r * 0.5], Math.max(2, T(r * 0.13)));
+      draw.circle(ctx, [255, 190, 190], [bx + r * 0.1, by - r * 0.53], Math.max(1, T(r * 0.05)));
+    } else if (acc === "tophat") {
+      const bx = r * 0.08, by = -r * 0.74;
+      draw.rect(ctx, [30, 30, 36], [bx - r * 0.45, by - r * 0.1, r * 0.9, r * 0.14]);
+      draw.rect(ctx, [30, 30, 36], [bx - r * 0.28, by - r * 0.62, r * 0.56, r * 0.55]);
+      draw.rect(ctx, [200, 40, 50], [bx - r * 0.28, by - r * 0.24, r * 0.56, r * 0.1]);
+      if (r >= 8) draw.line(ctx, [80, 80, 92], [bx - r * 0.2, by - r * 0.58], [bx - r * 0.2, by - r * 0.3], 1);
     }
   }
 

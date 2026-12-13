@@ -1171,7 +1171,7 @@ supplémentaires) et soignée façon lanceur de jeux moderne :
   drapeaux (Minesweeper), anneaux (Aim Trainer) et briques (Breakout). On la gagne uniquement dans
   ce jeu (p. ex. 1 pomme par pomme, 1 cristal par ligne, 3/8/20 drapeaux par victoire au
   Minesweeper) et on la dépense dans la boutique du même jeu : bouton **« Boutique »** de l'écran
-  d'avant-jeu, **8 skins** chacun de 30 à 450 (l'ancien look reste gratuit). Les skins sont purement
+  d'avant-jeu, **12 skins** chacun de 30 à 1000 (l'ancien look reste gratuit). Les skins sont purement
   cosmétiques ; en multijoueur, Snake, Tetris, Minigolf et Bowling montrent à chacun le sien, les
   replays celui de l'enregistrement. Au game over, une pastille affiche « +N pommes ». Solde par
   profil (section `skins` de mem.json), plus 4 succès de collection.
@@ -1270,7 +1270,7 @@ matches.py           Historique des parties par jeu et profil (matches.pgzlamama
 favorites.py         Favoris par profil (section favorites dans mem.json) : étoile dans la liste des jeux, ordre
 matchview.py         Écran Parties : dernières parties (courbe + 10 dernières) et toutes les parties (filtre, tri)
 dailyarchive.py      Archives du jour : 30 derniers jours + jours joués, stockage compact, fenêtre calendrier
-skins.py             Boutiques de skins : catalogue (14 jeux × 8 skins), monnaie et skins par jeu et profil (section skins dans mem.json)
+skins.py             Boutiques de skins : catalogue (14 jeux × 12 skins), monnaie et skins par jeu et profil (section skins dans mem.json)
 skinshop.py          Écran Boutique (grille avec aperçus, acheter/choisir) et les 14 icônes de monnaie
 ugc.py               Contenus personnels (trous de minigolf, niveaux Geometry Dash) : stockage, vérification, export/import (ugc.json)
 swear.py             Filtre de mots pour noms et id (lang/swear/*.yml, les 14 langues)
@@ -2599,7 +2599,7 @@ extra) y pulida con aspecto de lanzador moderno:
   (2048), banderas (Minesweeper), anillos (Aim Trainer) y ladrillos (Breakout). Solo se gana en ese
   juego (p. ej. 1 manzana por manzana, 1 cristal por línea, 3/8/20 banderas por victoria en
   Minesweeper) y se gasta en la tienda del mismo juego: botón **"Tienda"** de la pantalla previa,
-  **8 skins** cada uno de 30 a 450 (el aspecto de siempre sigue gratis). Los skins son solo
+  **12 skins** cada uno de 30 a 1000 (el aspecto de siempre sigue gratis). Los skins son solo
   estéticos; en multijugador Snake, Tetris, Minigolf y Bowling muestran a cada uno el suyo, las
   repeticiones el grabado. En el game over una ficha muestra "+N manzanas". Saldo por perfil
   (sección `skins` de mem.json), más 4 logros de colección.
@@ -2696,7 +2696,7 @@ matches.py           Historial de partidas por juego y perfil (matches.pgzlamama
 favorites.py         Favoritos por perfil (sección favorites en mem.json): estrella en la lista de juegos, orden
 matchview.py         Pantalla de partidas: últimas (curva + últimas 10) y todas (filtro, orden)
 dailyarchive.py      Archivo diario: últimos 30 días + días jugados, guardado compacto, ventana de calendario
-skins.py             Tiendas de skins: catálogo (14 juegos × 8 skins), moneda y skins por juego y perfil (sección skins en mem.json)
+skins.py             Tiendas de skins: catálogo (14 juegos × 12 skins), moneda y skins por juego y perfil (sección skins en mem.json)
 skinshop.py          Pantalla de tienda (cuadrícula con vista previa, comprar/elegir) y los 14 iconos de moneda
 ugc.py               Contenido propio (hoyos de minigolf, niveles de Geometry Dash): almacenamiento, validación, exportar/importar (ugc.json)
 swear.py             Filtro de palabras para nombres e id (lang/swear/*.yml, 14 idiomas)
@@ -4008,7 +4008,7 @@ e polida com aspeto de launcher moderno:
   (Minigolf), pinos (Bowling), cubos de giz (Bilhar), peões (Xadrez), coroas (Damas), peças (2048),
   bandeiras (Minesweeper), anéis (Aim Trainer) e tijolos (Breakout). Só se ganha nesse jogo (p. ex.
   1 maçã por maçã, 1 cristal por linha, 3/8/20 bandeiras por vitória no Minesweeper) e gasta-se na
-  loja do mesmo jogo: botão **"Loja"** no ecrã pré-jogo, **8 skins** cada de 30 a 450 (o visual de
+  loja do mesmo jogo: botão **"Loja"** no ecrã pré-jogo, **12 skins** cada de 30 a 1000 (o visual de
   sempre continua grátis). As skins são só estéticas; no multijogador Snake, Tetris, Minigolf e
   Bowling mostram a cada um a sua, os replays a gravada. No game over uma ficha mostra "+N maçãs".
   Saldo por perfil (secção `skins` em mem.json), mais 4 conquistas de coleção.
@@ -4103,7 +4103,7 @@ matches.py           Histórico de partidas por jogo e perfil (matches.pgzlamama
 favorites.py         Favoritos por perfil (secção favorites em mem.json): estrela na lista de jogos, ordem
 matchview.py         Ecrã de partidas: últimas (curva + últimas 10) e todas (filtro, ordem)
 dailyarchive.py      Arquivo diário: últimos 30 dias + dias jogados, armazenamento compacto, janela de calendário
-skins.py             Lojas de skins: catálogo (14 jogos × 8 skins), moeda e skins por jogo e perfil (secção skins em mem.json)
+skins.py             Lojas de skins: catálogo (14 jogos × 12 skins), moeda e skins por jogo e perfil (secção skins em mem.json)
 skinshop.py          Ecrã da loja (grelha com pré-visualização, comprar/escolher) e os 14 ícones de moeda
 ugc.py               Conteúdo próprio (buracos de minigolfe, níveis de Geometry Dash): armazenamento, validação, exportar/importar (ugc.json)
 swear.py             Filtro de palavras para nomes e id (lang/swear/*.yml, 14 idiomas)
@@ -5484,7 +5484,7 @@ pakietów) i dopracowany w stylu nowoczesnego launchera gier:
   (Bowling), kreda (Bilard), pionki (Szachy), korony (Warcaby), kafelki (2048), flagi (Minesweeper),
   pierścienie (Aim Trainer) i cegły (Breakout). Zdobywa się ją tylko w danej grze (np. 1 jabłko za
   jabłko, 1 kryształ za linię, 3/8/20 flag za wygraną w Minesweeper) i wydaje w sklepie tej samej
-  gry: przycisk **„Sklep"** na ekranie przed grą, po **8 skórek** od 30 do 450 (dotychczasowy wygląd
+  gry: przycisk **„Sklep"** na ekranie przed grą, po **12 skórek** od 30 do 1000 (dotychczasowy wygląd
   zostaje darmowy). Skórki zmieniają tylko wygląd; w grze wieloosobowej Snake, Tetris, Minigolf i
   Bowling pokazują każdemu jego własną, powtórki tę nagraną. Po game over żeton pokazuje „+N
   jabłek". Saldo na profil (sekcja `skins` w mem.json) oraz 4 osiągnięcia kolekcjonerskie.
@@ -5578,7 +5578,7 @@ matches.py           Historia meczów na grę i profil (matches.pgzlamamatches):
 favorites.py         Ulubione na profil (sekcja favorites w mem.json): gwiazdka na liście gier, kolejność
 matchview.py         Ekran meczów: ostatnie (wykres + 10 ostatnich) i wszystkie (filtr, sortowanie)
 dailyarchive.py      Archiwum dzienne: ostatnie 30 dni + rozegrane dni, kompaktowy zapis, okno kalendarza
-skins.py             Sklepy ze skórkami: katalog (14 gier × 8 skórek), waluta i skórki na grę i profil (sekcja skins w mem.json)
+skins.py             Sklepy ze skórkami: katalog (14 gier × 12 skórek), waluta i skórki na grę i profil (sekcja skins w mem.json)
 skinshop.py          Ekran sklepu (siatka z podglądem, kup/wybierz) i 14 ikon walut
 ugc.py               Własne treści (dołki do minigolfa, poziomy Geometry Dash): przechowywanie, sprawdzanie, eksport/import (ugc.json)
 swear.py             Filtr słów dla nazw i id (lang/swear/*.yml, wszystkie 14 języków)
@@ -6957,8 +6957,8 @@ bir oyun başlatıcısı gibi tasarlanmıştır:
   (Minigolf), lobut (Bowling), tebeşir (Bilardo), piyon (Satranç), taç (Dama), karo (2048), bayrak
   (Mayın Tarlası), halka (Nişan Antrenörü) ve tuğla (Breakout). Yalnızca o oyunda kazanılır (ör.
   elma başına 1 elma, satır başına 1 kristal, Mayın Tarlası galibiyeti başına 3/8/20 bayrak) ve aynı
-  oyunun mağazasında harcanır: oyun öncesi ekrandaki **"Mağaza"** düğmesi, her biri 30 ile 450 arası
-  **8 görünüm** (eski görünüm ücretsiz kalır). Görünümler yalnızca kozmetiktir; çok oyunculuda
+  oyunun mağazasında harcanır: oyun öncesi ekrandaki **"Mağaza"** düğmesi, her biri 30 ile 1000 arası
+  **12 görünüm** (eski görünüm ücretsiz kalır). Görünümler yalnızca kozmetiktir; çok oyunculuda
   Snake, Tetris, Minigolf ve Bowling herkese kendininkini, tekrarlar kaydedileni gösterir. Oyun
   bitince bir rozet "+N elma" gösterir. Bakiye profil başınadır (mem.json içinde `skins` bölümü),
   ayrıca 4 koleksiyon başarımı var.
@@ -7050,7 +7050,7 @@ matches.py           Oyun ve profil başına maç geçmişi (matches.pgzlamamatc
 favorites.py         Profil başına favoriler (mem.json içinde favorites bölümü): oyun listesindeki yıldız, sıralama
 matchview.py         Maçlar ekranı: son maçlar (eğri + son 10) ve tüm maçlar (filtre, sıralama)
 dailyarchive.py      Günlük arşiv: son 30 gün + oynanan günler, küçük kayıt, takvim penceresi
-skins.py             Görünüm mağazaları: katalog (14 oyun × 8 görünüm), oyun ve profil başına para birimi ve görünümler (mem.json içinde skins bölümü)
+skins.py             Görünüm mağazaları: katalog (14 oyun × 12 görünüm), oyun ve profil başına para birimi ve görünümler (mem.json içinde skins bölümü)
 skinshop.py          Mağaza ekranı (önizlemeli ızgara, satın al/seç) ve 14 para birimi simgesi
 ugc.py               Kendi içerikler (minigolf parkurları, Geometry Dash seviyeleri): depolama, doğrulama, dışa/içe aktarma (ugc.json)
 swear.py             Adlar ve id'ler için kelime filtresi (lang/swear/*.yml, 14 dil)
@@ -8402,7 +8402,7 @@ og stylet som en moderne spil-launcher:
   (Minigolf), kegler (Bowling), kridt (Billard), bønder (Skak), kroner (Dam), fliser (2048), flag
   (Minesweeper), ringe (Aim Trainer) og mursten (Breakout). Den tjenes kun i spillet selv (fx 1 æble
   pr. æble, 1 krystal pr. linje, 3/8/20 flag pr. sejr i Minesweeper) og bruges i samme spils butik:
-  knappen **"Butik"** på skærmen før spillet, **8 skins** hver til 30-450 (det gamle look forbliver
+  knappen **"Butik"** på skærmen før spillet, **12 skins** hver til 30-1000 (det gamle look forbliver
   gratis). Skins er ren kosmetik; i multiplayer viser Snake, Tetris, Minigolf og Bowling hver
   spiller sit eget, replays det optagne. Ved game over viser en chip "+N æbler". Saldo pr. profil
   (sektionen `skins` i mem.json), plus 4 samler-præstationer.
@@ -8497,7 +8497,7 @@ matches.py           Kamphistorik pr. spil og profil (matches.pgzlamamatches): p
 favorites.py         Favoritter pr. profil (sektionen favorites i mem.json): stjerne i spillisten, rækkefølge
 matchview.py         Kampskærm: seneste kampe (kurve + seneste 10) og alle kampe (filter, sortering)
 dailyarchive.py      Dagsarkiv: seneste 30 dage + spillede dage, kompakt lagring, kalendervindue
-skins.py             Skin-butikker: katalog (14 spil × 8 skins), valuta og skins pr. spil og profil (sektionen skins i mem.json)
+skins.py             Skin-butikker: katalog (14 spil × 12 skins), valuta og skins pr. spil og profil (sektionen skins i mem.json)
 skinshop.py          Butiksskærm (gitter med forhåndsvisning, køb/vælg) og de 14 valutaikoner
 ugc.py               Eget indhold (minigolfbaner, Geometry Dash-baner): lagring, kontrol, eksport/import (ugc.json)
 swear.py             Ordfilter til navne og id'er (lang/swear/*.yml, alle 14 sprog)
@@ -9848,7 +9848,7 @@ pakker) og stylet som en moderne spill-launcher:
   kjegler (Bowling), kritt (Biljard), bønder (Sjakk), kroner (Dam), fliser (2048), flagg
   (Minesveiper), ringer (Aim Trainer) og murstein (Breakout). Den tjenes bare i spillet selv (f.eks.
   1 eple per eple, 1 krystall per linje, 3/8/20 flagg per seier i Minesveiper) og brukes i butikken
-  til samme spill: knappen **"Butikk"** på skjermen før spillet, **8 skins** hver til 30-450 (det
+  til samme spill: knappen **"Butikk"** på skjermen før spillet, **12 skins** hver til 30-1000 (det
   gamle utseendet forblir gratis). Skins er ren kosmetikk; i flerspiller viser Snake, Tetris,
   Minigolf og Bowling hver spiller sitt eget, repriser det innspilte. Ved game over viser en brikke
   "+N epler". Saldo per profil (seksjonen `skins` i mem.json), pluss 4 samlerprestasjoner.
@@ -9940,7 +9940,7 @@ matches.py           Kamphistorikk per spill og profil (matches.pgzlamamatches):
 favorites.py         Favoritter per profil (seksjonen favorites i mem.json): stjerne i spillisten, rekkefølge
 matchview.py         Kampskjerm: siste kamper (kurve + siste 10) og alle kamper (filter, sortering)
 dailyarchive.py      Dagsarkiv: siste 30 dager + spilte dager, kompakt lagring, kalendervindu
-skins.py             Skinbutikker: katalog (14 spill × 8 skins), valuta og skins per spill og profil (seksjonen skins i mem.json)
+skins.py             Skinbutikker: katalog (14 spill × 12 skins), valuta og skins per spill og profil (seksjonen skins i mem.json)
 skinshop.py          Butikkskjerm (rutenett med forhåndsvisning, kjøp/velg) og de 14 valutaikonene
 ugc.py               Eget innhold (minigolfbaner, Geometry Dash-nivåer): lagring, kontroll, eksport/import (ugc.json)
 swear.py             Ordfilter for navn og id-er (lang/swear/*.yml, alle 14 språk)
@@ -11234,7 +11234,7 @@ modern spel-launcher:
   käglor (Bowling), krita (Biljard), bönder (Schack), kronor (Damspel), brickor (2048), flaggor
   (Minröjare), ringar (Aim Trainer) och tegelstenar (Breakout). Den tjänas bara i spelet självt
   (t.ex. 1 äpple per äpple, 1 kristall per rad, 3/8/20 flaggor per vinst i Minröjare) och spenderas
-  i samma spels butik: knappen **"Butik"** på skärmen före spelet, **8 skins** vardera för 30-450
+  i samma spels butik: knappen **"Butik"** på skärmen före spelet, **12 skins** vardera för 30-1000
   (det gamla utseendet förblir gratis). Skins är ren kosmetika; i flerspelarläget visar Snake,
   Tetris, Minigolf och Bowling var och en sitt eget, repriser det inspelade. Vid game over visar en
   bricka "+N äpplen". Saldo per profil (avsnittet `skins` i mem.json), plus 4 samlarprestationer.
@@ -11320,7 +11320,7 @@ matches.py           Matchhistorik per spel och profil (matches.pgzlamamatches):
 favorites.py         Favoriter per profil (avsnittet favorites i mem.json): stjärna i spellistan, ordning
 matchview.py         Matchskärm: senaste matcher (diagram + senaste 10) och alla matcher (filter, sortering)
 dailyarchive.py      Dagsarkiv: senaste 30 dagarna + spelade dagar, kompakt lagring, kalenderfönster
-skins.py             Skinbutiker: katalog (14 spel × 8 skins), valuta och skins per spel och profil (avsnittet skins i mem.json)
+skins.py             Skinbutiker: katalog (14 spel × 12 skins), valuta och skins per spel och profil (avsnittet skins i mem.json)
 skinshop.py          Butiksskärm (rutnät med förhandsvisning, köp/välj) och de 14 valutaikonerna
 ugc.py               Eget innehåll (minigolfbanor, Geometry Dash-nivåer): lagring, kontroll, export/import (ugc.json)
 swear.py             Ordfilter för namn och id (lang/swear/*.yml, alla 14 språk)
@@ -12723,8 +12723,8 @@ ylimääräisiä paketteja) ja viimeistelty modernin pelilauncherin tyyliin:
   keilat (Bowling), liitu (Biljardi), sotilaat (Shakki), kruunut (Tammi), laatat (2048), liput
   (Miinaharava), renkaat (Tähtäysharjoittelija) ja tiilet (Breakout). Valuuttaa ansaitaan vain siinä
   pelissä (esim. 1 omena omenasta, 1 kristalli riviltä, 3/8/20 lippua Miinaharavan voitosta) ja
-  käytetään saman pelin kaupassa: pelin aloitusnäytön **"Kauppa"**-painike, kussakin **8 skiniä**
-  hintaan 30-450 (vanha ulkoasu pysyy ilmaisena). Skinit ovat pelkkää kosmetiikkaa; moninpelissä
+  käytetään saman pelin kaupassa: pelin aloitusnäytön **"Kauppa"**-painike, kussakin **12 skiniä**
+  hintaan 30-1000 (vanha ulkoasu pysyy ilmaisena). Skinit ovat pelkkää kosmetiikkaa; moninpelissä
   Snake, Tetris, Minigolf ja Bowling näyttävät kullekin oman, uusinnat tallennetun. Pelin päättyessä
   merkki näyttää "+N omenaa". Saldo profiileittain (osio `skins` tiedostossa mem.json) sekä 4
   keräilysaavutusta.
@@ -12818,7 +12818,7 @@ matches.py           Otteluhistoria peleittäin ja profiileittain (matches.pgzla
 favorites.py         Suosikit profiileittain (osio favorites tiedostossa mem.json): tähti pelilistassa, järjestys
 matchview.py         Ottelunäkymä: viimeisimmät (käyrä + 10 viimeisintä) ja kaikki (suodatin, järjestys)
 dailyarchive.py      Päiväarkisto: viimeiset 30 päivää + pelatut päivät, tiivis tallennus, kalenteri-ikkuna
-skins.py             Skinikaupat: luettelo (14 peliä × 8 skiniä), valuutta ja skinit peleittäin ja profiileittain (osio skins tiedostossa mem.json)
+skins.py             Skinikaupat: luettelo (14 peliä × 12 skiniä), valuutta ja skinit peleittäin ja profiileittain (osio skins tiedostossa mem.json)
 skinshop.py          Kauppanäkymä (ruudukko esikatseluineen, osta/valitse) ja 14 valuuttakuvaketta
 ugc.py               Oma sisältö (minigolfradat, Geometry Dash -tasot): tallennus, tarkistus, vienti/tuonti (ugc.json)
 swear.py             Sanasuodatin nimille ja id:ille (lang/swear/*.yml, 14 kieltä)
@@ -14166,7 +14166,7 @@ navíc) a vyladěné do stylu moderního herního spouštěče:
   (Bowling), křída (Kulečník), pěšci (Šachy), koruny (Dáma), dlaždice (2048), vlajky (Minesweeper),
   kroužky (Aim Trainer) a cihly (Breakout). Vydělává se jen v dané hře (např. 1 jablko za jablko, 1
   krystal za řadu, 3/8/20 vlajek za výhru v Minesweeper) a utrácí v obchodě téže hry: tlačítko
-  **„Obchod"** na obrazovce před hrou, vždy **8 skinů** za 30 až 450 (dosavadní vzhled zůstává
+  **„Obchod"** na obrazovce před hrou, vždy **12 skinů** za 30 až 1000 (dosavadní vzhled zůstává
   zdarma). Skiny jsou čistě kosmetické; ve hře více hráčů Snake, Tetris, Minigolf a Bowling ukazují
   každému jeho vlastní, záznamy ten nahraný. Po konci hry žeton ukáže „+N jablek". Zůstatek podle
   profilu (oddíl `skins` v mem.json) a k tomu 4 sběratelské úspěchy.
@@ -14259,7 +14259,7 @@ matches.py           Historie zápasů podle hry a profilu (matches.pgzlamamatch
 favorites.py         Oblíbené podle profilu (oddíl favorites v mem.json): hvězdička v seznamu her, pořadí
 matchview.py         Obrazovka zápasů: poslední (křivka + posledních 10) a všechny (filtr, řazení)
 dailyarchive.py      Denní archiv: posledních 30 dní + odehrané dny, úsporné ukládání, okno kalendáře
-skins.py             Obchody se skiny: katalog (14 her × 8 skinů), měna a skiny podle hry a profilu (oddíl skins v mem.json)
+skins.py             Obchody se skiny: katalog (14 her × 12 skinů), měna a skiny podle hry a profilu (oddíl skins v mem.json)
 skinshop.py          Obrazovka obchodu (mřížka s náhledy, koupit/vybrat) a 14 ikon měn
 ugc.py               Vlastní obsah (minigolfové jamky, úrovně Geometry Dash): úložiště, kontrola, export/import (ugc.json)
 swear.py             Filtr slov pro názvy a id (lang/swear/*.yml, všech 14 jazyků)
@@ -15621,7 +15621,7 @@ oblikovan kot sodoben zaganjalnik iger:
   keglji (Bowling), kreda (Biljard), kmeti (Šah), krone (Dama), ploščice (2048), zastavice
   (Minesweeper), obroči (Aim Trainer) in opeke (Breakout). Zasluži se le v tej igri (npr. 1 jabolko
   za jabolko, 1 kristal za vrstico, 3/8/20 zastavic za zmago v Minesweeper) in porabi v trgovini
-  iste igre: gumb **»Trgovina«** na zaslonu pred igro, po **8 videzov** za 30 do 450 (dosedanji
+  iste igre: gumb **»Trgovina«** na zaslonu pred igro, po **12 videzov** za 30 do 1000 (dosedanji
   izgled ostane brezplačen). Videzi so zgolj kozmetični; v igri za več igralcev Snake, Tetris,
   Minigolf in Bowling vsakemu pokažejo njegovega, posnetki posnetega. Ob koncu igre žeton pokaže »+N
   jabolk«. Stanje po profilih (razdelek `skins` v mem.json) in še 4 zbirateljski dosežki.
@@ -15714,7 +15714,7 @@ matches.py           Zgodovina tekem po igrah in profilih (matches.pgzlamamatche
 favorites.py         Priljubljene po profilih (razdelek favorites v mem.json): zvezdica v seznamu iger, vrstni red
 matchview.py         Zaslon tekem: zadnje tekme (krivulja + zadnjih 10) in vse tekme (filter, razvrstitev)
 dailyarchive.py      Dnevni arhiv: zadnjih 30 dni + odigrani dnevi, zgoščeno shranjevanje, okno koledarja
-skins.py             Trgovine z videzi: katalog (14 iger × 8 videzov), valuta in videzi po igrah in profilih (razdelek skins v mem.json)
+skins.py             Trgovine z videzi: katalog (14 iger × 12 videzov), valuta in videzi po igrah in profilih (razdelek skins v mem.json)
 skinshop.py          Zaslon trgovine (mreža s predogledi, kupi/izberi) in 14 ikon valut
 ugc.py               Lastna vsebina (minigolf proge, stopnje Geometry Dash): shranjevanje, preverjanje, izvoz/uvoz (ugc.json)
 swear.py             Besedni filter za imena in id (lang/swear/*.yml, vseh 14 jezikov)
@@ -17081,8 +17081,8 @@ dotjerano poput modernog pokretača igara:
   (Minigolf), čunjevi (Bowling), kreda (Bilijar), pješaci (Šah), krune (Dame), pločice (2048),
   zastavice (Minesweeper), prstenovi (Trener nišanjenja) i cigle (Breakout). Zarađuje se samo u toj
   igri (npr. 1 jabuka po jabuci, 1 kristal po retku, 3/8/20 zastavica po pobjedi u Minesweeperu) i
-  troši u trgovini iste igre: gumb **„Trgovina"** na zaslonu prije igre, po **8 izgleda** za 30 do
-  450 (dosadašnji izgled ostaje besplatan). Izgledi su samo kozmetički; u igri za više igrača Snake,
+  troši u trgovini iste igre: gumb **„Trgovina"** na zaslonu prije igre, po **12 izgleda** za 30 do
+  1000 (dosadašnji izgled ostaje besplatan). Izgledi su samo kozmetički; u igri za više igrača Snake,
   Tetris, Minigolf i Bowling svakome prikazuju njegov, snimke snimljeni. Na kraju igre žeton
   prikazuje „+N jabuka". Stanje po profilu (odjeljak `skins` u mem.json) i još 4 sakupljačka
   postignuća.
@@ -17174,7 +17174,7 @@ matches.py           Povijest mečeva po igri i profilu (matches.pgzlamamatches)
 favorites.py         Favoriti po profilu (odjeljak favorites u mem.json): zvjezdica u popisu igara, redoslijed
 matchview.py         Zaslon mečeva: zadnji mečevi (krivulja + zadnjih 10) i svi mečevi (filtar, poredak)
 dailyarchive.py      Dnevna arhiva: zadnjih 30 dana + odigrani dani, sažeto spremanje, prozor kalendara
-skins.py             Trgovine izgleda: katalog (14 igara × 8 izgleda), valuta i izgledi po igri i profilu (odjeljak skins u mem.json)
+skins.py             Trgovine izgleda: katalog (14 igara × 12 izgleda), valuta i izgledi po igri i profilu (odjeljak skins u mem.json)
 skinshop.py          Zaslon trgovine (rešetka s pregledom, kupi/odaberi) i 14 ikona valuta
 ugc.py               Vlastiti sadržaj (minigolf staze, razine Geometry Dasha): pohrana, provjera, izvoz/uvoz (ugc.json)
 swear.py             Filtar riječi za nazive i id (lang/swear/*.yml, svih 14 jezika)

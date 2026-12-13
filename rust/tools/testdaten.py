@@ -206,7 +206,7 @@ def skins_abschnitt(auswahl, besitz=None, guthaben=None):
         ids = skins.ids(g)
         own = [s for i, s in enumerate(ids) if besitz is None or i in besitz]
         out[g] = {"c": 40 + 37 * gi if guthaben is None else guthaben, "e": 500 + 11 * gi,
-                  "own": own, "sel": ids[auswahl]}
+                  "own": own, "sel": ids[min(auswahl, len(ids) - 1)]}
     return out
 
 

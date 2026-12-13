@@ -407,7 +407,7 @@
         {
           "h": "Köpa & välja",
           "body": [
-            "Knappen Butik på skärmen före spelet öppnar butiken: överst alla 8 skins med förhandsvisning, nederst ditt saldo och knappen Köp eller Välj.",
+            "Knappen Butik på skärmen före spelet öppnar butiken: överst alla skins med förhandsvisning, nederst ditt saldo och knappen Köp eller Välj.",
             "- Pilar eller mus väljer, [Enter] köper eller väljer, [Esc] går tillbaka. Ett köpt skin tas på direkt.",
             "- Priser: 30, 60, 100, 150, 225, 325 och 450. Det första skinnet (det gamla utseendet) är gratis, och i T-Rex Runner även de fyra gamla färgerna."
           ]
@@ -597,7 +597,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: äpplen - 1 per uppätet äpple, guldäpple 5; i flerspelarläget tjänar var och en för sig.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för ormens färg och mönster (ränder, regnbåge, guld), även i 3D-läget.",
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för ormens färg och mönster (ränder, regnbåge, guld, pyton, lava, galax, polkagris), även i 3D-läget.",
             "Två spelare har var sitt skin. Är spelare 2 gäst eller har samma skin får ormen en egen färg."
           ]
         }
@@ -756,7 +756,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: tegelstenar - 1 per 10 krossade tegelstenar, guldsten +3, varje klarad nivå +5.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för racket (trä, metall, neon, laser, lava, regnbåge, guld)."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för racket (trä, metall, neon, laser, lava, regnbåge, guld, polkagris, is, kretskort, galax)."
           ]
         }
       ]
@@ -850,7 +850,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: kristaller - 1 per rad, Tetris +4, T-spin +3; vinst mot AI:n 5 × (AI-nivå + 1).",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för de sju bitarnas färger och blockstilen (relief, glas, pixel, platt).",
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för de sju bitarnas färger och blockstilen (relief, glas, pixel, platt, gelégodis, sten, ocean, lava).",
             "Två spelare visar var sitt skin; gästen spelar med standarden."
           ]
         }
@@ -1006,7 +1006,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: fjädrar - 1 per 3 passerade rör, varje insamlat mynt +1, medalj i slutet: Brons 2, Silver 4, Guld 7, Platina 12.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för fågeln (färger, ränder, glans, rosett, solglasögon, krona)."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för fågeln (färger, ränder, glans, rosett, solglasögon, krona, uggla, fenix, robot, korp)."
           ]
         }
       ]
@@ -1135,7 +1135,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: brickor - 1 per 250 poäng (ångra räknas inte dubbelt), den första 2048-brickan i en omgång +20.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för brickfärgerna upp till 2048 och brädet."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för brickfärgerna upp till 2048 och brädet."
           ]
         }
       ]
@@ -1178,7 +1178,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: flaggor - per vinst: Nybörjare 3, Mellan 8, Expert 20.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för rutorna och sifferfärgerna (retro, äng, is, lava ...)."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för rutorna och sifferfärgerna (retro, äng, is, lava, polkagris, rymden, ocean, sten ...)."
           ]
         }
       ]
@@ -1481,7 +1481,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: ringar - 1 per 10 träffar; +3 i slutet av rundan med minst 80 % träffsäkerhet på 20 skott eller fler.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för hårkorset (kors, prick, cirkel, T-form, öppet, ring) och dess färg."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för hårkorset (kors, prick, cirkel, T-form, öppet, ring, kikarsikte, stjärna, vinkel, regnbåge) och dess färg."
           ]
         }
       ]
@@ -1990,7 +1990,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: ben - 1 per 100 poäng i ett lopp.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för dinons färg och tillbehör (rosett, keps, skelett, krona).",
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för dinons färg och tillbehör (rosett, keps, skelett, krona, lava, ninja, astronaut, pirat).",
             "[C] på startskärmen växlar mellan dina skins. De fyra gamla färgerna (grå, grön, orange, blå) är gratis, och en tidigare vald färg behålls."
           ]
         }
@@ -2040,7 +2040,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: kronor - vinst mot AI:n 5 × (nivå + 1); ett parti för två ger båda 2.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för brädet och pjäserna."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för brädet och pjäserna."
           ]
         }
       ]
@@ -2178,7 +2178,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: bönder - vinst mot AI:n 5 × (nivå + 1), remi mot AI:n efter minst 30 halvdrag 2, varje nylöst problem 3. Partier för två ger inget.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för brädet och pjäserna."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för brädet och pjäserna."
           ]
         }
       ]
@@ -2311,7 +2311,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: krita - 1 per egen sänkt boll (8-ball) eller per sänkt boll (9-ball); vinst mot AI:n 5 × (nivå + 1), duellvinst 3. Träningsläget ger inget.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för duk, vallar och kö."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för duk, vallar och kö."
           ]
         }
       ]
@@ -2670,7 +2670,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: tees - per hål i (par − slag + 1) × 2, hole-in-one +10, hela banan +5 - varje spelare för sig.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för bollen och dess spår (fotboll, glans, regnbågsspår).",
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för bollen och dess spår (fotboll, glans, regnbågsspår, basket, planet, discokula, måne).",
             "Två spelare visar var sitt skin; gästen spelar med standarden."
           ]
         }
@@ -2837,7 +2837,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: käglor - strike 3, spare 2, i slutet poäng ÷ 30 - varje spelare för sig.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för klotet (marmor, virvel, stjärnor, lamafläckar).",
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för klotet (marmor, virvel, stjärnor, lamafläckar, jorden, pepparmynta, neon, pärlemor).",
             "Två spelare visar var sitt skin; gästen spelar med standarden."
           ]
         }
@@ -3022,7 +3022,7 @@
           "h": "Butik och skins",
           "body": [
             "Valuta: skärvor - 2 per ny 10 %-markering i normalläget; första gången en bana klaras: stjärnor × 5 (banor från Fler: 5), sedan 2; varje nytt mynt 10. Träningsläget ger inget.",
-            "Butiken (knappen Butik på skärmen före spelet) har 8 skins för kubens färger och ansikte (gäller alla former)."
+            "Butiken (knappen Butik på skärmen före spelet) har 12 skins för kubens färger och ansikte (gäller alla former; t.ex. robot, katt, neon, regnbåge)."
           ]
         }
       ]

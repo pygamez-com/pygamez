@@ -27,6 +27,7 @@ anklicken. Tastatur: Pfeile/WASD bewegen den Rahmen, Leertaste/Enter wählt.
 Nach Rundenende: Enter = neue Runde, S = Setup (Variantenwahl, beide Modi).
 """
 
+import math
 import random
 
 import pygame
@@ -268,8 +269,53 @@ _SKIN_FALLBACK = {"light": COL_LIGHT, "dark": COL_DARK, "plate": COL_PLATE,
                   "king": COL_KING}
 
 
+_W = (255, 255, 255)
+
+
+def draw_square(s, x, y, cell, dark, sk, r, c):
+    """Ein Brettfeld mit der Textur des Skins ("tex": wood = Maserung,
+    marble = Adern, stone = Sprenkel, ice = Glanzlinie, candy = Streifen auf
+    dunklen Feldern, neon = Leuchtkante auf dunklen Feldern)."""
+    col = tuple(sk["dark"] if dark else sk["light"])
+    pygame.draw.rect(s, col, (x, y, cell, cell))
+    tex = sk.get("tex", "plain")
+    if cell < 12:
+        return
+    if tex == "wood":
+        gc = ui.mix(col, (60, 35, 20), 0.18)
+        ph = (r * 3 + c * 7) % 10
+        for k in (1, 2):
+            y0 = y + cell * k / 3.0
+            pts = [(x + i, y0 + math.sin((x + i) * 0.08 + k * 1.3 + ph) * cell * 0.04) for i in range(0, cell + 1, 4)]
+            pygame.draw.lines(s, gc, False, pts, 1)
+    elif tex == "marble":
+        if (r * 5 + c * 3) % 3 != 2:
+            vc = ui.mix(col, _W if dark else (110, 110, 120), 0.22)
+            f = 0.3 + 0.1 * ((r + c) % 3)
+            pygame.draw.lines(s, vc, False, [(x, y + cell * f), (x + cell * 0.35, y + cell * 0.45),
+                                             (x + cell * 0.6, y + cell * 0.35), (x + cell - 1, y + cell * 0.6)], 1)
+    elif tex == "stone":
+        h = (r * 7 + c * 13) % 97
+        d = max(1, cell // 24)
+        for i in range(4):
+            sc = ui.mix(col, (0, 0, 0), 0.18) if i % 2 == 0 else ui.mix(col, _W, 0.2)
+            pygame.draw.rect(s, sc, (x + 2 + (h * 5 + i * 11) % max(1, cell - 4),
+                                     y + 2 + (h * 3 + i * 17) % max(1, cell - 4), d, d))
+    elif tex == "ice":
+        pygame.draw.line(s, ui.mix(col, _W, 0.35), (x + 3, y + cell * 2 // 3), (x + cell * 2 // 3, y + 3), 1)
+    elif tex == "candy" and dark:
+        w = max(2, cell // 10)
+        sc = ui.mix(col, _W, 0.22)
+        pygame.draw.line(s, sc, (x, y + cell // 2), (x + cell // 2, y), w)
+        pygame.draw.line(s, sc, (x + cell // 2, y + cell - 1), (x + cell - 1, y + cell // 2), w)
+    elif tex == "neon" and dark:
+        pygame.draw.rect(s, ui.mix(col, tuple(sk["p0"]), 0.35), (x + 2, y + 2, cell - 4, cell - 4), 1)
+
+
 def draw_stone(s, cx, cy, pr, o, king, sk):
-    """Ein Spielstein (Besitzer o, Radius pr) in den Farben des Skins."""
+    """Ein Spielstein (Besitzer o, Radius pr) in den Farben des Skins: mit
+    Schatten, dunklem Rand, Rillenring, Glanzbogen und Glanzpunkt; die Dame
+    mit Ring und Krone samt Edelstein."""
     base = tuple(sk["p0"] if o == 0 else sk["p1"])
     hi = tuple(sk["p0_hi"] if o == 0 else sk["p1_hi"])
     dark = tuple(int(x * 0.55) for x in base)
@@ -277,15 +323,23 @@ def draw_stone(s, cx, cy, pr, o, king, sk):
     pygame.draw.circle(s, (10, 8, 6), (cx, cy + 2), pr)
     pygame.draw.circle(s, dark, (cx, cy), pr)
     pygame.draw.circle(s, base, (cx, cy), int(pr * 0.86))
+    if pr >= 10:
+        pygame.draw.circle(s, ui.mix(base, dark, 0.45), (cx, cy), int(pr * 0.64), 1)
+    if pr >= 8:
+        a = int(pr * 0.78)
+        pygame.draw.arc(s, ui.mix(base, hi, 0.7), (cx - a, cy - a, 2 * a, 2 * a), 1.8, 2.9, max(1, pr // 10))
     pygame.draw.circle(s, hi, (cx - pr // 3, cy - pr // 3), max(2, pr // 5))
     if king:
         pygame.draw.circle(s, kcol, (cx, cy), int(pr * 0.5), 2)
-        # kleine Krone
+        # kleine Krone mit Edelstein
         kr = int(pr * 0.34)
         pts = [(cx - kr, cy + kr // 2), (cx - kr, cy - kr // 2),
                (cx - kr // 2, cy), (cx, cy - kr), (cx + kr // 2, cy),
                (cx + kr, cy - kr // 2), (cx + kr, cy + kr // 2)]
         pygame.draw.polygon(s, kcol, pts)
+        if pr >= 10:
+            pygame.draw.line(s, ui.mix(kcol, (0, 0, 0), 0.35), (cx - kr, cy + kr // 2), (cx + kr, cy + kr // 2), 1)
+            pygame.draw.circle(s, (240, 60, 80), (cx, cy + kr // 6), max(1, pr // 12))
 
 
 class DameGame(Game):
@@ -701,11 +755,10 @@ class DameGame(Game):
                          border_radius=10)
         for r in range(n):
             for c in range(n):
-                x = self.bx + c * self.cell
-                y = self.by + r * self.cell
-                dark = (r + c) % 2 == 1
-                pygame.draw.rect(s, tuple(sk["dark"] if dark else sk["light"]),
-                                 (x, y, self.cell, self.cell))
+                draw_square(s, self.bx + c * self.cell, self.by + r * self.cell, self.cell,
+                            (r + c) % 2 == 1, sk, r, c)
+        pygame.draw.rect(s, ui.mix(tuple(sk["plate"]), (0, 0, 0), 0.45),
+                         (self.bx - 2, self.by - 2, self.bw + 4, self.bh + 4), 2)
 
         human_turn = self.state == PLAY and (self.multiplayer or self.player == 0)
 
@@ -778,8 +831,9 @@ class DameGame(Game):
         y0 = rect.centery - c // 2
         pygame.draw.rect(s, tuple(sk["plate"]), (x0 - 3, y0 - 3, 2 * c + 6, c + 6),
                          border_radius=4)
-        pygame.draw.rect(s, tuple(sk["dark"]), (x0, y0, c, c))
-        pygame.draw.rect(s, tuple(sk["light"]), (x0 + c, y0, c, c))
+        draw_square(s, x0, y0, c, True, sk, 0, 1)
+        draw_square(s, x0 + c, y0, c, False, sk, 0, 2)
+        pygame.draw.rect(s, ui.mix(tuple(sk["plate"]), (0, 0, 0), 0.45), (x0 - 1, y0 - 1, 2 * c + 2, c + 2), 1)
         pr = max(3, int(c * 0.38))
         draw_stone(s, x0 + c // 2, y0 + c // 2, pr, 0, False, sk)
         draw_stone(s, x0 + c + c // 2, y0 + c // 2, pr, 1, True, sk)

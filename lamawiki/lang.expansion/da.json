@@ -407,7 +407,7 @@
         {
           "h": "Køb & valg",
           "body": [
-            "Knappen Butik på skærmen før spillet åbner butikken: øverst alle 8 skins med forhåndsvisning, nederst din saldo og knappen Køb eller Vælg.",
+            "Knappen Butik på skærmen før spillet åbner butikken: øverst alle skins med forhåndsvisning, nederst din saldo og knappen Køb eller Vælg.",
             "- Pile eller mus vælger, [Enter] køber eller vælger, [Esc] går tilbage. Et købt skin tages på med det samme.",
             "- Priser: 30, 60, 100, 150, 225, 325 og 450. Det første skin (det gamle look) er gratis, og i T-Rex Runner også de fire gamle farver."
           ]
@@ -597,7 +597,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: æbler - 1 pr. spist æble, guldæble 5; i multiplayer tjener hver for sig.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til slangens farve og mønster (striber, regnbue, guld), også i 3D-tilstand.",
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til slangens farve og mønster (striber, regnbue, guld, python, lava, galakse, slikstok), også i 3D-tilstand.",
             "To spillere har hver deres eget skin. Er spiller 2 gæst eller har samme skin, får slangen sin egen farve."
           ]
         }
@@ -756,7 +756,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: mursten - 1 pr. 10 ødelagte mursten, guldsten +3, hver klaret bane +5.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til battet (træ, metal, neon, laser, lava, regnbue, guld)."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til battet (træ, metal, neon, laser, lava, regnbue, guld, slikstok, is, printplade, galakse)."
           ]
         }
       ]
@@ -850,7 +850,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: krystaller - 1 pr. linje, Tetris +4, T-spin +3; sejr over AI'en 5 × (AI-niveau + 1).",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til de syv brikkers farver og blokstilen (relief, glas, pixel, flad).",
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til de syv brikkers farver og blokstilen (relief, glas, pixel, flad, vingummi, sten, ocean, lava).",
             "To spillere viser hver deres eget skin; gæsten spiller med standarden."
           ]
         }
@@ -1006,7 +1006,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: fjer - 1 pr. 3 passerede rør, hver samlet mønt +1, medalje til sidst: Bronze 2, Sølv 4, Guld 7, Platin 12.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til fuglen (farver, striber, glans, sløjfe, solbriller, krone)."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til fuglen (farver, striber, glans, sløjfe, solbriller, krone, ugle, føniks, robot, ravn)."
           ]
         }
       ]
@@ -1136,7 +1136,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: fliser - 1 pr. 250 point (fortryd tæller ikke dobbelt), den første 2048-flise i et spil +20.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til flisefarverne op til 2048 og brættet."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til flisefarverne op til 2048 og brættet."
           ]
         }
       ]
@@ -1179,7 +1179,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: flag - pr. sejr: Begynder 3, Øvet 8, Ekspert 20.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til felterne og talfarverne (retro, eng, is, lava ...)."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til felterne og talfarverne (retro, eng, is, lava, slikstok, rummet, ocean, sten ...)."
           ]
         }
       ]
@@ -1482,7 +1482,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: ringe - 1 pr. 10 træffere; +3 ved rundens slutning med mindst 80 % præcision på 20 skud eller flere.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til trådkorset (kors, prik, cirkel, T-form, åbent, ring) og dets farve."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til trådkorset (kors, prik, cirkel, T-form, åbent, ring, kikkertsigte, stjerne, vinkel, regnbue) og dets farve."
           ]
         }
       ]
@@ -1991,7 +1991,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: knogler - 1 pr. 100 point i et løb.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til dinoens farve og tilbehør (sløjfe, kasket, skelet, krone).",
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til dinoens farve og tilbehør (sløjfe, kasket, skelet, krone, lava, ninja, astronaut, pirat).",
             "[C] på startskærmen skifter mellem dine skins. De fire gamle farver (grå, grøn, orange, blå) er gratis, og en tidligere valgt farve bevares."
           ]
         }
@@ -2041,7 +2041,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: kroner - sejr over AI'en 5 × (niveau + 1); et parti for to giver begge 2.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til brættet og brikkerne."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til brættet og brikkerne."
           ]
         }
       ]
@@ -2179,7 +2179,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: bønder - sejr over AI'en 5 × (niveau + 1), remis mod AI'en efter mindst 30 halvtræk 2, hver ny løst opgave 3. Partier for to giver intet.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til brættet og brikkerne."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til brættet og brikkerne."
           ]
         }
       ]
@@ -2312,7 +2312,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: kridt - 1 pr. egen kugle i hul (8-ball) eller pr. kugle i hul (9-ball); sejr over AI'en 5 × (niveau + 1), duelsejr 3. Træningstilstand giver intet.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til dug, bander og kø."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til dug, bander og kø."
           ]
         }
       ]
@@ -2671,7 +2671,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: tees - pr. hul i (par − slag + 1) × 2, hole-in-one +10, hele banen +5 - hver spiller for sig.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til bolden og dens spor (fodbold, glans, regnbuespor).",
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til bolden og dens spor (fodbold, glans, regnbuespor, basketball, planet, diskokugle, måne).",
             "To spillere viser hver deres eget skin; gæsten spiller med standarden."
           ]
         }
@@ -2838,7 +2838,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: kegler - strike 3, spare 2, ved slutningen point ÷ 30 - hver spiller for sig.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til kuglen (marmor, hvirvel, stjerner, lamapletter).",
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til kuglen (marmor, hvirvel, stjerner, lamapletter, jorden, pebermynte, neon, perlemor).",
             "To spillere viser hver deres eget skin; gæsten spiller med standarden."
           ]
         }
@@ -3023,7 +3023,7 @@
           "h": "Butik og skins",
           "body": [
             "Valuta: splinter - 2 pr. ny 10 %-markering i normal tilstand; første gang en bane klares: stjerner × 5 (baner fra Flere: 5), derefter 2; hver ny mønt 10. Træningstilstand giver intet.",
-            "Butikken (knappen Butik på skærmen før spillet) har 8 skins til kubens farver og ansigt (gælder alle former)."
+            "Butikken (knappen Butik på skærmen før spillet) har 12 skins til kubens farver og ansigt (gælder alle former; f.eks. robot, kat, neon, regnbue)."
           ]
         }
       ]

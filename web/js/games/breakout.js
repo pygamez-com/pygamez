@@ -120,8 +120,16 @@
     const fill = sk.fill || fillDefault;
     const edge = sk.edge || edgeDefault;
     const rad = Math.min(8, Math.floor(rect.h / 2));
+    const cw = Math.max(3, Math.floor((rect.h * 2) / 3));
     if (pat === "plain") {
-      draw.rect(ctx, sticky ? [150, 240, 160] : fill, rect, 0, rad);
+      const col = sticky ? [150, 240, 160] : fill;
+      draw.rect(ctx, col, rect, 0, rad);
+      if (rect.w > 4 * cw) {
+        const dk = lerpCol(col, [0, 0, 0], 0.3);
+        draw.line(ctx, dk, [rect.x + cw, rect.y + 2], [rect.x + cw, rect.bottom - 3], 1);
+        draw.line(ctx, dk, [rect.right - cw - 1, rect.y + 2], [rect.right - cw - 1, rect.bottom - 3], 1);
+      }
+      draw.line(ctx, lerpCol(col, [255, 255, 255], 0.5), [rect.x + rad, rect.y + 2], [rect.right - rad - 1, rect.y + 2], 1);
       draw.rect(ctx, edge, rect, 2, rad);
       return;
     }
@@ -148,21 +156,32 @@
       }
     } else if (pat === "metal") {
       const hi = lerpCol(fill, [255, 255, 255], 0.45), lo = lerpCol(fill, [0, 0, 0], 0.35);
-      for (let y = 0; y < h; y++) draw.rect(ctx, lerpCol(hi, lo, y / Math.max(1, h - 1)), [0, y, w, 1]);
+      for (let y = 0; y < h; y++) {
+        let c = lerpCol(hi, lo, y / Math.max(1, h - 1));
+        if (y % 2 === 1 && y < h - 1) c = lerpCol(c, [255, 255, 255], 0.1);
+        draw.rect(ctx, c, [0, y, w, 1]);
+      }
       const r = Math.max(1, Math.floor(h / 6));
-      for (const x of [Math.floor(h / 2), w - Math.floor(h / 2)]) {
+      for (const x of [Math.floor(h / 2) + (cw >> 1), w - Math.floor(h / 2) - (cw >> 1)]) {
         draw.circle(ctx, lerpCol(fill, [40, 40, 50], 0.6), [x, Math.floor(h / 2)], r);
         draw.circle(ctx, [250, 250, 255], [x - 1, Math.floor(h / 2) - 1], Math.max(1, Math.floor(r / 2)));
       }
     } else if (pat === "neon") {
       const p = 0.65 + 0.35 * Math.sin(anim * 5.0);
       draw.rect(ctx, lerpCol(fill, edge, 0.25 * p), [0, 0, w, h]);
-      draw.line(ctx, lerpCol(fill, edge, p), [Math.floor(h / 2), Math.floor(h / 2)], [w - Math.floor(h / 2), Math.floor(h / 2)], Math.max(1, Math.floor(h / 8)));
+      draw.line(ctx, lerpCol(fill, edge, p), [Math.floor(h / 2), Math.floor(h / 2)], [w - Math.floor(h / 2), Math.floor(h / 2)], Math.max(2, Math.floor(h / 4)));
+      draw.line(ctx, lerpCol(edge, [255, 255, 255], 0.6 * p), [Math.floor(h / 2), Math.floor(h / 2)], [w - Math.floor(h / 2), Math.floor(h / 2)], Math.max(1, Math.floor(h / 10)));
     } else if (pat === "laser") {
       const core = [255, 245, 245];
       draw.rect(ctx, lerpCol(fill, core, 0.25), [0, Math.floor(h / 3), w, Math.max(1, Math.floor(h / 3))]);
       const x = Math.trunc((anim * 160) % (w + 40)) - 20;
       draw.rect(ctx, core, [x, Math.floor(h / 3), 16, Math.max(1, Math.floor(h / 3))]);
+      const p = 0.5 + 0.5 * Math.sin(anim * 8.0);
+      for (const x0 of [0, w - cw]) {
+        draw.rect(ctx, [60, 62, 74], [x0, 0, cw, h]);
+        draw.line(ctx, [110, 114, 130], [x0, 1], [x0 + cw - 1, 1]);
+        draw.circle(ctx, lerpCol([150, 20, 30], [255, 120, 120], p), [x0 + (cw >> 1), Math.floor(h / 2)], Math.max(1, Math.floor(h / 5)));
+      }
     } else if (pat === "lava") {
       const r3 = new PG.Random(3);
       for (let i = 0; i < 7; i++) {
@@ -172,6 +191,10 @@
         const r = Math.max(2, Math.trunc(h * r3.uniform(0.18, 0.32)));
         draw.circle(ctx, edge, [Math.trunc(bx), Math.trunc(by)], r);
       }
+      const step = Math.max(4, Math.floor(h / 2));
+      const pts = [];
+      for (let x = 0; x < w + step; x += step) pts.push([x, Math.floor(h / 4) + (Math.floor(x / step) % 2 ? Math.floor(h / 2) : 0)]);
+      draw.lines(ctx, [70, 18, 6], false, pts, 1);
       draw.line(ctx, [120, 30, 10], [0, h - 2], [w, h - 2], 2);
     } else if (pat === "rainbow") {
       const n = 12;
@@ -186,7 +209,74 @@
       }
       const x = Math.trunc((anim * 120) % (w + 60)) - 30;
       draw.polygon(ctx, [255, 252, 230, 170], [[x, 0], [x + 10, 0], [x + 10 - h, h], [x - h, h]]);
+      [0.22, 0.5, 0.78].forEach((fx, i) => {
+        const tw = Math.sin(anim * 4.0 + i * 2.2);
+        if (tw > 0.3) {
+          const k = Math.max(1, Math.trunc(h * 0.3 * tw));
+          const sx = Math.trunc(w * fx), sy = Math.floor(h / 3) + (i % 2) * Math.floor(h / 3);
+          draw.line(ctx, [255, 255, 240], [sx - k, sy], [sx + k, sy]);
+          draw.line(ctx, [255, 255, 240], [sx, sy - k], [sx, sy + k]);
+        }
+      });
+    } else if (pat === "candy") {
+      const sw = Math.max(3, Math.floor((h * 2) / 3));
+      const off = Math.trunc(anim * 20) % (2 * sw);
+      for (let i = -2; i < Math.floor(w / (2 * sw)) + 3; i++) {
+        const x0 = i * 2 * sw + off - h;
+        draw.polygon(ctx, edge, [[x0, h], [x0 + sw, h], [x0 + sw + h, 0], [x0 + h, 0]]);
+      }
+    } else if (pat === "ice") {
+      const n = Math.max(2, Math.floor(w / Math.max(6, h)));
+      for (let i = 0; i < n; i++) {
+        const x0 = Math.floor((w * i) / n), x1 = Math.floor((w * (i + 1)) / n), xm = (x0 + x1) >> 1;
+        if (i % 2 === 0) draw.polygon(ctx, lerpCol(fill, [255, 255, 255], 0.35), [[x0, h], [xm, 0], [x1, h]]);
+        else draw.polygon(ctx, lerpCol(fill, [20, 70, 120], 0.25), [[x0, 0], [xm, h], [x1, 0]]);
+      }
+      [[0.2, 0.3], [0.55, 0.62], [0.82, 0.35]].forEach(([fx, fy], i) => {
+        const tw = Math.sin(anim * 3.0 + i * 2.0);
+        if (tw > 0.0) {
+          const k = Math.max(1, Math.trunc(h * 0.28 * tw));
+          const sx = Math.trunc(w * fx), sy = Math.trunc(h * fy);
+          draw.line(ctx, edge, [sx - k, sy], [sx + k, sy]);
+          draw.line(ctx, edge, [sx, sy - k], [sx, sy + k]);
+        }
+      });
+    } else if (pat === "circuit") {
+      const ya = Math.max(1, Math.floor(h / 4)), yb = h - 1 - Math.max(1, Math.floor(h / 4));
+      const x1 = Math.floor(w / 3), x2 = x1 + (yb - ya);
+      for (const [a, b] of [[[cw, ya], [x1, ya]], [[x1, ya], [x2, yb]], [[x2, yb], [w - cw, yb]],
+        [[Math.floor((w * 2) / 3), ya], [w - cw, ya]], [[cw, yb], [Math.floor(w / 4), yb]]]) draw.line(ctx, edge, a, b, 1);
+      for (const px of [cw, Math.floor((w * 2) / 3), w - cw]) draw.circle(ctx, edge, [px, ya], Math.max(1, Math.floor(h / 7)));
+      [0.5, 0.58, 0.66].forEach((fx, i) => {
+        const on = Math.sin(anim * 4.0 + i * 2.1) > 0;
+        const col = on ? (i % 2 === 0 ? [90, 255, 120] : [255, 80, 80]) : [30, 60, 40];
+        draw.circle(ctx, col, [Math.trunc(w * fx), Math.floor(h / 2)], Math.max(1, Math.floor(h / 6)));
+      });
+    } else if (pat === "galaxy") {
+      for (const [fx, fy, fr, col] of [[0.25, 0.4, 0.55, [120, 60, 200]], [0.6, 0.6, 0.7, [60, 90, 210]], [0.85, 0.35, 0.45, [200, 70, 170]]]) {
+        const r = Math.max(2, Math.trunc(h * fr));
+        draw.circle(ctx, [col[0], col[1], col[2], 90], [Math.trunc(w * fx), Math.trunc(h * fy)], r);
+      }
+      for (let i = 0; i < 9; i++) {
+        const sx = Math.floor((((i * 37 + 11) % 100) * w) / 100);
+        const sy = Math.floor((((i * 53 + 23) % 100) * h) / 100);
+        const tw = Math.sin(anim * 3.0 + i * 1.3);
+        const a = tw > 0 ? Math.max(60, Math.min(255, 150 + Math.trunc(100 * tw))) : 90;
+        draw.circle(ctx, lerpCol(fill, [255, 255, 255], a / 255), [sx, sy], 1);
+      }
     }
+    if (pat !== "neon" && pat !== "laser" && w > 4 * cw) {
+      for (const [x0, xs] of [[0, cw], [w - cw, w - cw - 1]]) {
+        draw.rect(ctx, [0, 0, 0, 45], [x0, 0, cw, h]);
+        draw.line(ctx, lerpCol(fill, [0, 0, 0], 0.55), [xs, 1], [xs, h - 2]);
+      }
+      const hiC = lerpCol(fill, [255, 255, 255], 0.3);
+      draw.line(ctx, hiC, [cw + 1, 1], [cw + 1, h - 2]);
+      draw.line(ctx, hiC, [w - cw, 1], [w - cw, h - 2]);
+    }
+    draw.rect(ctx, [255, 255, 255, 50], [0, 1, w, Math.max(1, Math.floor((h * 3) / 10))]);
+    const shh = Math.max(1, Math.floor(h / 4));
+    draw.rect(ctx, [0, 0, 0, 55], [0, h - shh, w, shh]);
     if (sticky) draw.rect(ctx, [150, 240, 160, 120], [0, 0, w, h]);
     ctx.restore();
     draw.rect(ctx, sticky ? [150, 240, 160] : edge, rect, 2, rad);

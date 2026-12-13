@@ -24,6 +24,65 @@ fn skc(sk: Skin, key: &str, fallback: Rgb) -> Rgb {
 
 /// `piece_surface(p, size, sk)` - Figur p (Typ | Farbe << 3) als Flaeche der
 /// Groesse size im Skin sk.
+const W3: Rgb = (255, 255, 255);
+
+/// `draw_square(s, x, y, c, light, sk, dr, dc)` - ein Brettfeld mit der
+/// Textur des Skins (wood/marble/frost/gloss).
+#[allow(clippy::too_many_arguments)]
+fn draw_square(s: &mut Surface, x: i32, y: i32, c: i32, light: bool, sk: Skin, dr: i32, dc: i32) {
+    let col = if light { skc(sk, "light", COL_LIGHT) } else { skc(sk, "dark", COL_DARK) };
+    draw::rect(s, col, (x, y, c, c), 0);
+    let tex = sk.text("tex", "plain");
+    if c < 12 {
+        return;
+    }
+    match tex {
+        "wood" => {
+            let gc = ui::mix(col, (60, 35, 20), 0.16);
+            let ph = ((dr * 3 + dc * 7) % 10) as f64;
+            for k in [1, 2] {
+                let y0 = y as f64 + (c * k) as f64 / 3.0;
+                let pts: Vec<(f64, f64)> = (0..=c)
+                    .step_by(4)
+                    .map(|i| ((x + i) as f64, y0 + ((x + i) as f64 * 0.08 + k as f64 * 1.3 + ph).sin() * c as f64 * 0.04))
+                    .collect();
+                draw::lines(s, gc, false, &pts, 1);
+            }
+        }
+        "marble" => {
+            if (dr * 5 + dc * 3) % 3 != 2 {
+                let vc = ui::mix(col, if light { (110, 110, 120) } else { W3 }, 0.2);
+                let f = 0.3 + 0.1 * ((dr + dc) % 3) as f64;
+                let (xf, yf, cf) = (x as f64, y as f64, c as f64);
+                draw::lines(s, vc, false, &[(xf, yf + cf * f), (xf + cf * 0.35, yf + cf * 0.45), (xf + cf * 0.6, yf + cf * 0.35), (xf + cf - 1.0, yf + cf * 0.6)], 1);
+            }
+        }
+        "frost" => {
+            draw::line(s, ui::mix(col, W3, 0.35), (x + 3, y + c * 2 / 3), (x + c * 2 / 3, y + 3), 1);
+            if (dr + dc * 3) % 4 == 0 {
+                let (k, sx, sy) = (1.max(c / 12), x + c * 3 / 4, y + c / 4);
+                draw::line(s, ui::mix(col, W3, 0.6), (sx - k, sy), (sx + k, sy), 1);
+                draw::line(s, ui::mix(col, W3, 0.6), (sx, sy - k), (sx, sy + k), 1);
+            }
+        }
+        "gloss" => {
+            draw::polygon(s, ui::mix(col, W3, 0.12), &[(x, y), (x + c * 3 / 5, y), (x, y + c * 3 / 5)], 0);
+        }
+        _ => {}
+    }
+}
+
+/// `draw_plate(s, rect, plate, rad)` - Rahmen mit Relief.
+fn draw_plate(s: &mut Surface, rect: (i32, i32, i32, i32), plate: Rgb, rad: i32) {
+    let (x, y, w, h) = rect;
+    draw::rect_r(s, plate, rect, 0, rad);
+    let (lt, dk) = (ui::mix(plate, W3, 0.18), ui::mix(plate, (0, 0, 0), 0.35));
+    draw::line(s, lt, (x + rad, y + 1), (x + w - rad - 1, y + 1), 1);
+    draw::line(s, lt, (x + 1, y + rad), (x + 1, y + h - rad - 1), 1);
+    draw::line(s, dk, (x + rad, y + h - 2), (x + w - rad - 1, y + h - 2), 1);
+    draw::line(s, dk, (x + w - 2, y + rad), (x + w - 2, y + h - rad - 1), 1);
+}
+
 fn piece_surface(p: i32, size: i32, sk: Skin) -> Surface {
     let fnt = Font::sys(PIECE_FONT, 8.max((size as f64 * 0.84) as i32), false, false);
     let typ = (p & 7) as usize;
@@ -42,7 +101,12 @@ fn piece_surface(p: i32, size: i32, sk: Skin) -> Surface {
     for (ox, oy) in [(-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, o), (-o, o), (o, -o)] {
         spr.blr(&edge, edge.get_rect().center_at((cx + ox, cy + oy)));
     }
-    spr.blr(&fill, fill.get_rect().center_at((cx, cy)));
+    let fr = fill.get_rect().center_at((cx, cy));
+    spr.blr(&fill, fr);
+    // Glanz: helle Kopie der Fuellung im oberen Drittel
+    let base = if white { skc(sk, "white", COL_WHITE) } else { skc(sk, "black", COL_BLACK) };
+    let gloss = fnt.render(GLYPH_FILL[typ], true, ui::mix(base, W3, 0.35));
+    spr.bl_area(&gloss, (fr.x, fr.y), (0, 0, fr.w, (fr.h as f64 * 0.38) as i32));
     spr.blr(&line, line.get_rect().center_at((cx, cy)));
     spr
 }
@@ -53,9 +117,9 @@ pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
     let c = 8.max((rect.w as f64 / 2.3).min(rect.h as f64 * 0.92) as i32);
     let x0 = rect.centerx() - c;
     let y0 = rect.centery() - py::fdiv32(c, 2);
-    draw::rect_r(s, skc(sk, "plate", COL_PLATE), (x0 - 3, y0 - 3, 2 * c + 6, c + 6), 0, 4);
-    draw::rect(s, skc(sk, "light", COL_LIGHT), (x0, y0, c, c), 0);
-    draw::rect(s, skc(sk, "dark", COL_DARK), (x0 + c, y0, c, c), 0);
+    draw_plate(s, (x0 - 3, y0 - 3, 2 * c + 6, c + 6), skc(sk, "plate", COL_PLATE), 4);
+    draw_square(s, x0, y0, c, true, sk, 0, 1);
+    draw_square(s, x0 + c, y0, c, false, sk, 0, 2);
     s.bl(&piece_surface(ce::KING, c, sk), (x0, y0));
     s.bl(&piece_surface(8 | ce::QUEEN, c, sk), (x0 + c, y0));
 }
@@ -226,7 +290,7 @@ impl ChessGame {
         let rad = 6.max(self.frame / 2);
         let sk = self.b.skin(0);
         let plate = skc(sk, "plate", COL_PLATE);
-        draw::rect_r(&mut surf, plate, (0, 0, pw, pw), 0, rad);
+        draw_plate(&mut surf, (0, 0, pw, pw), plate, rad);
         draw::rect_r(&mut surf, ui::mix(plate, self.b.accent, 0.5), (0, 0, pw, pw), 1, rad);
         let f = self.frame;
         let c = self.cell;
@@ -234,7 +298,7 @@ impl ChessGame {
             for dc in 0..8 {
                 let sq = self.disp_to_sq(dr, dc);
                 let light = ((sq >> 4) + (sq & 7)) % 2 == 1;
-                draw::rect(&mut surf, if light { skc(sk, "light", COL_LIGHT) } else { skc(sk, "dark", COL_DARK) }, (f + dc * c, f + dr * c, c, c), 0);
+                draw_square(&mut surf, f + dc * c, f + dr * c, c, light, sk, dr, dc);
             }
         }
         draw::rect(&mut surf, ui::mix(plate, (0, 0, 0), 0.4), (f - 1, f - 1, 8 * c + 2, 8 * c + 2), 1);

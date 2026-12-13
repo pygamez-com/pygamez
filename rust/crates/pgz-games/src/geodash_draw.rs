@@ -99,13 +99,18 @@ pub struct Look {
     pub p1: (i32, i32, i32),
     /// Zweitfarbe (`self.p2`).
     pub p2: (i32, i32, i32),
-    /// Gesicht: lama / smile / visor / star.
+    /// Gesicht: lama / smile / visor / star / robot / cat.
     pub face: &'static str,
+    /// Effekt: "" oder "rainbow" (Regenbogen-Rand).
+    pub fx: &'static str,
 }
+
+/// Skin "rainbow" (fx): Regenbogen-Streifen im Wuerfelrand.
+const SKIN_RAINBOW: [(i32, i32, i32); 6] = [(255, 80, 80), (255, 160, 60), (255, 230, 70), (110, 220, 90), (70, 190, 240), (150, 110, 240)];
 
 impl Default for Look {
     fn default() -> Look {
-        Look { p1: COL_P1, p2: COL_P2, face: "lama" }
+        Look { p1: COL_P1, p2: COL_P2, face: "lama", fx: "" }
     }
 }
 
@@ -145,6 +150,7 @@ impl Renderer {
         self.look.p1 = rgb3("p1", COL_P1);
         self.look.p2 = rgb3("p2", COL_P2);
         self.look.face = params.text("face", "lama");
+        self.look.fx = params.text("fx", "");
         self.players.clear();
     }
 
@@ -610,10 +616,38 @@ impl Renderer {
         let dark = (14, 14, 24);
         let lw = 1.max(size / 14);
         let r = rect(0, 0, size, size).center_at((cx, cy));
-        draw::rect(surf, self.look.p1, r, 0);
+        let (p1, p2) = (self.look.p1, self.look.p2);
+        let big = size >= 16;
+        let b = 1.max(size / 12);
+        let rainbow = self.look.fx == "rainbow";
+        let (lt, dk) = (mix(p1, (255, 255, 255), 0.35), mix(p1, (0, 0, 0), 0.3));
+        if rainbow {
+            for k in 0..6 {
+                let (y0, y1) = (r.y + r.h * k / 6, r.y + r.h * (k + 1) / 6);
+                draw::rect(surf, SKIN_RAINBOW[k as usize], (r.x, y0, r.w, y1 - y0), 0);
+            }
+        } else {
+            draw::rect(surf, p1, r, 0);
+            if big {
+                // Verlaufsrand: hell oben/links, dunkel unten/rechts
+                draw::rect(surf, lt, (r.x, r.y, r.w, b), 0);
+                draw::rect(surf, lt, (r.x, r.y, b, r.h), 0);
+                draw::rect(surf, dk, (r.x, r.bottom() - b, r.w, b), 0);
+                draw::rect(surf, dk, (r.right() - b, r.y + b, b, r.h - b), 0);
+            }
+        }
         let d = py::fdiv32(-size, 3);
         let inner = r.inflate(d, d);
-        draw::rect(surf, self.look.p2, inner, 0);
+        if big && !rainbow {
+            // eingelassener Innenrahmen: Schatten oben/links, Licht unten/rechts
+            let fr = inner.inflate(2 * b, 2 * b);
+            draw::rect(surf, lt, fr, 0);
+            draw::rect(surf, dk, (fr.x, fr.y, fr.w - b, fr.h - b), 0);
+        }
+        draw::rect(surf, p2, inner, 0);
+        if big {
+            draw::rect(surf, mix(p2, (0, 0, 0), 0.12), (inner.x, inner.centery(), inner.w, inner.bottom() - inner.centery()), 0);
+        }
         draw::rect(surf, dark, inner, lw);
         let eye = 2.max(size / 7);
         let ex1 = inner.x + inner.w / 4;
@@ -621,33 +655,88 @@ impl Renderer {
         let ey = inner.y + inner.h / 3;
         let mouth_y = inner.bottom() - inner.h / 3;
         let face = self.look.face;
+        let gl = (255, 255, 255);
         if face == "visor" {
             // Visier: dunkler Balken mit leuchtendem Schlitz
             let vh = 3.max(inner.h / 3);
             draw::rect(surf, dark, (inner.x + lw, ey - vh / 2, inner.w - 2 * lw, vh), 0);
-            draw::rect(surf, self.look.p1, (inner.x + inner.w / 6, ey - 1.max(vh / 6), inner.w - 2 * (inner.w / 6), 1.max(vh / 3)), 0);
+            draw::rect(surf, p1, (inner.x + inner.w / 6, ey - 1.max(vh / 6), inner.w - 2 * (inner.w / 6), 1.max(vh / 3)), 0);
+            if big {
+                draw::rect(surf, gl, (inner.x + inner.w / 6, ey - 1.max(vh / 6), 1.max(inner.w / 8), 1), 0);
+            }
         } else if face == "star" {
             // Rauten-Augen
             for ex in [ex1, ex2] {
                 draw::polygon(surf, dark, &[(ex, ey - eye), (ex + eye / 2 + 1, ey), (ex, ey + eye), (ex - eye / 2 - 1, ey)], 0);
+                if eye >= 4 {
+                    draw::rect(surf, gl, (ex - 1, ey - eye / 2, 1, 1.max(eye / 3)), 0);
+                }
+            }
+        } else if face == "robot" {
+            // LED-Augen in dunklem Rahmen
+            for ex in [ex1, ex2] {
+                draw::rect(surf, dark, (ex - eye / 2, ey - eye / 2, eye, eye), 0);
+                draw::rect(surf, (255, 70, 60), (ex - eye / 4, ey - eye / 4, 1.max(eye / 2), 1.max(eye / 2)), 0);
+            }
+        } else if face == "cat" {
+            // Schlitz-Pupillen
+            for ex in [ex1, ex2] {
+                draw::rect(surf, dark, (ex - 1.max(eye / 4), ey - eye / 2 - 1, 1.max(eye / 2), eye + 2), 0);
             }
         } else {
             draw::rect(surf, dark, (ex1 - eye / 2, ey - eye / 2, eye, eye), 0);
             draw::rect(surf, dark, (ex2 - eye / 2, ey - eye / 2, eye, eye), 0);
+            if eye >= 4 {
+                for ex in [ex1, ex2] {
+                    draw::rect(surf, gl, (ex - eye / 2 + 1, ey - eye / 2 + 1, 1.max(eye / 3), 1.max(eye / 3)), 0);
+                }
+            }
         }
         if face == "smile" {
             // Laecheln: zwei schraege Striche zur Mitte
             let mx = inner.centerx();
             draw::line(surf, dark, (inner.x + inner.w / 4, mouth_y - lw), (mx, mouth_y + inner.h / 10), 1.max(lw));
             draw::line(surf, dark, (mx, mouth_y + inner.h / 10), (inner.right() - inner.w / 4, mouth_y - lw), 1.max(lw));
+        } else if face == "robot" {
+            // Lautsprecher-Gitter
+            let gh = 2.max(inner.h / 8);
+            for k in 0..4 {
+                let x = inner.x + inner.w / 4 + k * (inner.w / 2) / 3;
+                draw::line(surf, dark, (x, mouth_y - gh / 2), (x, mouth_y + gh / 2), 1);
+            }
+        } else if face == "cat" {
+            // "w"-Mund und Schnurrhaare
+            let (mx, w, h) = (inner.centerx(), 2.max(inner.w / 6), 1.max(inner.h / 10));
+            draw::lines(surf, dark, false, &[(mx - w, mouth_y), (mx - w / 2, mouth_y + h), (mx, mouth_y), (mx + w / 2, mouth_y + h), (mx + w, mouth_y)], 1);
+            if big {
+                for dy in [-1, 2] {
+                    draw::line(surf, dark, (inner.x - 1, mouth_y + dy), (r.x + b + 1, mouth_y + dy * 2), 1);
+                    draw::line(surf, dark, (inner.right(), mouth_y + dy), (r.right() - b - 2, mouth_y + dy * 2), 1);
+                }
+            }
         } else if face != "visor" {
             draw::rect(surf, dark, (inner.x + inner.w / 4, mouth_y, inner.w / 2, 1.max(lw)), 0);
         }
         if face == "lama" {
             // Lama-Ohren
             let ear = 2.max(size / 6);
-            draw::rect(surf, self.look.p2, (r.x + size / 8, r.y + 2, ear, ear), 0);
-            draw::rect(surf, self.look.p2, (r.right() - size / 8 - ear, r.y + 2, ear, ear), 0);
+            draw::rect(surf, p2, (r.x + size / 8, r.y + 2, ear, ear), 0);
+            draw::rect(surf, p2, (r.right() - size / 8 - ear, r.y + 2, ear, ear), 0);
+        } else if face == "cat" {
+            // spitze Katzenohren in den oberen Ecken
+            let ear = 2.max(size / 5);
+            let yb = r.y + size / 6 - 1;
+            let (xl, xr) = (r.x + size / 10, r.right() - 1 - size / 10);
+            draw::polygon(surf, p2, &[(xl, r.y + 2), (xl, yb), (xl + ear, yb)], 0);
+            draw::polygon(surf, p2, &[(xr, r.y + 2), (xr, yb), (xr - ear, yb)], 0);
+        } else if face == "robot" && big {
+            // Nieten in den Ecken
+            let rv = 1.max(size / 16);
+            for x in [r.x + size / 10, r.right() - size / 10 - rv] {
+                for y in [r.y + size / 10, r.bottom() - size / 10 - rv] {
+                    draw::rect(surf, dark, (x, y, rv, rv), 0);
+                }
+            }
         }
         draw::rect(surf, dark, r, lw + 1);
     }

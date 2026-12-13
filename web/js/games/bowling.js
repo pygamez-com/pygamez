@@ -130,41 +130,95 @@
 
   /** Bowlingkugel (Radius r) mit Muster; Muster und Löcher drehen mit roll - wie bowling.draw_skin_bowl. */
   function drawSkinBowl(ctx, px, py, r, sk, roll) {
-    const fl = Math.floor;
-    draw.circle(ctx, sk.ball, [fl(px), fl(py)], r);
+    const fl = Math.floor, tr = Math.trunc;
+    const ball = sk.ball, hi = sk.hi, hole = sk.hole;
+    const ix = tr(px), iy = tr(py);
+    if (r >= 6) {
+      draw.circle(ctx, ui.mix(ball, [0, 0, 0], 0.35), [ix, iy], r);
+      draw.circle(ctx, ball, [ix - fl(r / 10), iy - fl(r / 10)], r - Math.max(1, fl(r / 8)));
+    } else draw.circle(ctx, ball, [ix, iy], r);
     const pat = sk.pat || "plain";
     const pc = sk.pc || sk.ball;
     if (r >= 6 && pat !== "plain") {
       if (pat === "marble") {
+        const thin = ui.mix(pc, ball, 0.5);
         for (let k = 0; k < 3; k++) {
           const a = roll + k * 2.1 + 0.9;
-          const p1 = [fl(px + Math.cos(a) * r * 0.2), fl(py + Math.sin(a) * r * 0.12)];
-          const p2 = [fl(px + Math.cos(a + 0.8) * r * 0.8), fl(py + Math.sin(a + 0.8) * r * 0.5)];
-          draw.line(ctx, pc, p1, p2, Math.max(1, fl(r / 6)));
+          const p1 = [tr(px + Math.cos(a) * r * 0.2), tr(py + Math.sin(a) * r * 0.12)];
+          const pm = [tr(px + Math.cos(a + 0.5) * r * 0.5), tr(py + Math.sin(a + 0.5) * r * 0.32)];
+          const p2 = [tr(px + Math.cos(a + 0.8) * r * 0.8), tr(py + Math.sin(a + 0.8) * r * 0.5)];
+          draw.lines(ctx, pc, false, [p1, pm, p2], Math.max(1, fl(r / 8)));
+          const p3 = [tr(px + Math.cos(a + 0.2) * r * 0.66), tr(py + Math.sin(a + 0.2) * r * 0.42)];
+          draw.line(ctx, thin, pm, p3, 1);
         }
       } else if (pat === "swirl") {
-        const c = [fl(px + Math.cos(roll) * r * 0.15), fl(py + Math.sin(roll) * r * 0.1)];
-        draw.circle(ctx, pc, c, fl(r * 0.55), Math.max(1, fl(r / 7)));
+        const c = [tr(px + Math.cos(roll) * r * 0.15), tr(py + Math.sin(roll) * r * 0.1)];
+        draw.circle(ctx, pc, c, tr(r * 0.55), Math.max(1, fl(r / 7)));
+        draw.circle(ctx, ui.mix(pc, ball, 0.4), c, Math.max(1, tr(r * 0.3)), 1);
       } else if (pat === "stars") {
         for (let k = 0; k < 5; k++) {
           const a = roll + k * 1.26;
-          draw.circle(ctx, pc, [fl(px + Math.cos(a) * r * 0.6), fl(py + Math.sin(a) * r * 0.36)], Math.max(1, fl(r / 8)));
+          draw.circle(ctx, pc, [tr(px + Math.cos(a) * r * 0.6), tr(py + Math.sin(a) * r * 0.36)], Math.max(1, fl(r / 8)));
+        }
+        if (r >= 12) {
+          const q = Math.max(2, fl(r / 7));
+          for (let k = 0; k < 4; k++) {
+            const a = roll + k * 1.57 + 0.6;
+            const x = tr(px + Math.cos(a) * r * 0.3), y = tr(py + Math.sin(a) * r * 0.5);
+            draw.line(ctx, pc, [x - q, y], [x + q, y], 1);
+            draw.line(ctx, pc, [x, y - q], [x, y + q], 1);
+          }
         }
       } else if (pat === "spots") {
         for (let k = 0; k < 3; k++) {
           const a = roll + k * 2.1 + 1.0;
-          draw.circle(ctx, pc, [fl(px + Math.cos(a) * r * 0.55), fl(py + Math.sin(a) * r * 0.33)], Math.max(1, fl(r / 4)));
+          draw.circle(ctx, pc, [tr(px + Math.cos(a) * r * 0.55), tr(py + Math.sin(a) * r * 0.33)], Math.max(1, fl(r / 4)));
+          draw.circle(ctx, pc, [tr(px + Math.cos(a + 0.9) * r * 0.7), tr(py + Math.sin(a + 0.9) * r * 0.42)], Math.max(1, fl(r / 9)));
         }
+      } else if (pat === "earth") {
+        for (let k = 0; k < 3; k++) {
+          const a = roll + k * 2.1 + 0.4;
+          const cx = px + Math.cos(a) * r * 0.45, cy = py + Math.sin(a) * r * 0.3;
+          draw.circle(ctx, pc, [tr(cx), tr(cy)], Math.max(1, tr(r * 0.26)));
+          draw.circle(ctx, pc, [tr(cx + r * 0.16), tr(cy + r * 0.1)], Math.max(1, tr(r * 0.16)));
+        }
+        draw.ellipse(ctx, ui.mix(ball, [255, 255, 255], 0.7), [ix - fl(r / 3), iy - r + Math.max(1, fl(r / 8)), 2 * fl(r / 3), Math.max(2, fl(r / 6))]);
+      } else if (pat === "candy") {
+        const rr = r - Math.max(1, fl(r / 8));
+        for (let k = 0; k < 8; k += 2) {
+          const b0 = roll + (k * Math.PI) / 4;
+          const pts = [[px, py]];
+          for (const d of [0.0, Math.PI / 8, Math.PI / 4]) pts.push([px + Math.cos(b0 + d) * rr, py + Math.sin(b0 + d) * rr]);
+          draw.polygon(ctx, pc, pts);
+        }
+        draw.circle(ctx, ball, [ix, iy], Math.max(1, fl(r / 5)));
+      } else if (pat === "neon") {
+        draw.circle(ctx, pc, [ix, iy], tr(r * 0.7), Math.max(1, fl(r / 8)));
+        draw.circle(ctx, ui.mix(pc, [255, 255, 255], 0.5), [ix, iy], tr(r * 0.7), 1);
+        draw.circle(ctx, ui.mix(pc, ball, 0.5), [ix, iy], tr(r * 0.4), 1);
+      } else if (pat === "pearl") {
+        draw.circle(ctx, ui.mix(ball, pc, 0.6), [tr(px + r * 0.15), tr(py + r * 0.2)], tr(r * 0.6));
+        draw.circle(ctx, ui.mix(ball, [190, 225, 255], 0.6), [tr(px - r * 0.2), tr(py + r * 0.25)], tr(r * 0.42));
+        draw.circle(ctx, ui.mix(ball, [220, 255, 210], 0.5), [tr(px + r * 0.3), tr(py - r * 0.1)], tr(r * 0.28));
       }
     }
-    draw.circle(ctx, sk.hi, [fl(px - r * 0.35), fl(py - r * 0.35)], Math.max(1, fl(r * 0.32)));
-    // Fingerlöcher rotieren mit dem Ball
     if (r >= 6) {
+      draw.circle(ctx, ui.mix(ball, [0, 0, 0], 0.55), [ix, iy], r, 1);
+      draw.circle(ctx, ui.mix(ball, hi, 0.5), [tr(px - r * 0.32), tr(py - r * 0.32)], Math.max(1, tr(r * 0.42)));
+    }
+    draw.circle(ctx, hi, [tr(px - r * 0.35), tr(py - r * 0.35)], Math.max(1, tr(r < 6 ? r * 0.32 : r * 0.24)));
+    if (r >= 10) draw.circle(ctx, [255, 255, 255], [tr(px - r * 0.42), tr(py - r * 0.42)], Math.max(1, fl(r / 12)));
+    // Fingerlöcher rotieren mit dem Ball (mit Tiefe)
+    if (r >= 6) {
+      const lip = ui.mix(ball, hi, 0.5), deep = ui.mix(hole, [0, 0, 0], 0.5);
       for (let k = 0; k < 3; k++) {
         const a = roll + k * 2.1;
-        const hx = px + Math.cos(a) * r * 0.45;
-        const hy = py + Math.sin(a) * r * 0.45 * 0.6;
-        draw.circle(ctx, sk.hole, [fl(hx), fl(hy)], Math.max(1, fl(r * 0.14)));
+        const hx = tr(px + Math.cos(a) * r * 0.45);
+        const hy = tr(py + Math.sin(a) * r * 0.45 * 0.6);
+        const hr = Math.max(1, tr(r * 0.14));
+        draw.circle(ctx, lip, [hx, hy + 1], hr);
+        draw.circle(ctx, hole, [hx, hy], hr);
+        if (hr >= 3) draw.circle(ctx, deep, [hx, hy - fl(hr / 3)], Math.max(1, fl((hr * 2) / 3)));
       }
     }
   }

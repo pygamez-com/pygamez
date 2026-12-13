@@ -167,7 +167,119 @@ def skin_segment_color(sk, body, head, i, n):
         w = SKIN_GOLD_WAVE[k % len(SKIN_GOLD_WAVE)]
         alt = sk.get("alt", body)
         col = tuple((c * (100 - w) + a * w) // 100 for a, c in zip(alt, col))
+    elif pat == "diamond":
+        if k % 4 == 2:
+            alt = sk.get("alt", body)
+            col = tuple((a + c) // 2 for a, c in zip(alt, col))
+    elif pat == "lava":
+        if k % 5 == 2:
+            alt = sk.get("alt", body)
+            col = tuple((a + c) // 2 for a, c in zip(alt, col))
+    elif pat == "stars":
+        if k % 4 == 1:
+            alt = sk.get("alt", body)
+            col = tuple((a + c * 3) // 4 for a, c in zip(alt, col))
+    elif pat == "candy":
+        if k % 2 == 1:
+            alt = sk.get("alt", body)
+            col = tuple((a * 3 + c) // 4 for a, c in zip(alt, col))
     return col
+
+
+def _shade(col, pct):
+    """Farbe auf pct Prozent abgedunkelt (ganzzahlig, Web/Rust gleich)."""
+    return tuple(c * pct // 100 for c in col)
+
+
+def _lift(col, pct):
+    """Farbe um pct Prozent Richtung Weiß aufgehellt."""
+    return tuple(c + (255 - c) * pct // 100 for c in col)
+
+
+def draw_segment(s, x, y, w, col, sk, k, anim):
+    """Ein 2D-Segment (Quadrat w x w ab x, y) mit Muster-Detail, Glanzlinie
+    und dunkler Kante. k = Abstand zum Kopf (0 = Kopf), anim = Zeit in s.
+
+    Muster: "plain"/"stripes"/"rainbow"/"gold" bekommen eine Schuppenplatte,
+    "diamond" eine Raute, "lava" glühende Risse, "stars" funkelnde Sterne,
+    "candy" einen Schrägstreifen in der Gegenfarbe; "gold" funkelt. Der Kopf
+    (k == 0, Farbe aus der Personalisierung) bleibt ohne Muster."""
+    rad = max(1, w * 5 // 18)
+    pygame.draw.rect(s, col, (x, y, w, w), border_radius=rad)
+    pat = sk.get("pat", "plain") if k > 0 else "head"
+    alt = tuple(sk.get("alt", col))
+    u = max(1, w // 9)
+    cx, cy = x + w // 2, y + w // 2
+    if pat == "diamond":
+        d = w * 3 // 10
+        pts = [(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy)]
+        pygame.draw.polygon(s, alt, pts)
+        if w >= 10:
+            pygame.draw.polygon(s, _lift(alt, 30), pts, 1)
+    elif pat == "lava":
+        glow = 50 + int(50 * math.sin(anim * 3.0 + k * 0.9))
+        c = tuple((a * glow + b * (100 - glow)) // 100 for a, b in zip(_lift(alt, 35), alt))
+        o = (k % 2) * 2 * u
+        pts = [(x + u, cy - u + o), (cx - u, cy + u), (cx + u, cy - u), (x + w - u - 1, cy + u - o)]
+        pygame.draw.lines(s, c, False, pts, max(1, w // 10))
+        if w >= 10:
+            pygame.draw.line(s, c, (cx - u, cy + u), (cx - u, y + w - u - 1), 1)
+    elif pat == "stars":
+        span = max(0, w - 4 * u)
+        for j in range(2):
+            sx = x + 2 * u + ((k * 7 + j * 13) % 17) * span // 16
+            sy = y + 2 * u + ((k * 5 + j * 11) % 13) * span // 12
+            tw = math.sin(anim * 4.0 + k * 1.7 + j * 2.3)
+            if tw > -0.3:
+                pygame.draw.circle(s, _lift(alt, 50) if tw > 0.5 else alt, (sx, sy), max(1, w // 14))
+                if tw > 0.85 and w >= 12:
+                    pygame.draw.line(s, alt, (sx - 2 * u, sy), (sx + 2 * u, sy), 1)
+                    pygame.draw.line(s, alt, (sx, sy - 2 * u), (sx, sy + 2 * u), 1)
+    elif pat == "candy":
+        other = tuple(sk.get("body", col)) if k % 2 == 1 else alt
+        q = w // 4
+        pygame.draw.polygon(s, other, [(x + w // 2, y + 1), (x + w - q, y + 1),
+                                       (x + w // 2, y + w - 2), (x + q, y + w - 2)])
+    elif w >= 8 and k > 0:
+        pygame.draw.rect(s, _shade(col, 84), (x + w // 4, y + w // 4, w - 2 * (w // 4), w - 2 * (w // 4)),
+                         1, border_radius=max(1, rad // 2))
+    if pat == "gold" and k % 6 == 3 and w >= 10:
+        tw = math.sin(anim * 5.0 + k)
+        if tw > 0.2:
+            r = max(1, int(w * 0.18 * tw))
+            pygame.draw.line(s, (255, 255, 240), (cx + u - r, cy - u), (cx + u + r, cy - u), 1)
+            pygame.draw.line(s, (255, 255, 240), (cx + u, cy - u - r), (cx + u, cy - u + r), 1)
+    if w >= 8:
+        pygame.draw.line(s, _lift(col, 45), (x + rad, y + u), (x + w - rad - 1, y + u), max(1, w // 14))
+    pygame.draw.rect(s, _shade(col, 62), (x, y, w, w), 1, border_radius=rad)
+
+
+def draw_head_face(s, cx, cy, dx, dy, c, anim):
+    """Augen mit Glanzpunkt, Nasenlöcher und züngelnde Zunge auf einem
+    Kopf mit Mitte (cx, cy), Blickrichtung (dx, dy) und Zellgröße c."""
+    px, py = -dy, dx
+    er = max(1, c * 3 // CELL)
+    if (anim % 1.6) < 0.22 and c >= 10:
+        tx, ty = cx + dx * c * 0.5, cy + dy * c * 0.5
+        ex, ey = tx + dx * c * 0.35, ty + dy * c * 0.35
+        lw = max(1, c // 14)
+        pygame.draw.line(s, (220, 50, 70), (int(tx), int(ty)), (int(ex), int(ey)), lw)
+        for sign in (-1, 1):
+            pygame.draw.line(s, (220, 50, 70), (int(ex), int(ey)),
+                             (int(ex + dx * c * 0.14 + px * sign * c * 0.12),
+                              int(ey + dy * c * 0.14 + py * sign * c * 0.12)), lw)
+    for sign in (-1, 1):
+        ex = cx + dx * c * 3 / CELL + px * sign * c * 4 / CELL
+        ey = cy + dy * c * 3 / CELL + py * sign * c * 4 / CELL
+        pygame.draw.circle(s, (250, 250, 250), (int(ex), int(ey)), er)
+        pygame.draw.circle(s, (20, 20, 30), (int(ex + dx * c * 1.5 / CELL), int(ey + dy * c * 1.5 / CELL)),
+                           max(1, er // 3 + (1 if c >= 16 else 0)))
+        if c >= 14:
+            pygame.draw.circle(s, (255, 255, 255), (int(ex + dx * c * 1.5 / CELL - 1), int(ey + dy * c * 1.5 / CELL - 1)), 1)
+        if c >= 12:
+            nx = cx + dx * c * 7.5 / CELL + px * sign * c * 2 / CELL
+            ny = cy + dy * c * 7.5 / CELL + py * sign * c * 2 / CELL
+            pygame.draw.circle(s, (30, 30, 40), (int(nx), int(ny)), 1)
 
 
 _SKIN_FALLBACK = [{"body": SNAKE_COLORS[0][0], "head": SNAKE_COLORS[0][1], "pat": "plain",
@@ -2108,19 +2220,11 @@ class SnakeGame(Game):
         n = len(path)
         head = ngb.head_color()
         body = tuple(p["body"])
-        rad = max(1, c * 5 // CELL)
         for i, (x, y) in enumerate(path):
             col = skin_segment_color(p, body, head, i, n)
-            pygame.draw.rect(s, col, (ox + x * c + 1, oy + y * c + 1, c - 2, c - 2),
-                             border_radius=rad)
+            draw_segment(s, ox + x * c + 1, oy + y * c + 1, c - 2, col, p, n - 1 - i, anim)
         hx, hy = path[-1]
-        cx, cy = ox + hx * c + c / 2, oy + hy * c + c / 2
-        er = max(1, c * 3 // CELL)
-        for sign in (-1, 1):
-            ex, ey = cx + c * 3 / CELL, cy + sign * c * 4 / CELL
-            pygame.draw.circle(s, (250, 250, 250), (int(ex), int(ey)), er)
-            pygame.draw.circle(s, (20, 20, 30), (int(ex + c * 1.5 / CELL), int(ey)),
-                               max(1, er // 3))
+        draw_head_face(s, ox + hx * c + c / 2, oy + hy * c + c / 2, 1, 0, c, anim)
 
     def _snake_skin(self, idx):
         """Skin-Parameter einer Schlange (Skin-Shop; Spieler 2 eigener Sitz)."""
@@ -2159,9 +2263,7 @@ class SnakeGame(Game):
         for i, (x, y) in enumerate(sn.body):
             # sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler) + Muster
             farbe = skin_segment_color(sk, körper, kopf, i, n)
-            pygame.draw.rect(s, farbe,
-                             (x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2),
-                             border_radius=5)
+            draw_segment(s, x * CELL + 1, y * CELL + 1, CELL - 2, farbe, sk, n - 1 - i, self.anim_t)
 
         # Augen auf dem Kopf
         if sn.body:
@@ -2170,14 +2272,8 @@ class SnakeGame(Game):
     def _draw_eyes(self, s, sn):
         hx, hy = sn.body[-1]
         dx, dy = sn.direction
-        cx, cy = hx * CELL + CELL / 2, hy * CELL + CELL / 2
-        px, py = -dy, dx                       # senkrecht zur Blickrichtung
-        for sign in (-1, 1):
-            ex = cx + dx * 3 + px * sign * 4
-            ey = cy + dy * 3 + py * sign * 4
-            pygame.draw.circle(s, (250, 250, 250), (int(ex), int(ey)), 3)
-            pygame.draw.circle(s, (20, 20, 30),
-                               (int(ex + dx * 1.5), int(ey + dy * 1.5)), 1)
+        draw_head_face(s, hx * CELL + CELL / 2, hy * CELL + CELL / 2, dx, dy, CELL,
+                       self.anim_t if sn.alive else 0.5)
 
     # ===================================================== 3D-Renderer
     # Software-3D ohne OpenGL: Punkte werden in den Kameraraum transformiert

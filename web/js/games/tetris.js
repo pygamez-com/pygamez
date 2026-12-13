@@ -42,6 +42,7 @@
   function skinBlock(g, base, c, look) {
     const s = c - 1;
     const fl = Math.floor;
+    const W = [255, 255, 255], K = [0, 0, 0];
     const rgbaA = (col, a) => [col[0], col[1], col[2], Math.max(0, Math.min(255, Math.trunc(a)))];
     if (look === "flat") {
       draw.rect(g, base, [0, 0, s, s], 0, fl(c / 9));
@@ -50,23 +51,96 @@
       const rad = Math.max(1, fl(c / 8));
       draw.rect(g, rgbaA(ui.mix(base, [0, 0, 0], 0.2), 230), [0, 0, s, s], 0, rad);
       draw.rect(g, rgbaA(ui.mix(base, [255, 255, 255], 0.3), 235), [1, 1, s - 2, fl(s / 2)], 0, rad);
+      draw.polygon(g, rgbaA(ui.mix(base, W, 0.55), 240), [[fl((s * 6) / 10), 1], [fl((s * 8) / 10), 1], [fl((s * 4) / 10), s - 2], [fl((s * 2) / 10), s - 2]]);
       draw.rect(g, rgbaA(ui.mix(base, [255, 255, 255], 0.6), 255), [0, 0, s, s], 1, rad);
       draw.line(g, [255, 255, 255, 170], [rad + 1, 2], [s - rad - 2, 2], 1);
     } else if (look === "pixel") {
       draw.rect(g, base.map((v) => fl(v * 0.5)), [0, 0, s, s]);
       draw.rect(g, base, [1, 1, s - 2, s - 2]);
+      const lt = ui.mix(base, W, 0.25);
+      draw.line(g, lt, [2, 1], [s - 3, 1], 1);
+      draw.line(g, lt, [1, 2], [1, s - 3], 1);
       const q = Math.max(2, fl(c / 4));
       draw.rect(g, ui.mix(base, [255, 255, 255], 0.45), [2, 2, q, q]);
       draw.rect(g, ui.mix(base, [0, 0, 0], 0.25), [s - 1 - q, s - 1 - q, q - 1, q - 1]);
+      if (c >= 12) draw.rect(g, ui.mix(base, K, 0.15), [fl(s / 2) - 1, fl(s / 2) - 1, 2, 2]);
+    } else if (look === "metal") {
+      const rad = Math.max(1, fl(c / 10));
+      const top = ui.mix(base, W, 0.35), bot = ui.mix(base, K, 0.3);
+      for (let y = 0; y < s; y++) draw.rect(g, ui.mix(top, bot, y / Math.max(1, s - 1)), [0, y, s, 1]);
+      draw.rect(g, ui.mix(base, K, 0.45), [0, 0, s, s], 1, rad);
+      draw.line(g, ui.mix(base, W, 0.6), [1, 1], [s - 2, 1], 1);
+      const r = Math.max(1, fl(c / 12)), e = Math.max(3, fl(c / 5));
+      for (const [x, y] of [[e, e], [s - 1 - e, e], [e, s - 1 - e], [s - 1 - e, s - 1 - e]]) {
+        draw.circle(g, ui.mix(base, K, 0.4), [x, y], r);
+        draw.rect(g, ui.mix(base, W, 0.7), [x - 1, y - 1, 1, 1]);
+      }
+    } else if (look === "wood") {
+      const dark = ui.mix(base, [60, 35, 20], 0.35);
+      draw.rect(g, base, [0, 0, s, s], 0, Math.max(1, fl(c / 9)));
+      const ph = ((base[0] * 3 + base[1]) % 10) * 0.6;
+      for (const k of [1, 2, 3]) {
+        const y0 = (s * k) / 4.0;
+        const pts = [];
+        for (let x = 0; x < s + 2; x += 2) pts.push([x, y0 + Math.sin(x * 0.3 + k * 1.9 + ph) * c * 0.05]);
+        draw.lines(g, dark, false, pts, 1);
+      }
+      if (c >= 14) draw.ellipse(g, dark, [fl((s * 6) / 10), fl((s * 3) / 10), Math.max(3, fl(c / 5)), Math.max(2, fl(c / 7))], 1);
+      draw.rect(g, ui.mix(base, K, 0.4), [0, 0, s, s], 1, Math.max(1, fl(c / 9)));
+      draw.line(g, ui.mix(base, W, 0.3), [2, 1], [s - 3, 1], 1);
+    } else if (look === "jelly") {
+      const rad = Math.max(2, fl(c / 3));
+      draw.rect(g, ui.mix(base, K, 0.25), [0, 0, s, s], 0, rad);
+      draw.rect(g, base, [0, 0, s, s - Math.max(1, fl(c / 8))], 0, rad);
+      draw.ellipse(g, ui.mix(base, W, 0.55), [fl(s / 5), Math.max(1, fl(c / 10)), fl((s * 3) / 5), Math.max(2, fl(s / 3))]);
+      draw.circle(g, W, [fl(s / 4) + 1, fl(s / 4) + 1], Math.max(1, fl(c / 12)));
+    } else if (look === "stone") {
+      const gr = ui.mix(base, [128, 128, 128], 0.45);
+      draw.rect(g, ui.mix(gr, K, 0.45), [0, 0, s, s], 0, Math.max(1, fl(c / 12)));
+      draw.rect(g, gr, [1, 1, s - 2, s - 2]);
+      const lt = ui.mix(gr, W, 0.35);
+      draw.line(g, lt, [1, 1], [s - 2, 1], 1);
+      draw.line(g, lt, [1, 1], [1, s - 2], 1);
+      const span = Math.max(1, s - 4), d = Math.max(1, fl(c / 12));
+      for (let i = 0; i < 5; i++) {
+        const x = 2 + ((i * 7 + base[0]) % span), y = 2 + ((i * 11 + base[1]) % span);
+        draw.rect(g, i % 2 ? ui.mix(gr, K, 0.3) : ui.mix(gr, W, 0.3), [x, y, d, d]);
+      }
+      if (c >= 14) draw.lines(g, ui.mix(gr, K, 0.5), false, [[fl((s * 2) / 3), 1], [fl(s / 2), fl(s / 3)], [fl((s * 3) / 5), fl(s / 2)]], 1);
+    } else if (look === "bubble") {
+      const rad = Math.max(2, fl(c / 4));
+      draw.rect(g, ui.mix(base, [0, 30, 60], 0.35), [0, 0, s, s], 0, rad);
+      draw.rect(g, base, [1, 1, s - 2, s - 2], 0, rad);
+      draw.rect(g, ui.mix(base, W, 0.2), [2, 2, s - 4, Math.max(1, fl(s / 3))], 0, rad);
+      draw.circle(g, ui.mix(base, W, 0.7), [fl((s * 7) / 10), fl((s * 13) / 20)], Math.max(2, fl(c / 6)), 1);
+      draw.circle(g, ui.mix(base, W, 0.75), [fl((s * 3) / 10), fl((s * 3) / 10)], Math.max(1, fl(c / 8)));
+      draw.circle(g, ui.mix(base, W, 0.6), [fl((s * 62) / 100), fl((s * 28) / 100)], 1);
+    } else if (look === "ember") {
+      const crust = ui.mix(base, [30, 10, 5], 0.7);
+      const bev = Math.max(2, fl(c / 6));
+      draw.rect(g, crust, [0, 0, s, s], 0, Math.max(1, fl(c / 10)));
+      const r2 = Math.max(1, fl(c / 8));
+      draw.rect(g, base, [bev, bev, s - 2 * bev, s - 2 * bev], 0, r2);
+      draw.rect(g, ui.mix(base, [255, 255, 200], 0.5), [bev + r2, bev + r2, s - 2 * bev - 2 * r2, s - 2 * bev - 2 * r2], 0, r2);
+      for (const [a, b] of [[[fl(s / 4), 0], [fl(s / 3), bev]], [[s - 1, fl(s / 2)], [s - bev, fl(s / 2) + 1]],
+        [[fl(s / 2), s - 1], [fl(s / 2) - 1, s - bev]], [[0, fl((s * 2) / 3)], [bev, fl((s * 2) / 3) - 1]]]) draw.line(g, base, a, b, 1);
     } else {
       const bev = Math.max(2, fl(c / 6));
       const light = ui.mix(base, [255, 255, 255], 0.42);
+      const side = ui.mix(base, W, 0.2);
       const dark = base.map((v) => fl(v * 0.58));
+      const darker = base.map((v) => fl(v * 0.45));
       const face = ui.mix(base, [255, 255, 255], 0.06);
       draw.rect(g, dark, [0, 0, s, s], 0, Math.max(1, fl(c / 10)));
-      draw.polygon(g, light, [[0, 0], [s - 1, 0], [s - bev, bev], [bev, bev], [bev, s - bev], [0, s - 1]]);
+      draw.polygon(g, darker, [[0, s - 1], [bev, s - bev], [s - bev, s - bev], [s - 1, s - 1]]);
+      draw.polygon(g, side, [[0, 0], [bev, bev], [bev, s - bev], [0, s - 1]]);
+      draw.polygon(g, light, [[0, 0], [s - 1, 0], [s - bev, bev], [bev, bev]]);
       draw.rect(g, face, [bev, bev, s - 2 * bev, s - 2 * bev]);
       draw.rect(g, [255, 255, 255, 80], [bev + 1, bev + 1, Math.max(1, fl((s - 2 * bev) / 2)), Math.max(1, fl(bev / 2) + 1)]);
+      if (c >= 14) {
+        const d = Math.max(1, fl(c / 10));
+        draw.rect(g, ui.mix(base, W, 0.75), [bev + 1, bev + 1, d, d]);
+      }
     }
   }
 

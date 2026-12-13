@@ -11,79 +11,86 @@
   "auto_resolution": false,
   "fps": 60,
   "snake": {
-    "wrap": false,
-    "bonus_apple": false
+    "wrap": true,
+    "bonus_apple": true,
+    "mode": "walls",
+    "apples": 3,
+    "view3d": false,
+    "hardcore": true
   },
   "pong": {
     "hold_p1": false,
     "hold_p2": false
   },
   "sudoku": {
-    "difficulty": 0,
+    "difficulty": 1,
     "fail_limit": true,
-    "last_level": {},
-    "variant": "classic",
+    "last_level": {
+      "3": 10
+    },
+    "variant": "killer",
     "input": "cell",
     "colors": false
   },
   "frogger": {
-    "difficulty": "normal"
+    "difficulty": "easy"
   },
   "memory": {
-    "size": "6x6"
+    "size": "4x4"
   },
   "solitaire": {
     "draw3": false,
-    "spider_suits": 1
+    "spider_suits": 2
   },
   "aim": {
-    "theme": "space",
-    "sens": 1.0,
+    "theme": "neon",
+    "sens": 0.9,
     "blur": 0.0
   },
   "connect4": {
-    "difficulty": 1
+    "difficulty": 2
   },
   "reversi": {
     "difficulty": 1
   },
   "tanks": {
-    "difficulty": 1,
-    "arena": -1
+    "difficulty": 0,
+    "arena": 0
   },
   "tunnel": {
     "control": "keys",
     "blur": 0.35,
-    "last_level": 1
+    "last_level": 10,
+    "mouse_invert": false
   },
   "maze": {
-    "view": "ego",
-    "sens": 1.0,
-    "last_level": 1
+    "view": "top",
+    "sens": 0.9,
+    "last_level": 38
   },
   "trex": {
-    "difficulty": "normal",
+    "difficulty": "hardcore",
     "skin": 1,
     "night": true
   },
   "dame": {
-    "variant": "german",
-    "difficulty": 1
+    "variant": "international",
+    "difficulty": 0
   },
   "poker": {
     "opponents": 2,
     "difficulty": 1
   },
   "chess": {
-    "difficulty": 2,
-    "color": "white",
-    "clock": "none",
-    "chess960": false,
-    "flip": false
+    "difficulty": 1,
+    "color": "black",
+    "clock": "10+5",
+    "chess960": true,
+    "flip": true
   },
   "muehle": {
-    "difficulty": 1,
-    "flying": true
+    "difficulty": 0,
+    "flying": false
   },
   "simon": {
     "mode": "classic",
@@ -91,9 +98,9 @@
     "pads": 4
   },
   "billiard": {
-    "variant": "8ball",
-    "view": "2d",
-    "difficulty": 1
+    "variant": "practice",
+    "view": "3d",
+    "difficulty": 0
   },
   "blockjump": {
     "view": "third",
@@ -103,20 +110,20 @@
     "textures": "high"
   },
   "minigolf": {
-    "course": "pro",
+    "course": "classic",
     "tour": 1,
-    "guide": false,
-    "autoaim": false,
-    "pickup": false,
+    "guide": true,
+    "autoaim": true,
+    "pickup": true,
     "ugc_map": "",
     "grid": true
   },
   "pinball": {
     "table": "classic",
-    "balls": 3
+    "balls": 5
   },
   "bowling": {
-    "difficulty": "easy",
+    "difficulty": "pro",
     "guide": false
   },
   "replay": {
@@ -124,45 +131,109 @@
   },
   "tetris": {
     "das": 170,
-    "arr": 50,
-    "ghost": true,
-    "solo": "marathon",
+    "arr": 35,
+    "ghost": false,
+    "solo": "ultra",
     "ai_level": 1,
-    "start_level": 1
+    "start_level": 2
   },
   "g2048": {
-    "size": 4,
-    "mode": "classic",
-    "undo": "limited"
+    "size": 8,
+    "mode": "time",
+    "undo": "unlimited"
   },
   "wordle": {
-    "length": 5,
+    "length": 4,
     "hard": false,
-    "colorblind": false
+    "colorblind": true
   },
   "crossy": {
     "shadows": true,
-    "daynight": true
+    "daynight": false
   },
   "geodash": {
     "music": true,
     "auto_checkpoints": true,
-    "progress_bar": true,
+    "progress_bar": false,
     "grid": true,
-    "last_level": 0,
-    "last_tab": "extra",
-    "last_cat": "ship"
+    "last_level": 1,
+    "last_tab": "play",
+    "last_cat": "speed"
   },
   "battleship": {
     "difficulty": 1,
-    "touch": true,
+    "touch": false,
     "salvo": false,
     "extra_shot": false
   },
   "casino": {
-    "roulette_chip": 5,
+    "roulette_chip": 25,
     "line_bet": 1,
-    "turbo": false
+    "turbo": true
+  },
+  "lamacrossing": {
+    "world": "ice",
+    "difficulty": "hard",
+    "bet": 200
+  },
+  "lamamines": {
+    "grid": 5,
+    "mines": 13,
+    "bet": 500,
+    "turbo": false,
+    "auto_rounds": 10,
+    "auto_win": 0,
+    "auto_loss": 0
+  },
+  "lamaplinko": {
+    "rows": 15,
+    "risk": "high",
+    "bet": 1000,
+    "turbo": true,
+    "auto_balls": 25,
+    "auto_win": 0,
+    "auto_loss": 0
+  },
+  "lamacrash": {
+    "bet1": 10,
+    "bet2": 10,
+    "two": true,
+    "auto1": true,
+    "target1": 600,
+    "auto2": true,
+    "target2": 1500,
+    "turbo": false,
+    "music": true,
+    "auto_rounds": 25,
+    "auto_win": 0,
+    "auto_loss": 0
+  },
+  "airhockey": {
+    "difficulty": 2,
+    "goals": 7,
+    "powerups": true
+  },
+  "asteroids": {
+    "difficulty": 2,
+    "ufos": true,
+    "powerups": true
+  },
+  "pacman": {
+    "difficulty": 2
+  },
+  "flappy": {
+    "difficulty": 2
+  },
+  "doodle": {
+    "difficulty": 1
+  },
+  "minesweeper": {
+    "preset": "advanced",
+    "qmarks": false,
+    "best": {}
+  },
+  "favorites": {
+    "top": false
   },
   "controls": {
     "p1": {

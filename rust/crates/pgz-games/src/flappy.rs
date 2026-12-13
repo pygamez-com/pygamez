@@ -67,17 +67,58 @@ fn skin_c3(sk: Skin, key: &str, fallback: C3) -> C3 {
     sk.rgb(key).map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(fallback)
 }
 
+/// `_dk(col, pct)` - Farbe auf pct Prozent abgedunkelt.
+fn dk(c: C3, pct: i32) -> C3 {
+    (c.0 * pct / 100, c.1 * pct / 100, c.2 * pct / 100)
+}
+
+/// `_lt(col, pct)` - Farbe um pct Prozent Richtung Weiss aufgehellt.
+fn lt(c: C3, pct: i32) -> C3 {
+    (c.0 + (255 - c.0) * pct / 100, c.1 + (255 - c.1) * pct / 100, c.2 + (255 - c.2) * pct / 100)
+}
+
 /// `draw_bird(surf, cx, cy, r, wing, sk)` - der Vogel (Radius r,
-/// Fluegelversatz wing) im Skin sk mittig auf (cx, cy). "classic" ist der
-/// bisherige Vogel; Muster "stripes" (Streifenfarbe "alt") und "shine",
-/// Zubehoer bow/shades/crown. Ohne Skin der bisherige gelbe Vogel.
+/// Fluegelversatz wing) im Skin sk mittig auf (cx, cy): Umriss, drei
+/// Schwanzfedern, Bauch, Fluegel mit Federlinien, Auge mit Glanzpunkt und
+/// zweiteiliger Schnabel. Muster "stripes"/"shine"/"flame"/"bolts", Zubehoer
+/// bow/shades/crown/tufts/crest/antenna/tophat.
 fn draw_bird(surf: &mut Surface, cx: f64, cy: f64, r: f64, wing: f64, sk: Skin) {
     let body = skin_c3(sk, "body", (250, 205, 60));
     let tail = skin_c3(sk, "tail", (235, 180, 50));
-    draw::polygon(surf, tail, &[(cx - r, cy), (cx - r * 1.5, cy - r * 0.5), (cx - r * 1.5, cy + r * 0.5)], 0);
-    draw::ellipse(surf, body, (cx - r, cy - r * 0.85, r * 2.0, r * 1.7), 0);
-    draw::ellipse(surf, skin_c3(sk, "belly", (255, 240, 200)), (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9), 0);
+    let belly = skin_c3(sk, "belly", (255, 240, 200));
+    let wcol = skin_c3(sk, "wing", (230, 180, 60));
+    let beak = skin_c3(sk, "beak", (250, 150, 40));
     let pat = sk.text("pat", "plain");
+    let acc = sk.text("acc", "none");
+    let out = dk(body, 55);
+    let lw = 1.max((r * 0.09) as i32);
+    let big = r >= 8.0;
+    if pat == "flame" {
+        let alt = if sk.has("alt") { skin_c3(sk, "alt", (255, 240, 150)) } else { (255, 240, 150) };
+        for (i, dy) in [-0.45, 0.0, 0.45].into_iter().enumerate() {
+            let ln = if i == 1 { 1.75 } else { 1.55 };
+            let pts = [
+                (cx - r * 0.8, cy + dy * r * 0.5 - r * 0.25),
+                (cx - r * ln, cy + dy * r - r * 0.05),
+                (cx - r * 1.1, cy + dy * r * 0.6),
+                (cx - r * ln + r * 0.1, cy + dy * r + r * 0.25),
+                (cx - r * 0.8, cy + dy * r * 0.5 + r * 0.25),
+            ];
+            draw::polygon(surf, tail, &pts, 0);
+            let pts2 = [(cx - r * 0.85, cy + dy * r * 0.5 - r * 0.1), (cx - r * (ln - 0.3), cy + dy * r * 0.85), (cx - r * 0.85, cy + dy * r * 0.5 + r * 0.12)];
+            draw::polygon(surf, alt, &pts2, 0);
+        }
+    } else {
+        for (i, dy) in [-0.42, 0.42, 0.0].into_iter().enumerate() {
+            let pts = [(cx - r * 0.8, cy + dy * r * 0.35), (cx - r * 1.55, cy + dy * r - r * 0.2), (cx - r * 1.62, cy + dy * r + r * 0.14)];
+            draw::polygon(surf, if i < 2 { tail } else { lt(tail, 15) }, &pts, 0);
+            if big {
+                draw::polygon(surf, dk(tail, 60), &pts, 1);
+            }
+        }
+    }
+    draw::ellipse(surf, body, (cx - r, cy - r * 0.85, r * 2.0, r * 1.7), 0);
+    draw::ellipse(surf, belly, (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9), 0);
     if pat == "stripes" {
         let alt = if sk.has("alt") { skin_c3(sk, "alt", tail) } else { tail };
         let w = 2.max((r * 0.22) as i32);
@@ -85,27 +126,63 @@ fn draw_bird(surf: &mut Surface, cx: f64, cy: f64, r: f64, wing: f64, sk: Skin) 
             let h = r * 0.85 * 0f64.max(1.0 - dx * dx).sqrt();
             draw::rect(surf, alt, ((cx + dx * r - w as f64 / 2.0) as i32, (cy - h) as i32, w, (2.0 * h) as i32), 0);
         }
+    } else if pat == "bolts" {
+        draw::arc(surf, dk(body, 75), (cx - r * 0.75, cy - r * 0.7, r * 1.3, r * 1.3), 1.9, 3.6, 1);
+        for (fx, fy) in [(-0.62, -0.38), (-0.25, -0.66), (-0.7, 0.2), (0.3, 0.58)] {
+            let (px, py_) = ((cx + fx * r) as i32, (cy + fy * r) as i32);
+            draw::circle(surf, dk(body, 60), (px, py_), 1.max((r * 0.08) as i32), 0);
+            if r >= 10.0 {
+                draw::circle(surf, lt(body, 60), (px - 1, py_ - 1), 1, 0);
+            }
+        }
     }
-    draw::ellipse(surf, skin_c3(sk, "wing", (230, 180, 60)), (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6), 0);
-    draw::circle(surf, rgb(255, 255, 255), ((cx + r * 0.45) as i32, (cy - r * 0.32) as i32), (r * 0.32) as i32, 0);
-    draw::circle(surf, rgb(25, 25, 35), ((cx + r * 0.55) as i32, (cy - r * 0.32) as i32), (r * 0.15) as i32, 0);
-    draw::polygon(
-        surf,
-        skin_c3(sk, "beak", (250, 150, 40)),
-        &[(cx + r * 0.75, cy - r * 0.1), (cx + r * 1.35, cy), (cx + r * 0.75, cy + r * 0.25)],
-        0,
-    );
+    draw::ellipse(surf, out, (cx - r, cy - r * 0.85, r * 2.0, r * 1.7), lw);
+    let wr = (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6);
+    draw::ellipse(surf, wcol, wr, 0);
+    if big {
+        draw::ellipse(surf, dk(wcol, 80), wr, 1);
+        for fx in [0.3, 0.55] {
+            let x = wr.0 + wr.2 * fx;
+            draw::line(surf, dk(wcol, 84), (x as i32, (wr.1 + wr.3 * 0.45) as i32), ((x - r * 0.08) as i32, (wr.1 + wr.3 * 0.85) as i32), 1);
+        }
+    }
+    let (ex, ey) = (cx + r * 0.45, cy - r * 0.32);
+    if acc == "tufts" {
+        draw::circle(surf, lt(belly, 30), (ex as i32, ey as i32), (r * 0.42) as i32, 0);
+        draw::circle(surf, dk(body, 70), (ex as i32, ey as i32), (r * 0.42) as i32, 1.max((r * 0.06) as i32));
+    }
+    draw::circle(surf, rgb(255, 255, 255), (ex as i32, ey as i32), (r * 0.32) as i32, 0);
+    if big {
+        draw::circle(surf, dk(body, 50), (ex as i32, ey as i32), (r * 0.32) as i32, 1);
+    }
+    draw::circle(surf, rgb(25, 25, 35), ((cx + r * 0.55) as i32, ey as i32), (r * 0.15) as i32, 0);
+    if big {
+        draw::circle(surf, rgb(255, 255, 255), ((cx + r * 0.6) as i32, (ey - r * 0.06) as i32), 1.max((r * 0.05) as i32), 0);
+    }
+    draw::polygon(surf, beak, &[(cx + r * 0.75, cy - r * 0.12), (cx + r * 1.38, cy + r * 0.02), (cx + r * 0.75, cy + r * 0.08)], 0);
+    draw::polygon(surf, dk(beak, 78), &[(cx + r * 0.75, cy + r * 0.08), (cx + r * 1.25, cy + r * 0.06), (cx + r * 0.75, cy + r * 0.27)], 0);
+    if big {
+        draw::line(surf, dk(beak, 55), ((cx + r * 0.78) as i32, (cy + r * 0.08) as i32), ((cx + r * 1.3) as i32, (cy + r * 0.04) as i32), 1);
+    }
     if pat == "shine" {
         draw::ellipse(surf, rgb(255, 255, 255), (cx - r * 0.7, cy - r * 0.7, r * 0.55, r * 0.26), 0);
         let (sx, sy, k) = (cx - r * 1.05, cy - r * 0.95, 2.max((r * 0.22) as i32) as f64);
         draw::line(surf, rgb(255, 250, 220), (sx - k, sy), (sx + k, sy), 2);
         draw::line(surf, rgb(255, 250, 220), (sx, sy - k), (sx, sy + k), 2);
+    } else if big {
+        draw::ellipse(surf, lt(body, 45), (cx - r * 0.6, cy - r * 0.68, r * 0.45, r * 0.2), 0);
     }
-    match sk.text("acc", "none") {
+    match acc {
         "bow" => {
             let (bx, by, k) = (cx + r * 0.1, cy - r * 0.8, r * 0.3);
-            draw::polygon(surf, rgb(255, 70, 150), &[(bx, by), (bx - k, by - k * 0.7), (bx - k, by + k * 0.7)], 0);
-            draw::polygon(surf, rgb(255, 70, 150), &[(bx, by), (bx + k, by - k * 0.7), (bx + k, by + k * 0.7)], 0);
+            let l = [(bx, by), (bx - k, by - k * 0.7), (bx - k, by + k * 0.7)];
+            let rr = [(bx, by), (bx + k, by - k * 0.7), (bx + k, by + k * 0.7)];
+            draw::polygon(surf, rgb(255, 70, 150), &l, 0);
+            draw::polygon(surf, rgb(255, 70, 150), &rr, 0);
+            if big {
+                draw::polygon(surf, rgb(190, 40, 110), &l, 1);
+                draw::polygon(surf, rgb(190, 40, 110), &rr, 1);
+            }
             draw::circle(surf, rgb(255, 190, 220), (bx as i32, by as i32), 1.max((r * 0.12) as i32), 0);
         }
         "shades" => {
@@ -127,6 +204,42 @@ fn draw_bird(surf: &mut Surface, cx: f64, cy: f64, r: f64, wing: f64, sk: Skin) 
             ];
             draw::polygon(surf, rgb(255, 214, 70), &pts, 0);
             draw::polygon(surf, rgb(170, 120, 20), &pts, 1.max(u as i32));
+            if big {
+                for (gx, gc) in [(-2.0, (80, 160, 255)), (0.0, (240, 60, 80)), (2.0, (80, 220, 120))] {
+                    draw::circle(surf, gc, ((bx + gx * u) as i32, (by - 1.2 * u) as i32), 1.max((u * 0.8) as i32), 0);
+                }
+            }
+        }
+        "tufts" => {
+            for k in [0.0, 0.55] {
+                let bx = cx + r * (0.05 + k);
+                let pts = [(bx - r * 0.2, cy - r * 0.72), (bx - r * 0.02 + r * k * 0.3, cy - r * 1.22), (bx + r * 0.18, cy - r * 0.78)];
+                draw::polygon(surf, tail, &pts, 0);
+                draw::polygon(surf, dk(tail, 60), &pts, 1);
+            }
+        }
+        "crest" => {
+            let alt = if sk.has("alt") { skin_c3(sk, "alt", (255, 240, 150)) } else { (255, 240, 150) };
+            for (i, (fx, h)) in [(-0.1, 0.5), (0.12, 0.62), (0.34, 0.45)].into_iter().enumerate() {
+                let bx = cx + r * fx;
+                let pts = [(bx - r * 0.1, cy - r * 0.76), (bx + r * 0.02, cy - r * (0.76 + h)), (bx + r * 0.14, cy - r * 0.76)];
+                draw::polygon(surf, if i != 1 { tail } else { alt }, &pts, 0);
+            }
+        }
+        "antenna" => {
+            let (bx, by) = (cx + r * 0.1, cy - r * 0.84);
+            draw::line(surf, dk(body, 55), (bx as i32, by as i32), ((bx + r * 0.12) as i32, (by - r * 0.45) as i32), 1.max((r * 0.08) as i32));
+            draw::circle(surf, rgb(240, 60, 60), ((bx + r * 0.12) as i32, (by - r * 0.5) as i32), 2.max((r * 0.13) as i32), 0);
+            draw::circle(surf, rgb(255, 190, 190), ((bx + r * 0.1) as i32, (by - r * 0.53) as i32), 1.max((r * 0.05) as i32), 0);
+        }
+        "tophat" => {
+            let (bx, by) = (cx + r * 0.08, cy - r * 0.74);
+            draw::rect(surf, rgb(30, 30, 36), (bx - r * 0.45, by - r * 0.1, r * 0.9, r * 0.14), 0);
+            draw::rect(surf, rgb(30, 30, 36), (bx - r * 0.28, by - r * 0.62, r * 0.56, r * 0.55), 0);
+            draw::rect(surf, rgb(200, 40, 50), (bx - r * 0.28, by - r * 0.24, r * 0.56, r * 0.1), 0);
+            if big {
+                draw::line(surf, rgb(80, 80, 92), ((bx - r * 0.2) as i32, (by - r * 0.58) as i32), ((bx - r * 0.2) as i32, (by - r * 0.3) as i32), 1);
+            }
         }
         _ => {}
     }

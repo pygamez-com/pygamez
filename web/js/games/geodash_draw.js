@@ -28,6 +28,8 @@
   const COL_P2 = [58, 214, 242];
   const DIFF_COLORS = [[90, 200, 255], [110, 230, 90], [255, 200, 60], [255, 120, 60], [255, 70, 150], [220, 40, 50]];
   const DARK = [14, 14, 24];
+  // Skin "rainbow" (fx): Regenbogen-Streifen im Würfelrand
+  const SKIN_RAINBOW = [[255, 80, 80], [255, 160, 60], [255, 230, 70], [110, 220, 90], [70, 190, 240], [150, 110, 240]];
 
   function mix(c1, c2, f) {
     f = Math.max(0, Math.min(1, f));
@@ -102,6 +104,7 @@
       this.p1 = COL_P1;
       this.p2 = COL_P2;
       this.face = "lama";
+      this.fx = "";
       this.skinKey = null;
     }
 
@@ -112,6 +115,7 @@
       this.p1 = params.p1;
       this.p2 = params.p2;
       this.face = params.face || "lama";
+      this.fx = params.fx || "";
     }
 
     resize(w, h, ts) {
@@ -475,36 +479,94 @@
     }
 
     cubeFace(ctx, cx, cy, size) {
+      const fl = Math.floor;
       const lw = Math.max(1, Math.trunc(size / 14));
       const r = [cx - size / 2, cy - size / 2, size, size];
-      draw.rect(ctx, this.p1, r);
+      const p1 = this.p1, p2 = this.p2;
+      const big = size >= 16;
+      const b = Math.max(1, fl(size / 12));
+      const lt = mix(p1, [255, 255, 255], 0.35), dk = mix(p1, [0, 0, 0], 0.3);
+      if (this.fx === "rainbow") {
+        for (let k = 0; k < 6; k++) {
+          const y0 = r[1] + (r[3] * k) / 6, y1 = r[1] + (r[3] * (k + 1)) / 6;
+          draw.rect(ctx, SKIN_RAINBOW[k], [r[0], y0, r[2], y1 - y0 + 0.5]);
+        }
+      } else {
+        draw.rect(ctx, p1, r);
+        if (big) {
+          // Verlaufsrand: hell oben/links, dunkel unten/rechts
+          draw.rect(ctx, lt, [r[0], r[1], r[2], b]);
+          draw.rect(ctx, lt, [r[0], r[1], b, r[3]]);
+          draw.rect(ctx, dk, [r[0], r[1] + r[3] - b, r[2], b]);
+          draw.rect(ctx, dk, [r[0] + r[2] - b, r[1] + b, b, r[3] - b]);
+        }
+      }
       const inner = [r[0] + size / 6, r[1] + size / 6, size - size / 3, size - size / 3];
-      draw.rect(ctx, this.p2, inner);
+      if (big && this.fx !== "rainbow") {
+        // eingelassener Innenrahmen: Schatten oben/links, Licht unten/rechts
+        const fr = [inner[0] - b, inner[1] - b, inner[2] + 2 * b, inner[3] + 2 * b];
+        draw.rect(ctx, lt, fr);
+        draw.rect(ctx, dk, [fr[0], fr[1], fr[2] - b, fr[3] - b]);
+      }
+      draw.rect(ctx, p2, inner);
+      if (big) draw.rect(ctx, mix(p2, [0, 0, 0], 0.12), [inner[0], inner[1] + inner[3] / 2, inner[2], inner[3] / 2]);
       draw.rect(ctx, DARK, inner, lw);
       const eye = Math.max(2, size / 7);
       const ex1 = inner[0] + inner[2] / 4, ex2 = inner[0] + inner[2] - inner[2] / 4;
       const ey = inner[1] + inner[3] / 3;
       const mouthY = inner[1] + inner[3] - inner[3] / 3;
       const face = this.face;
+      const gl = [255, 255, 255];
       if (face === "visor") {
         // Visier: dunkler Balken mit leuchtendem Schlitz
         const vh = Math.max(3, inner[3] / 3);
         draw.rect(ctx, DARK, [inner[0] + lw, ey - vh / 2, inner[2] - 2 * lw, vh]);
         draw.rect(ctx, this.p1, [inner[0] + inner[2] / 6, ey - Math.max(1, vh / 6), inner[2] - 2 * (inner[2] / 6), Math.max(1, vh / 3)]);
+        if (big) draw.rect(ctx, gl, [inner[0] + inner[2] / 6, ey - Math.max(1, vh / 6), Math.max(1, inner[2] / 8), 1]);
       } else if (face === "star") {
         // Rauten-Augen
         for (const ex of [ex1, ex2]) {
           draw.polygon(ctx, DARK, [[ex, ey - eye], [ex + eye / 2 + 1, ey], [ex, ey + eye], [ex - eye / 2 - 1, ey]]);
+          if (eye >= 4) draw.rect(ctx, gl, [ex - 1, ey - eye / 2, 1, Math.max(1, eye / 3)]);
         }
+      } else if (face === "robot") {
+        // LED-Augen in dunklem Rahmen
+        for (const ex of [ex1, ex2]) {
+          draw.rect(ctx, DARK, [ex - eye / 2, ey - eye / 2, eye, eye]);
+          draw.rect(ctx, [255, 70, 60], [ex - eye / 4, ey - eye / 4, Math.max(1, eye / 2), Math.max(1, eye / 2)]);
+        }
+      } else if (face === "cat") {
+        // Schlitz-Pupillen
+        for (const ex of [ex1, ex2]) draw.rect(ctx, DARK, [ex - Math.max(1, eye / 4), ey - eye / 2 - 1, Math.max(1, eye / 2), eye + 2]);
       } else {
         draw.rect(ctx, DARK, [ex1 - eye / 2, ey - eye / 2, eye, eye]);
         draw.rect(ctx, DARK, [ex2 - eye / 2, ey - eye / 2, eye, eye]);
+        if (eye >= 4) {
+          for (const ex of [ex1, ex2]) draw.rect(ctx, gl, [ex - eye / 2 + 1, ey - eye / 2 + 1, Math.max(1, eye / 3), Math.max(1, eye / 3)]);
+        }
       }
       if (face === "smile") {
         // Lächeln: zwei schräge Striche zur Mitte
         const mx = inner[0] + inner[2] / 2;
         draw.line(ctx, DARK, [inner[0] + inner[2] / 4, mouthY - lw], [mx, mouthY + inner[3] / 10], Math.max(1, lw));
         draw.line(ctx, DARK, [mx, mouthY + inner[3] / 10], [inner[0] + inner[2] - inner[2] / 4, mouthY - lw], Math.max(1, lw));
+      } else if (face === "robot") {
+        // Lautsprecher-Gitter
+        const gh = Math.max(2, inner[3] / 8);
+        for (let k = 0; k < 4; k++) {
+          const x = inner[0] + inner[2] / 4 + (k * (inner[2] / 2)) / 3;
+          draw.line(ctx, DARK, [x, mouthY - gh / 2], [x, mouthY + gh / 2], 1);
+        }
+      } else if (face === "cat") {
+        // "w"-Mund und Schnurrhaare
+        const mx = inner[0] + inner[2] / 2, w = Math.max(2, inner[2] / 6), h = Math.max(1, inner[3] / 10);
+        draw.lines(ctx, DARK, false, [[mx - w, mouthY], [mx - w / 2, mouthY + h], [mx, mouthY], [mx + w / 2, mouthY + h], [mx + w, mouthY]], 1);
+        if (big) {
+          for (const dy of [-1, 2]) {
+            draw.line(ctx, DARK, [inner[0] - 1, mouthY + dy], [r[0] + b + 1, mouthY + dy * 2], 1);
+            draw.line(ctx, DARK, [inner[0] + inner[2], mouthY + dy], [r[0] + r[2] - b - 2, mouthY + dy * 2], 1);
+          }
+        }
       } else if (face !== "visor") {
         draw.rect(ctx, DARK, [inner[0] + inner[2] / 4, mouthY, inner[2] / 2, Math.max(1, lw)]);
       }
@@ -513,6 +575,18 @@
         const ear = Math.max(2, size / 6);
         draw.rect(ctx, this.p2, [r[0] + size / 8, r[1] + 2, ear, ear]);
         draw.rect(ctx, this.p2, [r[0] + size - size / 8 - ear, r[1] + 2, ear, ear]);
+      } else if (face === "cat") {
+        // spitze Katzenohren in den oberen Ecken
+        const ear = Math.max(2, size / 5), yb = r[1] + size / 6 - 1;
+        const xl = r[0] + size / 10, xr = r[0] + r[2] - 1 - size / 10;
+        draw.polygon(ctx, this.p2, [[xl, r[1] + 2], [xl, yb], [xl + ear, yb]]);
+        draw.polygon(ctx, this.p2, [[xr, r[1] + 2], [xr, yb], [xr - ear, yb]]);
+      } else if (face === "robot" && big) {
+        // Nieten in den Ecken
+        const rv = Math.max(1, fl(size / 16));
+        for (const x of [r[0] + size / 10, r[0] + r[2] - size / 10 - rv]) {
+          for (const y of [r[1] + size / 10, r[1] + r[3] - size / 10 - rv]) draw.rect(ctx, DARK, [x, y, rv, rv]);
+        }
       }
       draw.rect(ctx, DARK, r, lw + 1);
     }

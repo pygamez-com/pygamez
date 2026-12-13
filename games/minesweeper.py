@@ -78,23 +78,116 @@ def number_color(n, sk=None):
     return table.get(n, (235, 235, 235))
 
 
+_W = (255, 255, 255)
+
+
+def _cell_hash(rx, ry):
+    """Fester Zufall je Zellposition (ganzzahlig, in allen Fassungen gleich)."""
+    return (rx * 7 + ry * 13) % 97
+
+
 def draw_open_cell(s, rect, sk, boom=False):
-    """Aufgedeckte Zelle (Grund + Gitterlinie)."""
+    """Aufgedeckte Zelle (Grund + Gitterlinie, bei Gras/Sand/Stein/Holz mit
+    zwei Krümeln)."""
     sk = sk or _SKIN_FALLBACK
-    pygame.draw.rect(s, COL_BOOM if boom else tuple(sk["open"]), rect)
+    opn = COL_BOOM if boom else tuple(sk["open"])
+    pygame.draw.rect(s, opn, rect)
+    if not boom and rect.w >= 12 and sk.get("tex", "plain") in ("grass", "sand", "stone", "wood"):
+        rx, ry, c = rect.x, rect.y, rect.w
+        h = _cell_hash(rx, ry)
+        dot = ui.mix(opn, tuple(sk["line"]), 0.6)
+        for i in range(2):
+            pygame.draw.rect(s, dot, (rx + 3 + (h * 7 + i * 13) % max(1, c - 6),
+                                      ry + 3 + (h * 11 + i * 19) % max(1, c - 6), 1, 1))
     pygame.draw.rect(s, tuple(sk["line"]), rect, 1)
 
 
+def _closed_texture(s, rx, ry, c, base, bl, bd, tex):
+    """Oberfläche einer verdeckten Zelle je Skin-Textur."""
+    h = _cell_hash(rx, ry)
+    if tex == "soft":
+        pygame.draw.rect(s, ui.mix(base, bl, 0.12), (rx + 2, ry + 2, c - 4, (c - 4) // 2))
+    elif tex == "grass":
+        for i in range(3):
+            px = rx + 4 + (h * 5 + i * 11) % max(1, c - 8)
+            py_ = ry + c // 2 + 2 + (h * 3 + i * 7) % max(1, c // 2 - 5)
+            col = ui.mix(base, bl, 0.55) if i % 2 == 0 else ui.mix(base, bd, 0.4)
+            for ex, ey in ((px - 2, py_ - 3), (px, py_ - 4), (px + 2, py_ - 3)):
+                pygame.draw.line(s, col, (px, py_), (ex, ey), 1)
+    elif tex == "ice":
+        pygame.draw.line(s, ui.mix(base, _W, 0.45), (rx + 3, ry + c * 3 // 5), (rx + c * 3 // 5, ry + 3),
+                         2 if c >= 16 else 1)
+        pygame.draw.line(s, ui.mix(base, _W, 0.3), (rx + c // 3, ry + c - 4), (rx + c - 4, ry + c // 3), 1)
+        k, sx, sy = max(1, c // 10), rx + c * 3 // 4, ry + c // 4
+        pygame.draw.line(s, ui.mix(base, _W, 0.7), (sx - k, sy), (sx + k, sy), 1)
+        pygame.draw.line(s, ui.mix(base, _W, 0.7), (sx, sy - k), (sx, sy + k), 1)
+    elif tex in ("sand", "stone"):
+        d = 2 if c >= 24 else 1
+        f = 0.45 if tex == "sand" else 0.35
+        for i in range(5 if tex == "sand" else 4):
+            col = ui.mix(base, bd, f) if i % 2 == 0 else ui.mix(base, bl, f + 0.05)
+            pygame.draw.rect(s, col, (rx + 3 + (h * 5 + i * 11) % max(1, c - 6),
+                                      ry + 3 + (h * 3 + i * 17) % max(1, c - 6), d, d))
+        if tex == "stone" and c >= 16 and h % 3 == 0:
+            pygame.draw.lines(s, ui.mix(base, bd, 0.6), False,
+                              [(rx + c * 2 // 3, ry + 2), (rx + c // 2, ry + c // 3), (rx + c * 3 // 5, ry + c // 2)], 1)
+    elif tex == "lava":
+        if h % 2 == 0:
+            pts = [(rx + c // 5, ry + c // 3), (rx + c // 2, ry + c // 2), (rx + c * 2 // 5, ry + c * 3 // 4)]
+        else:
+            pts = [(rx + c * 3 // 4, ry + c // 4), (rx + c // 2, ry + c // 2), (rx + c * 3 // 5, ry + c * 4 // 5)]
+        pygame.draw.lines(s, ui.mix(base, (255, 120, 40), 0.45), False, pts, 2)
+        if c >= 16:
+            pygame.draw.lines(s, (255, 190, 90), False, pts, 1)
+    elif tex == "neon":
+        q = c // 5
+        pygame.draw.rect(s, ui.mix(base, bl, 0.35), (rx + q, ry + q, c - 2 * q, c - 2 * q), 1)
+    elif tex in ("wood", "wave"):
+        col = ui.mix(base, bd, 0.35) if tex == "wood" else ui.mix(base, bl, 0.5)
+        for k in (1, 2):
+            y0 = ry + c * k / 3.0
+            if tex == "wood":
+                pts = [(rx + 2 + i, y0 + math.sin((rx + i) * 0.25 + k * 2.1) * c * 0.06) for i in range(0, c - 3, 2)]
+            else:
+                pts = [(rx + 2 + i, y0 + math.sin(i * 0.5 + k) * c * 0.05) for i in range(0, c - 3, 2)]
+            if len(pts) > 1:
+                pygame.draw.lines(s, col, False, pts, 1)
+    elif tex == "candy":
+        w = max(2, c // 7)
+        col = ui.mix(base, _W, 0.4)
+        pygame.draw.line(s, col, (rx + 2, ry + c * 2 // 3), (rx + c * 2 // 3, ry + 2), w)
+        pygame.draw.line(s, col, (rx + c // 3, ry + c - 3), (rx + c - 3, ry + c // 3), w)
+    elif tex == "stars":
+        col = ui.mix(base, _W, 0.7)
+        for i in range(3):
+            px = rx + 3 + (h * 5 + i * 11) % max(1, c - 6)
+            py_ = ry + 3 + (h * 3 + i * 17) % max(1, c - 6)
+            pygame.draw.rect(s, col, (px, py_, 1, 1))
+            if i == 0 and c >= 20:
+                pygame.draw.line(s, col, (px - 2, py_), (px + 2, py_), 1)
+                pygame.draw.line(s, col, (px, py_ - 2), (px, py_ + 2), 1)
+
+
 def draw_closed_cell(s, rect, sk, hover=False):
-    """Verdeckte Zelle mit 3D-Kanten."""
+    """Verdeckte Zelle mit 3D-Kanten und Skin-Textur ("tex": soft, retro,
+    grass, ice, sand, lava, neon, wood, candy, stars, wave, stone)."""
     sk = sk or _SKIN_FALLBACK
     rx, ry, c = rect.x, rect.y, rect.w
-    pygame.draw.rect(s, tuple(sk["hover"] if hover else sk["tile"]), rect)
+    base = tuple(sk["hover"] if hover else sk["tile"])
+    pygame.draw.rect(s, base, rect)
     bl, bd = tuple(sk["bev_l"]), tuple(sk["bev_d"])
+    tex = sk.get("tex", "plain")
+    if c >= 10:
+        _closed_texture(s, rx, ry, c, base, bl, bd, tex)
     pygame.draw.line(s, bl, (rx, ry), (rx + c - 1, ry), 2)
     pygame.draw.line(s, bl, (rx, ry), (rx, ry + c - 1), 2)
     pygame.draw.line(s, bd, (rx + 1, ry + c - 1), (rx + c - 1, ry + c - 1), 2)
     pygame.draw.line(s, bd, (rx + c - 1, ry + 1), (rx + c - 1, ry + c - 1), 2)
+    if tex == "retro" and c >= 16:
+        pygame.draw.line(s, bl, (rx + 2, ry + 2), (rx + c - 3, ry + 2), 1)
+        pygame.draw.line(s, bl, (rx + 2, ry + 2), (rx + 2, ry + c - 3), 1)
+        pygame.draw.line(s, bd, (rx + 3, ry + c - 3), (rx + c - 3, ry + c - 3), 1)
+        pygame.draw.line(s, bd, (rx + c - 3, ry + 3), (rx + c - 3, ry + c - 3), 1)
 
 
 def draw_flag(s, rect, cell):

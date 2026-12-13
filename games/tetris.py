@@ -89,10 +89,16 @@ REPLAY_KEYS = ("p", "P")
 def skin_block(surf, base, c, look):
     """Zeichnet einen Block (Zellgröße c) im Stil eines Skins auf surf.
 
-    "bevel" = bisheriger 3D-Block, "flat" = flache Kachel (auch UI v1),
-    "glass" = Glas mit Lichtkante, "pixel" = eckiger Pixel-Block.
+    "bevel" = 3D-Block mit Licht oben/links und Schatten unten/rechts,
+    "flat" = flache Kachel (auch UI v1), "glass" = Glas mit Lichtkante und
+    Spiegelstreifen, "pixel" = eckiger 8-Bit-Block; seit dem Skin-Update 2
+    außerdem "metal" (Verlauf + Nieten), "wood" (Maserung), "jelly"
+    (Fruchtgummi), "stone" (Sprenkel + Riss), "bubble" (Blasen) und "ember"
+    (glühender Kern in dunkler Kruste).
     """
     s = c - 1
+    W = (255, 255, 255)
+    K = (0, 0, 0)
     if look == "flat":
         pygame.draw.rect(surf, base, (0, 0, s, s), border_radius=max(0, c // 9))
         pygame.draw.rect(surf, tuple(int(v * 0.7) for v in base), (0, 0, s, s),
@@ -103,6 +109,8 @@ def skin_block(surf, base, c, look):
                          border_radius=rad)
         pygame.draw.rect(surf, _rgba(ui.mix(base, (255, 255, 255), 0.3), 235),
                          (1, 1, s - 2, s // 2), border_radius=rad)
+        pygame.draw.polygon(surf, _rgba(ui.mix(base, W, 0.55), 240),
+                            [(s * 6 // 10, 1), (s * 8 // 10, 1), (s * 4 // 10, s - 2), (s * 2 // 10, s - 2)])
         pygame.draw.rect(surf, _rgba(ui.mix(base, (255, 255, 255), 0.6), 255), (0, 0, s, s),
                          1, border_radius=rad)
         pygame.draw.line(surf, (255, 255, 255, 170), (rad + 1, 2), (s - rad - 2, 2))
@@ -110,22 +118,99 @@ def skin_block(surf, base, c, look):
         dark = tuple(int(v * 0.5) for v in base)
         pygame.draw.rect(surf, dark, (0, 0, s, s))
         pygame.draw.rect(surf, base, (1, 1, s - 2, s - 2))
+        lt = ui.mix(base, W, 0.25)
+        pygame.draw.line(surf, lt, (2, 1), (s - 3, 1))
+        pygame.draw.line(surf, lt, (1, 2), (1, s - 3))
         q = max(2, c // 4)
         pygame.draw.rect(surf, ui.mix(base, (255, 255, 255), 0.45), (2, 2, q, q))
         pygame.draw.rect(surf, ui.mix(base, (0, 0, 0), 0.25), (s - 1 - q, s - 1 - q, q - 1, q - 1))
+        if c >= 12:
+            pygame.draw.rect(surf, ui.mix(base, K, 0.15), (s // 2 - 1, s // 2 - 1, 2, 2))
+    elif look == "metal":
+        rad = max(1, c // 10)
+        top, bot = ui.mix(base, W, 0.35), ui.mix(base, K, 0.3)
+        for y in range(s):
+            pygame.draw.line(surf, ui.mix(top, bot, y / max(1, s - 1)), (0, y), (s - 1, y))
+        pygame.draw.rect(surf, ui.mix(base, K, 0.45), (0, 0, s, s), 1, border_radius=rad)
+        pygame.draw.line(surf, ui.mix(base, W, 0.6), (1, 1), (s - 2, 1))
+        r = max(1, c // 12)
+        e = max(3, c // 5)
+        for x, y in ((e, e), (s - 1 - e, e), (e, s - 1 - e), (s - 1 - e, s - 1 - e)):
+            pygame.draw.circle(surf, ui.mix(base, K, 0.4), (x, y), r)
+            pygame.draw.rect(surf, ui.mix(base, W, 0.7), (x - 1, y - 1, 1, 1))
+    elif look == "wood":
+        dark = ui.mix(base, (60, 35, 20), 0.35)
+        pygame.draw.rect(surf, base, (0, 0, s, s), border_radius=max(1, c // 9))
+        ph = (base[0] * 3 + base[1]) % 10 * 0.6
+        for k in (1, 2, 3):
+            y0 = s * k / 4.0
+            pts = [(x, y0 + math.sin(x * 0.3 + k * 1.9 + ph) * c * 0.05) for x in range(0, s + 2, 2)]
+            pygame.draw.lines(surf, dark, False, pts, 1)
+        if c >= 14:
+            pygame.draw.ellipse(surf, dark, (s * 6 // 10, s * 3 // 10, max(3, c // 5), max(2, c // 7)), 1)
+        pygame.draw.rect(surf, ui.mix(base, K, 0.4), (0, 0, s, s), 1, border_radius=max(1, c // 9))
+        pygame.draw.line(surf, ui.mix(base, W, 0.3), (2, 1), (s - 3, 1))
+    elif look == "jelly":
+        rad = max(2, c // 3)
+        pygame.draw.rect(surf, ui.mix(base, K, 0.25), (0, 0, s, s), border_radius=rad)
+        pygame.draw.rect(surf, base, (0, 0, s, s - max(1, c // 8)), border_radius=rad)
+        pygame.draw.ellipse(surf, ui.mix(base, W, 0.55), (s // 5, max(1, c // 10), s * 3 // 5, max(2, s // 3)))
+        pygame.draw.circle(surf, W, (s // 4 + 1, s // 4 + 1), max(1, c // 12))
+    elif look == "stone":
+        g = ui.mix(base, (128, 128, 128), 0.45)
+        pygame.draw.rect(surf, ui.mix(g, K, 0.45), (0, 0, s, s), border_radius=max(1, c // 12))
+        pygame.draw.rect(surf, g, (1, 1, s - 2, s - 2))
+        lt = ui.mix(g, W, 0.35)
+        pygame.draw.line(surf, lt, (1, 1), (s - 2, 1))
+        pygame.draw.line(surf, lt, (1, 1), (1, s - 2))
+        span = max(1, s - 4)
+        d = max(1, c // 12)
+        for i in range(5):
+            x = 2 + (i * 7 + base[0]) % span
+            y = 2 + (i * 11 + base[1]) % span
+            pygame.draw.rect(surf, ui.mix(g, K, 0.3) if i % 2 else ui.mix(g, W, 0.3), (x, y, d, d))
+        if c >= 14:
+            pygame.draw.lines(surf, ui.mix(g, K, 0.5), False,
+                              [(s * 2 // 3, 1), (s // 2, s // 3), (s * 3 // 5, s // 2)], 1)
+    elif look == "bubble":
+        rad = max(2, c // 4)
+        pygame.draw.rect(surf, ui.mix(base, (0, 30, 60), 0.35), (0, 0, s, s), border_radius=rad)
+        pygame.draw.rect(surf, base, (1, 1, s - 2, s - 2), border_radius=rad)
+        pygame.draw.rect(surf, ui.mix(base, W, 0.2), (2, 2, s - 4, max(1, s // 3)), border_radius=rad)
+        pygame.draw.circle(surf, ui.mix(base, W, 0.7), (s * 7 // 10, s * 13 // 20), max(2, c // 6), 1)
+        pygame.draw.circle(surf, ui.mix(base, W, 0.75), (s * 3 // 10, s * 3 // 10), max(1, c // 8))
+        pygame.draw.circle(surf, ui.mix(base, W, 0.6), (s * 62 // 100, s * 28 // 100), 1)
+    elif look == "ember":
+        crust = ui.mix(base, (30, 10, 5), 0.7)
+        bev = max(2, c // 6)
+        pygame.draw.rect(surf, crust, (0, 0, s, s), border_radius=max(1, c // 10))
+        inner = pygame.Rect(bev, bev, s - 2 * bev, s - 2 * bev)
+        r2 = max(1, c // 8)
+        pygame.draw.rect(surf, base, inner, border_radius=r2)
+        pygame.draw.rect(surf, ui.mix(base, (255, 255, 200), 0.5), inner.inflate(-2 * r2, -2 * r2),
+                         border_radius=r2)
+        for a, b in (((s // 4, 0), (s // 3, bev)), ((s - 1, s // 2), (s - bev, s // 2 + 1)),
+                     ((s // 2, s - 1), (s // 2 - 1, s - bev)), ((0, s * 2 // 3), (bev, s * 2 // 3 - 1))):
+            pygame.draw.line(surf, base, a, b, 1)
     else:
         bev = max(2, c // 6)
         light = ui.mix(base, (255, 255, 255), 0.42)
+        side = ui.mix(base, W, 0.2)
         dark = tuple(int(v * 0.58) for v in base)
+        darker = tuple(int(v * 0.45) for v in base)
         face = ui.mix(base, (255, 255, 255), 0.06)
         pygame.draw.rect(surf, dark, (0, 0, s, s), border_radius=max(1, c // 10))
-        pygame.draw.polygon(surf, light, [(0, 0), (s - 1, 0), (s - bev, bev),
-                                          (bev, bev), (bev, s - bev), (0, s - 1)])
+        pygame.draw.polygon(surf, darker, [(0, s - 1), (bev, s - bev), (s - bev, s - bev), (s - 1, s - 1)])
+        pygame.draw.polygon(surf, side, [(0, 0), (bev, bev), (bev, s - bev), (0, s - 1)])
+        pygame.draw.polygon(surf, light, [(0, 0), (s - 1, 0), (s - bev, bev), (bev, bev)])
         pygame.draw.rect(surf, face, (bev, bev, s - 2 * bev, s - 2 * bev))
         hl = pygame.Surface((max(1, (s - 2 * bev) // 2), max(1, bev // 2 + 1)),
                             pygame.SRCALPHA)
         hl.fill((255, 255, 255, 80))
         surf.blit(hl, (bev + 1, bev + 1))
+        if c >= 14:
+            d = max(1, c // 10)
+            pygame.draw.rect(surf, ui.mix(base, W, 0.75), (bev + 1, bev + 1, d, d))
 
 
 # Shop-Vorschau: ein kleiner Stapel (Art, Spalte, Zeile) im 6x3-Raster.

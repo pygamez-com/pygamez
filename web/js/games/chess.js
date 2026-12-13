@@ -66,6 +66,53 @@
   // Skin-Shop (skins.py "chess"): Brett- und Figurenfarben.
   const SKIN_FALLBACK = { light: COL_LIGHT, dark: COL_DARK, plate: COL_PLATE, coord: COL_COORD, white: COL_WHITE, black: COL_BLACK };
 
+  const W = [255, 255, 255];
+
+  /** Ein Brettfeld mit der Textur des Skins - wie chess_draw.draw_square. */
+  function drawSquare(g, x, y, c, light, sk, dr, dc) {
+    const fl = Math.floor;
+    const col = light ? sk.light : sk.dark;
+    draw.rect(g, col, [x, y, c, c]);
+    const tex = sk.tex || "plain";
+    if (c < 12) return;
+    if (tex === "wood") {
+      const gc = ui.mix(col, [60, 35, 20], 0.16);
+      const ph = (dr * 3 + dc * 7) % 10;
+      for (const k of [1, 2]) {
+        const y0 = y + (c * k) / 3.0;
+        const pts = [];
+        for (let i = 0; i <= c; i += 4) pts.push([x + i, y0 + Math.sin((x + i) * 0.08 + k * 1.3 + ph) * c * 0.04]);
+        draw.lines(g, gc, false, pts, 1);
+      }
+    } else if (tex === "marble") {
+      if ((dr * 5 + dc * 3) % 3 !== 2) {
+        const vc = ui.mix(col, light ? [110, 110, 120] : W, 0.2);
+        const f = 0.3 + 0.1 * ((dr + dc) % 3);
+        draw.lines(g, vc, false, [[x, y + c * f], [x + c * 0.35, y + c * 0.45], [x + c * 0.6, y + c * 0.35], [x + c - 1, y + c * 0.6]], 1);
+      }
+    } else if (tex === "frost") {
+      draw.line(g, ui.mix(col, W, 0.35), [x + 3, y + fl((c * 2) / 3)], [x + fl((c * 2) / 3), y + 3], 1);
+      if ((dr + dc * 3) % 4 === 0) {
+        const k = Math.max(1, fl(c / 12)), sx = x + fl((c * 3) / 4), sy = y + fl(c / 4);
+        draw.line(g, ui.mix(col, W, 0.6), [sx - k, sy], [sx + k, sy], 1);
+        draw.line(g, ui.mix(col, W, 0.6), [sx, sy - k], [sx, sy + k], 1);
+      }
+    } else if (tex === "gloss") {
+      draw.polygon(g, ui.mix(col, W, 0.12), [[x, y], [x + fl((c * 3) / 5), y], [x, y + fl((c * 3) / 5)]]);
+    }
+  }
+
+  /** Rahmen mit Relief (chess_draw.draw_plate). */
+  function drawPlate(g, rect, plate, rad) {
+    const [x, y, w, h] = rect;
+    draw.rect(g, plate, rect, 0, rad);
+    const lt = ui.mix(plate, W, 0.18), dk = ui.mix(plate, [0, 0, 0], 0.35);
+    draw.line(g, lt, [x + rad, y + 1], [x + w - rad - 1, y + 1], 1);
+    draw.line(g, lt, [x + 1, y + rad], [x + 1, y + h - rad - 1], 1);
+    draw.line(g, dk, [x + rad, y + h - 2], [x + w - rad - 1, y + h - 2], 1);
+    draw.line(g, dk, [x + w - 2, y + rad], [x + w - 2, y + h - rad - 1], 1);
+  }
+
   /** Figur p (Typ | Farbe << 3) als Canvas der Größe size im Skin sk (ps = Pixelfaktor) - wie chess_draw.piece_surface. */
   function pieceCanvas(p, size, sk, ps) {
     const c = ui.makeCanvas(size * ps, size * ps);
@@ -84,6 +131,14 @@
     for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) x.fillText(GLYPH_FILL[typ], cx + ox, cy + oy);
     x.fillStyle = ui.col(white ? sk.white : sk.black);
     x.fillText(GLYPH_FILL[typ], cx, cy);
+    // Glanz: helle Kopie der Füllung im oberen Drittel
+    x.save();
+    x.beginPath();
+    x.rect(0, 0, size, cy - px * 0.14);
+    x.clip();
+    x.fillStyle = ui.col(ui.mix(white ? sk.white : sk.black, W, 0.35));
+    x.fillText(GLYPH_FILL[typ], cx, cy);
+    x.restore();
     x.fillStyle = ui.col(white ? COL_OUTLINE : [118, 110, 122]);
     x.fillText(GLYPH_LINE[typ], cx, cy);
     return c;
@@ -137,9 +192,9 @@
       const c = Math.max(8, Math.trunc(Math.min(rect.w / 2.3, rect.h * 0.92)));
       const x0 = rect.centerx - c;
       const y0 = rect.centery - Math.floor(c / 2);
-      draw.rect(ctx, sk.plate, [x0 - 3, y0 - 3, 2 * c + 6, c + 6], 0, 4);
-      draw.rect(ctx, sk.light, [x0, y0, c, c]);
-      draw.rect(ctx, sk.dark, [x0 + c, y0, c, c]);
+      drawPlate(ctx, [x0 - 3, y0 - 3, 2 * c + 6, c + 6], sk.plate, 4);
+      drawSquare(ctx, x0, y0, c, true, sk, 0, 1);
+      drawSquare(ctx, x0 + c, y0, c, false, sk, 0, 2);
       const ps = Math.max(1, Math.min(3, (PG.app && PG.app.pixelScale) || 1));
       ctx.drawImage(pieceCanvas(E.KING, c, sk, ps), x0, y0, c, c);
       ctx.drawImage(pieceCanvas(8 | E.QUEEN, c, sk, ps), x0 + c, y0, c, c);
@@ -1492,14 +1547,14 @@
       const x = c.getContext("2d");
       x.scale(ps, ps);
       const rad = Math.max(6, Math.floor(this.frame / 2));
-      draw.rect(x, sk.plate, [0, 0, pw, pw], 0, rad);
+      drawPlate(x, [0, 0, pw, pw], sk.plate, rad);
       draw.rect(x, ui.mix(sk.plate, this.accent, 0.5), [0, 0, pw, pw], 1, rad);
       const f = this.frame, cell = this.cell;
       for (let dr = 0; dr < 8; dr++) {
         for (let dc = 0; dc < 8; dc++) {
           const sq = this.dispToSq(dr, dc);
           const light = ((sq >> 4) + (sq & 7)) % 2 === 1;
-          draw.rect(x, light ? sk.light : sk.dark, [f + dc * cell, f + dr * cell, cell, cell]);
+          drawSquare(x, f + dc * cell, f + dr * cell, cell, light, sk, dr, dc);
         }
       }
       draw.rect(x, ui.mix(sk.plate, [0, 0, 0], 0.4), [f - 1, f - 1, 8 * cell + 2, 8 * cell + 2], 1);

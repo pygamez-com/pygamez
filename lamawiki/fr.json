@@ -406,7 +406,7 @@
         {
           "h": "Acheter & choisir",
           "body": [
-            "Le bouton Boutique de l'écran d'avant-jeu ouvre la boutique : en haut les 8 skins avec aperçu, en bas ton solde et le bouton Acheter ou Choisir.",
+            "Le bouton Boutique de l'écran d'avant-jeu ouvre la boutique : en haut tous les skins avec aperçu, en bas ton solde et le bouton Acheter ou Choisir.",
             "- Flèches ou souris pour choisir, [Entrée] achète ou sélectionne, [Échap] revient. Un skin acheté est équipé tout de suite.",
             "- Prix : 30, 60, 100, 150, 225, 325 et 450. Le premier skin (l'ancien look) est gratuit, tout comme les quatre anciennes couleurs de T-Rex Runner."
           ]
@@ -596,7 +596,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : pommes - 1 par pomme mangée, pomme dorée 5 ; en multijoueur, chacun gagne pour soi.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour la couleur et le motif du serpent (rayures, arc-en-ciel, or), aussi en mode 3D.",
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour la couleur et le motif du serpent (rayures, arc-en-ciel, or, python, lave, galaxie, sucre d'orge), aussi en mode 3D.",
             "À deux, chacun porte son propre skin. Si le joueur 2 est invité ou porte le même skin, son serpent reçoit sa propre couleur."
           ]
         }
@@ -755,7 +755,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : briques - 1 par tranche de 10 briques détruites, brique dorée +3, chaque niveau terminé +5.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour la raquette (bois, métal, néon, laser, lave, arc-en-ciel, or)."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour la raquette (bois, métal, néon, laser, lave, arc-en-ciel, or, sucre d'orge, glace, circuit imprimé, galaxie)."
           ]
         }
       ]
@@ -849,7 +849,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : cristaux - 1 par ligne, Tetris +4, T-spin +3 ; victoire contre l'IA 5 × (niveau de l'IA + 1).",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour les couleurs des sept pièces et le style des blocs (relief, verre, pixel, plat).",
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour les couleurs des sept pièces et le style des blocs (relief, verre, pixel, plat, bonbon gélifié, pierre, océan, lave).",
             "À deux, chaque joueur affiche son propre skin ; l'invité joue avec celui par défaut."
           ]
         }
@@ -1005,7 +1005,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : plumes - 1 par tranche de 3 tuyaux franchis, chaque pièce ramassée +1, médaille en fin de partie : Bronze 2, Argent 4, Or 7, Platine 12.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour l'oiseau (couleurs, rayures, reflet, nœud, lunettes de soleil, couronne)."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour l'oiseau (couleurs, rayures, reflet, nœud, lunettes de soleil, couronne, hibou, phénix, robot, corbeau)."
           ]
         }
       ]
@@ -1134,7 +1134,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : tuiles - 1 par tranche de 250 points (annuler ne paie jamais deux fois), la première tuile 2048 d'une partie +20.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour les couleurs des tuiles jusqu'à 2048 et le plateau."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour les couleurs des tuiles jusqu'à 2048 et le plateau."
           ]
         }
       ]
@@ -1177,7 +1177,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : drapeaux - par victoire : Débutant 3, Intermédiaire 8, Expert 20.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour les cases et la couleur des chiffres (rétro, prairie, glace, lave ...)."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour les cases et la couleur des chiffres (rétro, prairie, glace, lave, sucre d'orge, espace, océan, pierre ...)."
           ]
         }
       ]
@@ -1480,7 +1480,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : anneaux - 1 par tranche de 10 touches ; +3 en fin de manche avec au moins 80 % de précision sur 20 tirs ou plus.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour le réticule (croix, point, cercle, forme en T, ouvert, anneau) et sa couleur."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour le réticule (croix, point, cercle, forme en T, ouvert, anneau, lunette, étoile, chevron, arc-en-ciel) et sa couleur."
           ]
         }
       ]
@@ -1989,7 +1989,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : os - 1 par tranche de 100 points d'une course.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour la couleur et les accessoires du dino (nœud, casquette, squelette, couronne).",
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour la couleur et les accessoires du dino (nœud, casquette, squelette, couronne, lave, ninja, astronaute, pirate).",
             "[C] sur l'écran de départ passe d'un skin à l'autre. Les quatre anciennes couleurs (gris, vert, orange, bleu) sont gratuites, et la couleur choisie avant est conservée."
           ]
         }
@@ -2038,7 +2038,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : couronnes - victoire contre l'IA 5 × (niveau + 1) ; une partie à deux rapporte 2 à chacun.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour le damier et les pions."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour le damier et les pions."
           ]
         }
       ]
@@ -2176,7 +2176,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : pions - victoire contre l'IA 5 × (niveau + 1), nulle contre l'IA après au moins 30 demi-coups 2, chaque nouveau problème résolu 3. Les parties à deux ne rapportent rien.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour l'échiquier et les pièces."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour l'échiquier et les pièces."
           ]
         }
       ]
@@ -2309,7 +2309,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : craies - 1 par bille de son groupe empochée (8-ball) ou par bille empochée (9-ball) ; victoire contre l'IA 5 × (niveau + 1), victoire en duel 3. Le mode entraînement ne rapporte rien.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour le tapis, les bandes et la queue."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour le tapis, les bandes et la queue."
           ]
         }
       ]
@@ -2669,7 +2669,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : tees - par trou réussi (par − coups + 1) × 2, trou en un +10, parcours complet +5 - chaque joueur pour soi.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour la balle et sa traînée (ballon de foot, reflet, traînée arc-en-ciel).",
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour la balle et sa traînée (ballon de foot, reflet, traînée arc-en-ciel, basket, planète, boule disco, lune).",
             "À deux, chaque joueur affiche son propre skin ; l'invité joue avec celui par défaut."
           ]
         }
@@ -2836,7 +2836,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : quilles - strike 3, spare 2, en fin de partie score ÷ 30 - chaque joueur pour soi.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour la boule (marbre, tourbillon, étoiles, taches de lama).",
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour la boule (marbre, tourbillon, étoiles, taches de lama, terre, menthe poivrée, neon, nacre).",
             "À deux, chaque joueur affiche son propre skin ; l'invité joue avec celui par défaut."
           ]
         }
@@ -3021,7 +3021,7 @@
           "h": "Boutique & skins",
           "body": [
             "Monnaie : éclats - 2 par nouveau palier de 10 % en mode normal ; premier passage d'un niveau : étoiles × 5 (niveaux de Plus : 5), ensuite 2 ; chaque nouvelle pièce 10. Le mode entraînement ne rapporte rien.",
-            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 8 skins pour les couleurs et le visage du cube (valables pour toutes les formes)."
+            "La boutique (bouton Boutique dans l'écran d'avant-jeu) propose 12 skins pour les couleurs et le visage du cube (valables pour toutes les formes; p. ex. robot, chat, neon, arc-en-ciel)."
           ]
         }
       ]

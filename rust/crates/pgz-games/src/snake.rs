@@ -129,9 +129,151 @@ fn skin_segment_color(sk: Skin, body: Rgb, head: Rgb, i: usize, n: usize) -> Rgb
             let g = |a: i32, c: i32| (c * (100 - w) + a * w) / 100;
             col = (g(alt.0, col.0), g(alt.1, col.1), g(alt.2, col.2));
         }
+        "diamond" => {
+            if k % 4 == 2 {
+                let alt = sk.rgb("alt").map(rgb_of).unwrap_or(body);
+                col = ((alt.0 + col.0) / 2, (alt.1 + col.1) / 2, (alt.2 + col.2) / 2);
+            }
+        }
+        "lava" => {
+            if k % 5 == 2 {
+                let alt = sk.rgb("alt").map(rgb_of).unwrap_or(body);
+                col = ((alt.0 + col.0) / 2, (alt.1 + col.1) / 2, (alt.2 + col.2) / 2);
+            }
+        }
+        "stars" => {
+            if k % 4 == 1 {
+                let alt = sk.rgb("alt").map(rgb_of).unwrap_or(body);
+                col = ((alt.0 + col.0 * 3) / 4, (alt.1 + col.1 * 3) / 4, (alt.2 + col.2 * 3) / 4);
+            }
+        }
+        "candy" => {
+            if k % 2 == 1 {
+                let alt = sk.rgb("alt").map(rgb_of).unwrap_or(body);
+                col = ((alt.0 * 3 + col.0) / 4, (alt.1 * 3 + col.1) / 4, (alt.2 * 3 + col.2) / 4);
+            }
+        }
         _ => {}
     }
     col
+}
+
+/// `_shade(col, pct)` - Farbe auf pct Prozent abgedunkelt.
+fn shade(col: Rgb, pct: i32) -> Rgb {
+    (col.0 * pct / 100, col.1 * pct / 100, col.2 * pct / 100)
+}
+
+/// `_lift(col, pct)` - Farbe um pct Prozent Richtung Weiss aufgehellt.
+fn lift(col: Rgb, pct: i32) -> Rgb {
+    (col.0 + (255 - col.0) * pct / 100, col.1 + (255 - col.1) * pct / 100, col.2 + (255 - col.2) * pct / 100)
+}
+
+/// `draw_segment(s, x, y, w, col, sk, k, anim)` - ein 2D-Segment mit
+/// Muster-Detail, Glanzlinie und dunkler Kante (k = Abstand zum Kopf; der
+/// Kopf bleibt ohne Muster).
+#[allow(clippy::too_many_arguments)]
+fn draw_segment(s: &mut Surface, x: i32, y: i32, w: i32, col: Rgb, sk: Skin, k: i64, anim: f64) {
+    let rad = 1.max(w * 5 / 18);
+    draw::rect_r(s, col, (x, y, w, w), 0, rad);
+    let pat = if k > 0 { sk.text("pat", "plain") } else { "head" };
+    let alt = sk.rgb("alt").map(rgb_of).unwrap_or(col);
+    let u = 1.max(w / 9);
+    let (cx, cy) = (x + w / 2, y + w / 2);
+    let k32 = k as i32;
+    match pat {
+        "diamond" => {
+            let d = w * 3 / 10;
+            let pts = [(cx, cy - d), (cx + d, cy), (cx, cy + d), (cx - d, cy)];
+            draw::polygon(s, alt, &pts, 0);
+            if w >= 10 {
+                draw::polygon(s, lift(alt, 30), &pts, 1);
+            }
+        }
+        "lava" => {
+            let glow = 50 + (50.0 * (anim * 3.0 + k as f64 * 0.9).sin()) as i32;
+            let hi = lift(alt, 35);
+            let m = |a: i32, b: i32| (a * glow + b * (100 - glow)) / 100;
+            let c = (m(hi.0, alt.0), m(hi.1, alt.1), m(hi.2, alt.2));
+            let o = (k32 % 2) * 2 * u;
+            let pts = [(x + u, cy - u + o), (cx - u, cy + u), (cx + u, cy - u), (x + w - u - 1, cy + u - o)];
+            draw::lines(s, c, false, &pts, 1.max(w / 10));
+            if w >= 10 {
+                draw::line(s, c, (cx - u, cy + u), (cx - u, y + w - u - 1), 1);
+            }
+        }
+        "stars" => {
+            let span = 0.max(w - 4 * u);
+            for j in 0..2i32 {
+                let sx = x + 2 * u + ((k32 * 7 + j * 13) % 17) * span / 16;
+                let sy = y + 2 * u + ((k32 * 5 + j * 11) % 13) * span / 12;
+                let tw = (anim * 4.0 + k as f64 * 1.7 + j as f64 * 2.3).sin();
+                if tw > -0.3 {
+                    draw::circle(s, if tw > 0.5 { lift(alt, 50) } else { alt }, (sx, sy), 1.max(w / 14), 0);
+                    if tw > 0.85 && w >= 12 {
+                        draw::line(s, alt, (sx - 2 * u, sy), (sx + 2 * u, sy), 1);
+                        draw::line(s, alt, (sx, sy - 2 * u), (sx, sy + 2 * u), 1);
+                    }
+                }
+            }
+        }
+        "candy" => {
+            let other = if k32 % 2 == 1 { sk.rgb("body").map(rgb_of).unwrap_or(col) } else { alt };
+            let q = w / 4;
+            draw::polygon(s, other, &[(x + w / 2, y + 1), (x + w - q, y + 1), (x + w / 2, y + w - 2), (x + q, y + w - 2)], 0);
+        }
+        _ => {
+            if w >= 8 && k > 0 {
+                let q = w / 4;
+                draw::rect_r(s, shade(col, 84), (x + q, y + q, w - 2 * q, w - 2 * q), 1, 1.max(rad / 2));
+            }
+        }
+    }
+    if pat == "gold" && k % 6 == 3 && w >= 10 {
+        let tw = (anim * 5.0 + k as f64).sin();
+        if tw > 0.2 {
+            let r = 1.max((w as f64 * 0.18 * tw) as i32);
+            draw::line(s, (255, 255, 240), (cx + u - r, cy - u), (cx + u + r, cy - u), 1);
+            draw::line(s, (255, 255, 240), (cx + u, cy - u - r), (cx + u, cy - u + r), 1);
+        }
+    }
+    if w >= 8 {
+        draw::line(s, lift(col, 45), (x + rad, y + u), (x + w - rad - 1, y + u), 1.max(w / 14));
+    }
+    draw::rect_r(s, shade(col, 62), (x, y, w, w), 1, rad);
+}
+
+/// `draw_head_face(s, cx, cy, dx, dy, c, anim)` - Augen mit Glanzpunkt,
+/// Nasenloecher und zuengelnde Zunge.
+fn draw_head_face(s: &mut Surface, cx: f64, cy: f64, dx: f64, dy: f64, c: i32, anim: f64) {
+    let (px, py_) = (-dy, dx);
+    let er = 1.max(c * 3 / CELL);
+    let cf = c as f64;
+    let cl = CELL as f64;
+    if anim % 1.6 < 0.22 && c >= 10 {
+        let (tx, ty) = (cx + dx * cf * 0.5, cy + dy * cf * 0.5);
+        let (ex, ey) = (tx + dx * cf * 0.35, ty + dy * cf * 0.35);
+        let lw = 1.max(c / 14);
+        draw::line(s, (220, 50, 70), (tx as i32, ty as i32), (ex as i32, ey as i32), lw);
+        for sign in [-1.0, 1.0] {
+            let b = ((ex + dx * cf * 0.14 + px * sign * cf * 0.12) as i32, (ey + dy * cf * 0.14 + py_ * sign * cf * 0.12) as i32);
+            draw::line(s, (220, 50, 70), (ex as i32, ey as i32), b, lw);
+        }
+    }
+    for sign in [-1.0, 1.0] {
+        let ex = cx + dx * cf * 3.0 / cl + px * sign * cf * 4.0 / cl;
+        let ey = cy + dy * cf * 3.0 / cl + py_ * sign * cf * 4.0 / cl;
+        draw::circle(s, (250, 250, 250), (ex as i32, ey as i32), er, 0);
+        let (qx, qy) = (ex + dx * cf * 1.5 / cl, ey + dy * cf * 1.5 / cl);
+        draw::circle(s, (20, 20, 30), (qx as i32, qy as i32), 1.max(er / 3 + if c >= 16 { 1 } else { 0 }), 0);
+        if c >= 14 {
+            draw::circle(s, (255, 255, 255), ((qx - 1.0) as i32, (qy - 1.0) as i32), 1, 0);
+        }
+        if c >= 12 {
+            let nx = cx + dx * cf * 7.5 / cl + px * sign * cf * 2.0 / cl;
+            let ny = cy + dy * cf * 7.5 / cl + py_ * sign * cf * 2.0 / cl;
+            draw::circle(s, (30, 30, 40), (nx as i32, ny as i32), 1, 0);
+        }
+    }
 }
 
 /// Pfad der Vorschau-Schlange im Shop (Zellen, Schwanz -> Kopf).
@@ -139,26 +281,20 @@ const PREVIEW_PATH: [(i32, i32); 7] = [(0, 1), (1, 1), (2, 1), (3, 1), (3, 0), (
 
 /// `SnakeGame.skin_preview(s, rect, p, anim)` - ein Stueck Schlange mit dem
 /// Kopf des Spielers.
-pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
+pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, anim: f64) {
     let c = 4.max((rect.w as f64 / 6.4).min(rect.h as f64 / 2.6) as i32);
     let ox = rect.centerx() - 3 * c;
     let oy = rect.centery() - c;
     let n = PREVIEW_PATH.len();
     let head = ngb::head_color();
     let body = p.rgb("body").map(rgb_of).unwrap_or(SNAKE_COLORS[0].0);
-    let rad = 1.max(c * 5 / CELL);
     for (i, &(x, y)) in PREVIEW_PATH.iter().enumerate() {
         let col = skin_segment_color(p, body, head, i, n);
-        draw::rect_r(s, col, (ox + x * c + 1, oy + y * c + 1, c - 2, c - 2), 0, rad);
+        draw_segment(s, ox + x * c + 1, oy + y * c + 1, c - 2, col, p, (n - 1 - i) as i64, anim);
     }
     let (hx, hy) = PREVIEW_PATH[n - 1];
     let (cx, cy) = ((ox + hx * c) as f64 + c as f64 / 2.0, (oy + hy * c) as f64 + c as f64 / 2.0);
-    let er = 1.max(c * 3 / CELL);
-    for sign in [-1, 1] {
-        let (ex, ey) = (cx + (c * 3) as f64 / CELL as f64, cy + (sign * c * 4) as f64 / CELL as f64);
-        draw::circle(s, (250, 250, 250), (ex as i32, ey as i32), er, 0);
-        draw::circle(s, (20, 20, 30), ((ex + c as f64 * 1.5 / CELL as f64) as i32, ey as i32), 1.max(er / 3), 0);
-    }
+    draw_head_face(s, cx, cy, 1.0, 0.0, c, anim);
 }
 const MODE_KEYS: [&str; 6] = ["classic", "speed", "walls", "portal", "timed", "competitive"];
 const MODES_3D: [&str; 2] = ["classic", "walls"];
@@ -2327,24 +2463,18 @@ impl SnakeGame {
         for (i, &(x, y)) in sn.body.iter().enumerate() {
             // sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler) + Muster
             let farbe = skin_segment_color(sk, koerper, kopf, i, n);
-            draw::rect_r(s, farbe, Rect::new(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2), 0, 5);
+            draw_segment(s, x * CELL + 1, y * CELL + 1, CELL - 2, farbe, sk, (n - 1 - i) as i64, self.anim_t);
         }
         if !sn.body.is_empty() {
-            Self::draw_eyes(s, sn);
+            Self::draw_eyes(s, sn, if sn.alive { self.anim_t } else { 0.5 });
         }
     }
 
-    fn draw_eyes(s: &mut Surface, sn: &Snk) {
+    fn draw_eyes(s: &mut Surface, sn: &Snk, anim: f64) {
         let (hx, hy) = *sn.body.last().unwrap_or(&(0, 0));
         let (dx, dy) = (sn.direction.0 as f64, sn.direction.1 as f64);
         let (cx, cy) = ((hx * CELL) as f64 + CELL as f64 / 2.0, (hy * CELL) as f64 + CELL as f64 / 2.0);
-        let (px, py_) = (-dy, dx);
-        for sign in [-1.0, 1.0] {
-            let ex = cx + dx * 3.0 + px * sign * 4.0;
-            let ey = cy + dy * 3.0 + py_ * sign * 4.0;
-            draw::circle(s, (250, 250, 250), (ex as i32, ey as i32), 3, 0);
-            draw::circle(s, (20, 20, 30), ((ex + dx * 1.5) as i32, (ey + dy * 1.5) as i32), 1, 0);
-        }
+        draw_head_face(s, cx, cy, dx, dy, CELL, anim);
     }
 
     // ===================================================== 3D-Renderer

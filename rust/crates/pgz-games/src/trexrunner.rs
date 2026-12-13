@@ -49,32 +49,54 @@ const NIGHT: Pal = Pal {
 /// Die vier alten Gratisfarben (Index = frueheres `settings.trex.skin`).
 const LEGACY_SKINS: [&str; 4] = ["grey", "green", "orange", "blue"];
 
-/// `TRexRunnerGame._paint_dino(s, r, u, body, acc, f, ducking)` - der Dino in
-/// Rechteck r (u = Massstab, f = Bein-Phase).
-fn paint_dino(s: &mut Surface, r: Rect, u: f64, body: (i32, i32, i32), acc: &str, f: i64, ducking: bool) {
+/// `TRexRunnerGame._paint_dino(s, r, u, body, acc, f, ducking, pat, alt)` -
+/// der Dino in Rechteck r (u = Massstab, f = Bein-Phase): Zacken, Bauch,
+/// Augenglanz, Nasenloch, Maul, Aermchen, Fuesse; Muster "lava".
+#[allow(clippy::too_many_arguments)]
+fn paint_dino(s: &mut Surface, r: Rect, u: f64, body: (i32, i32, i32), acc: &str, f: i64, ducking: bool, pat: &str, alt: (i32, i32, i32)) {
     let dark = rgb((body.0 as f64 * 0.6) as i32, (body.1 as f64 * 0.6) as i32, (body.2 as f64 * 0.6) as i32);
     let body = rgb(body.0, body.1, body.2);
+    let light = ui::mix(body, rgb(255, 255, 255), 0.35);
+    let alt = rgb(alt.0, alt.1, alt.2);
     let iu = |v: f64| (v * u) as i32;
+    let px = 1.max(u as i32);
     if ducking {
-        // Geduckt: langgestreckter Koerper
+        // Geduckt: langgestreckter Koerper mit Zacken
+        for k in 0..4 {
+            let bx = r.x + iu((6 + k * 7) as f64);
+            draw::polygon(s, dark, &[(bx, r.y + iu(2.0)), (bx + iu(3.0), r.y - iu(3.0)), (bx + iu(6.0), r.y + iu(2.0))], 0);
+        }
         draw::rect_r(s, body, r, 0, iu(6.0));
+        draw::rect_r(s, light, (r.x + iu(8.0), r.bottom() - iu(6.0), r.w - iu(22.0), iu(4.0)), 0, iu(2.0));
+        if pat == "lava" {
+            draw::lines(s, alt, false, &[(r.x + iu(8.0), r.y + iu(5.0)), (r.x + iu(14.0), r.y + iu(9.0)), (r.x + iu(20.0), r.y + iu(6.0))], px);
+        }
         let eye = (r.right() - iu(8.0), r.y + iu(7.0));
         draw::circle(s, rgb(250, 250, 250), eye, 2.max(iu(3.0)), 0);
         draw::circle(s, rgb(20, 20, 20), eye, 1.max(iu(1.5)), 0);
-        // Beinchen
+        draw::rect(s, rgb(255, 255, 255), (eye.0 - px, eye.1 - px, px, px), 0);
+        draw::rect(s, dark, (r.right() - iu(3.0), r.y + iu(4.0), px, px), 0);
+        draw::line(s, dark, (r.right() - iu(9.0), r.y + iu(13.0)), (r.right() - iu(2.0), r.y + iu(13.0)), px);
+        // Beinchen mit Fuessen
         for i in 0..2i64 {
             let lx = r.x + (((10 + i * 22) as f64) * u) as i32;
             let ly = r.bottom();
             let dh = ((if (i + f) % 2 != 0 { 6.0 } else { 3.0 }) * u) as i32;
             draw::rect(s, dark, (lx, ly, iu(5.0), dh), 0);
+            draw::rect(s, dark, (lx, ly + dh - px, iu(8.0), px), 0);
         }
         let head = Rect::new(r.right() - iu(16.0), r.y, iu(16.0), iu(12.0));
-        paint_acc(s, head, r, u, acc, dark, true);
+        paint_acc(s, head, r, u, acc, dark, true, eye);
         return;
     }
-    // Stehend/Springend: Koerper + Kopf + Schwanz
+    // Stehend/Springend: Zacken + Koerper + Kopf + Schwanz
     let head = Rect::new(r.right() - iu(20.0), r.y, iu(20.0), iu(18.0));
+    for k in 0..3 {
+        let bx = r.x + iu((8 + k * 6) as f64);
+        draw::polygon(s, dark, &[(bx, r.y + iu(12.0)), (bx + iu(3.0), r.y + iu(5.0)), (bx + iu(6.0), r.y + iu(12.0))], 0);
+    }
     draw::rect_r(s, body, (r.x + iu(6.0), r.y + iu(10.0), r.w - iu(10.0), r.h - iu(18.0)), 0, iu(5.0));
+    draw::rect_r(s, light, (r.x + iu(16.0), r.y + iu(20.0), iu(20.0), iu(14.0)), 0, iu(5.0));
     draw::rect_r(s, body, head, 0, iu(4.0));
     draw::polygon(
         s,
@@ -82,34 +104,59 @@ fn paint_dino(s: &mut Surface, r: Rect, u: f64, body: (i32, i32, i32), acc: &str
         &[(r.x + iu(6.0), r.y + iu(14.0)), (r.x - iu(8.0), r.y + iu(8.0)), (r.x + iu(6.0), r.y + iu(24.0))],
         0,
     );
+    if pat == "lava" {
+        let cracks: [&[(i32, i32)]; 3] = [&[(10, 16), (16, 22), (13, 28)], &[(22, 13), (27, 18), (32, 17)], &[(2, 13), (6, 17)]];
+        for pts in cracks {
+            let p: Vec<(i32, i32)> = pts.iter().map(|&(x, y)| (r.x + iu(x as f64), r.y + iu(y as f64))).collect();
+            draw::lines(s, alt, false, &p, px);
+        }
+    }
+    // Maul, Nasenloch, Auge mit Glanz
+    draw::line(s, dark, (head.right() - iu(9.0), head.y + iu(13.0)), (head.right() - iu(2.0), head.y + iu(13.0)), px);
+    draw::rect(s, dark, (head.right() - iu(3.0), head.y + iu(4.0), px, px), 0);
     let eye = (head.right() - iu(6.0), head.y + iu(6.0));
     draw::circle(s, rgb(250, 250, 250), eye, 2.max(iu(3.0)), 0);
     draw::circle(s, rgb(20, 20, 20), eye, 1.max(iu(1.5)), 0);
+    draw::rect(s, rgb(255, 255, 255), (eye.0 - px, eye.1 - px, px, px), 0);
+    // Aermchen mit Kralle
+    draw::rect(s, dark, (r.x + iu(33.0), r.y + iu(22.0), iu(5.0), 1.max(iu(2.0))), 0);
+    draw::rect(s, dark, (r.x + iu(37.0), r.y + iu(22.0), 1.max(iu(2.0)), iu(3.0)), 0);
+    // Beine mit Fuessen
     for i in 0..2i64 {
         let lx = r.x + (((10 + i * 14) as f64) * u) as i32;
         let ly = r.bottom() - iu(10.0);
         let dh = ((if (i + f) % 2 != 0 { 10.0 } else { 5.0 }) * u) as i32;
         draw::rect(s, dark, (lx, ly, iu(6.0), dh), 0);
+        draw::rect(s, dark, (lx, ly + dh - 1.max(iu(2.0)), iu(9.0), 1.max(iu(2.0))), 0);
     }
-    paint_acc(s, head, r, u, acc, dark, false);
+    paint_acc(s, head, r, u, acc, dark, false, eye);
 }
 
-/// `TRexRunnerGame._paint_acc(...)` - Zubehoer: Schleife, Kappe,
-/// Knochen-Zeichnung oder Krone.
-fn paint_acc(s: &mut Surface, head: Rect, r: Rect, u: f64, acc: &str, dark: Color, ducking: bool) {
+/// `TRexRunnerGame._paint_acc(...)` - Zubehoer: Schleife, Kappe, Knochen,
+/// Krone, Stirnband, Helm, Piratenhut.
+#[allow(clippy::too_many_arguments)]
+fn paint_acc(s: &mut Surface, head: Rect, r: Rect, u: f64, acc: &str, dark: Color, ducking: bool, eye: (i32, i32)) {
     let iu = |v: f64| (v * u) as i32;
+    let px = 1.max(u as i32);
     match acc {
         "bow" => {
             let (cx, cy) = (head.x + iu(5.0), head.y + iu(1.0));
             let pink = rgb(255, 70, 150);
-            draw::polygon(s, pink, &[(cx, cy), (cx - iu(6.0), cy - iu(4.0)), (cx - iu(6.0), cy + iu(4.0))], 0);
-            draw::polygon(s, pink, &[(cx, cy), (cx + iu(6.0), cy - iu(4.0)), (cx + iu(6.0), cy + iu(4.0))], 0);
+            let left = [(cx, cy), (cx - iu(6.0), cy - iu(4.0)), (cx - iu(6.0), cy + iu(4.0))];
+            let right = [(cx, cy), (cx + iu(6.0), cy - iu(4.0)), (cx + iu(6.0), cy + iu(4.0))];
+            draw::polygon(s, pink, &left, 0);
+            draw::polygon(s, pink, &right, 0);
+            if u >= 1.5 {
+                draw::polygon(s, rgb(190, 40, 110), &left, 1);
+                draw::polygon(s, rgb(190, 40, 110), &right, 1);
+            }
             draw::circle(s, rgb(255, 190, 220), (cx, cy), 1.max(iu(2.0)), 0);
         }
         "cap" => {
             let cap = Rect::new(head.x + iu(1.0), head.y - iu(5.0), head.w - iu(4.0), iu(7.0));
             draw::rect_r(s, rgb(60, 40, 120), cap, 0, iu(3.0));
-            draw::rect(s, rgb(60, 40, 120), (cap.right() - iu(2.0), cap.bottom() - iu(3.0), iu(8.0), iu(3.0)), 0);
+            draw::rect(s, rgb(44, 28, 92), (cap.right() - iu(2.0), cap.bottom() - iu(3.0), iu(8.0), iu(3.0)), 0);
+            draw::line(s, rgb(96, 72, 170), (cap.x + iu(3.0), cap.y + px), (cap.right() - iu(4.0), cap.y + px), 1);
             draw::circle(s, rgb(255, 220, 90), (cap.centerx(), cap.y + iu(2.0)), 1.max(iu(1.5)), 0);
         }
         "bones" => {
@@ -121,6 +168,7 @@ fn paint_acc(s: &mut Surface, head: Rect, r: Rect, u: f64, acc: &str, dark: Colo
             for x in xs {
                 draw::line(s, dark, (x, y0), (x, y1), 1.max(iu(2.0)));
             }
+            draw::circle(s, dark, eye, 3.max(iu(4.0)), px);
         }
         "crown" => {
             let (cx, by) = (head.centerx() - iu(1.0), head.y + iu(1.0));
@@ -135,9 +183,37 @@ fn paint_acc(s: &mut Surface, head: Rect, r: Rect, u: f64, acc: &str, dark: Colo
             ];
             draw::polygon(s, rgb(255, 214, 70), &pts, 0);
             draw::polygon(s, rgb(170, 120, 20), &pts, 1.max(u as i32));
+            for (gx, gc) in [(-4.0, rgb(80, 160, 255)), (0.0, rgb(240, 60, 80)), (4.0, rgb(80, 220, 120))] {
+                draw::circle(s, gc, (cx + iu(gx), by - iu(2.0)), 1.max(u as i32), 0);
+            }
+        }
+        "ninja" => {
+            let band = rgb(220, 50, 60);
+            draw::rect(s, band, (head.x, head.y + iu(1.0), head.w, 2.max(iu(2.5))), 0);
+            let (kx, ky) = (head.x, head.y + iu(2.0));
+            draw::line(s, band, (kx, ky), (kx - iu(7.0), ky - iu(3.0)), 1.max(iu(2.0)));
+            draw::line(s, band, (kx, ky), (kx - iu(6.0), ky + iu(4.0)), 1.max(iu(2.0)));
+        }
+        "astro" => {
+            let rr = (head.w as f64 * 0.68) as i32;
+            draw::circle(s, rgb(200, 230, 255), head.center(), rr, 1.max(iu(1.5)));
+            draw::arc(s, rgb(255, 255, 255), (head.centerx() - rr + iu(3.0), head.centery() - rr + iu(3.0), 2 * rr - iu(6.0), 2 * rr - iu(6.0)), 1.9, 2.8, px);
+            draw::rect(s, rgb(150, 160, 180), (head.x - iu(1.0), head.bottom() - iu(1.0), head.w + iu(2.0), 2.max(iu(3.0))), 0);
+        }
+        "pirate" => {
+            draw::line(s, rgb(20, 20, 20), (head.x + iu(2.0), head.y + iu(2.0)), eye, px);
+            draw::circle(s, rgb(20, 20, 20), eye, 2.max(iu(3.0)), 0);
+            let hat = [(head.x - iu(3.0), head.y + iu(1.0)), (head.centerx(), head.y - iu(8.0)), (head.right() + iu(3.0), head.y + iu(1.0))];
+            draw::polygon(s, rgb(30, 26, 32), &hat, 0);
+            draw::line(s, rgb(200, 170, 70), hat[0], hat[2], px);
+            draw::circle(s, rgb(240, 240, 240), (head.centerx(), head.y - iu(3.0)), 1.max(iu(1.5)), 0);
         }
         _ => {}
     }
+}
+
+fn alt_of(sk: Skin) -> (i32, i32, i32) {
+    sk.rgb("alt").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or((255, 140, 40))
 }
 
 fn body_of(sk: Skin) -> (i32, i32, i32) {
@@ -150,7 +226,7 @@ pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
     let u = (rect.w as f64 / 64.0).min(rect.h as f64 / 56.0);
     let (w, h) = ((44.0 * u) as i32, (46.0 * u) as i32);
     let r = Rect::new(0, 0, w, h).center_at((rect.centerx() + (4.0 * u) as i32, rect.centery() + (2.0 * u) as i32));
-    paint_dino(s, r, u, body_of(p), p.text("acc", "none"), 0, false);
+    paint_dino(s, r, u, body_of(p), p.text("acc", "none"), 0, false, p.text("pat", "plain"), alt_of(p));
 }
 
 /// `TRexRunnerGame._migrate_skin(tr)` - uebernimmt die alte Skin-Einstellung
@@ -600,7 +676,7 @@ impl TRexRunnerGame {
         let ducking = self.ducking && self.on_ground;
         // Beine laufen nur am Boden animiert (geduckt immer)
         let f = if ducking || (self.on_ground && self.state == State::Run) { self.run_frame as i64 % 2 } else { 0 };
-        paint_dino(s, r, self.scale, body, sk.text("acc", "none"), f, ducking);
+        paint_dino(s, r, self.scale, body, sk.text("acc", "none"), f, ducking, sk.text("pat", "plain"), alt_of(sk));
     }
 
     fn draw_obstacles(&self, s: &mut Surface) {

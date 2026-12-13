@@ -90,31 +90,55 @@ class TRexRunnerGame(Game):
         w, h = int(44 * u), int(46 * u)
         r = pygame.Rect(0, 0, w, h)
         r.center = (rect.centerx + int(4 * u), rect.centery + int(2 * u))
-        cls._paint_dino(s, r, u, tuple(p["body"]), p.get("acc", "none"), 0, False)
+        cls._paint_dino(s, r, u, tuple(p["body"]), p.get("acc", "none"), 0, False,
+                        p.get("pat", "plain"), tuple(p.get("alt", (255, 140, 40))))
 
     @staticmethod
-    def _paint_dino(s, r, u, body, acc, f, ducking):
-        """Zeichnet den Dino in Rechteck r (u = Maßstab, f = Bein-Phase)."""
+    def _paint_dino(s, r, u, body, acc, f, ducking, pat="plain", alt=(255, 140, 40)):
+        """Zeichnet den Dino in Rechteck r (u = Maßstab, f = Bein-Phase):
+        Rückenzacken, heller Bauch, Augenglanz, Nasenloch, Maul, Ärmchen mit
+        Kralle und Füße; Muster "lava" (glühende Risse in Farbe alt)."""
         dark = tuple(int(c * 0.6) for c in body)
+        light = ui.mix(body, (255, 255, 255), 0.35)
+        px = max(1, int(u))
         if ducking:
-            # Geduckt: langgestreckter Körper
+            # Geduckt: langgestreckter Körper mit Zacken
+            for k in range(4):
+                bx = r.x + int((6 + k * 7) * u)
+                pygame.draw.polygon(s, dark, [(bx, r.y + int(2 * u)), (bx + int(3 * u), r.y - int(3 * u)),
+                                              (bx + int(6 * u), r.y + int(2 * u))])
             pygame.draw.rect(s, body, r, border_radius=int(6 * u))
+            pygame.draw.rect(s, light, (r.x + int(8 * u), r.bottom - int(6 * u), r.w - int(22 * u), int(4 * u)),
+                             border_radius=int(2 * u))
+            if pat == "lava":
+                pygame.draw.lines(s, alt, False, [(r.x + int(8 * u), r.y + int(5 * u)), (r.x + int(14 * u), r.y + int(9 * u)),
+                                                  (r.x + int(20 * u), r.y + int(6 * u))], px)
             eye = (r.right - int(8 * u), r.y + int(7 * u))
             pygame.draw.circle(s, (250, 250, 250), eye, max(2, int(3 * u)))
             pygame.draw.circle(s, (20, 20, 20), eye, max(1, int(1.5 * u)))
-            # Beinchen
+            pygame.draw.rect(s, (255, 255, 255), (eye[0] - px, eye[1] - px, px, px))
+            pygame.draw.rect(s, dark, (r.right - int(3 * u), r.y + int(4 * u), px, px))
+            pygame.draw.line(s, dark, (r.right - int(9 * u), r.y + int(13 * u)), (r.right - int(2 * u), r.y + int(13 * u)), px)
+            # Beinchen mit Füßen
             for i in range(2):
                 lx = r.x + int((10 + i * 22) * u)
                 ly = r.bottom
                 dh = int((6 if (i + f) % 2 else 3) * u)
                 pygame.draw.rect(s, dark, (lx, ly, int(5 * u), dh))
+                pygame.draw.rect(s, dark, (lx, ly + dh - px, int(8 * u), px))
             head = pygame.Rect(r.right - int(16 * u), r.y, int(16 * u), int(12 * u))
-            TRexRunnerGame._paint_acc(s, head, r, u, acc, dark, True)
+            TRexRunnerGame._paint_acc(s, head, r, u, acc, dark, True, eye)
             return
-        # Stehend/Springend: Körper + Kopf + Schwanz
+        # Stehend/Springend: Zacken + Körper + Kopf + Schwanz
         head = pygame.Rect(r.right - int(20 * u), r.y, int(20 * u), int(18 * u))
+        for k in range(3):
+            bx = r.x + int((8 + k * 6) * u)
+            pygame.draw.polygon(s, dark, [(bx, r.y + int(12 * u)), (bx + int(3 * u), r.y + int(5 * u)),
+                                          (bx + int(6 * u), r.y + int(12 * u))])
         pygame.draw.rect(s, body, (r.x + int(6 * u), r.y + int(10 * u),
                                    r.w - int(10 * u), r.h - int(18 * u)),
+                         border_radius=int(5 * u))
+        pygame.draw.rect(s, light, (r.x + int(16 * u), r.y + int(20 * u), int(20 * u), int(14 * u)),
                          border_radius=int(5 * u))
         pygame.draw.rect(s, body, head, border_radius=int(4 * u))
         # Schwanz
@@ -122,33 +146,49 @@ class TRexRunnerGame(Game):
             (r.x + int(6 * u), r.y + int(14 * u)),
             (r.x - int(8 * u), r.y + int(8 * u)),
             (r.x + int(6 * u), r.y + int(24 * u))])
-        # Auge
+        if pat == "lava":
+            for pts in (((10, 16), (16, 22), (13, 28)), ((22, 13), (27, 18), (32, 17)), ((2, 13), (6, 17))):
+                pygame.draw.lines(s, alt, False, [(r.x + int(x * u), r.y + int(y * u)) for x, y in pts], px)
+        # Maul, Nasenloch, Auge mit Glanz
+        pygame.draw.line(s, dark, (head.right - int(9 * u), head.y + int(13 * u)),
+                         (head.right - int(2 * u), head.y + int(13 * u)), px)
+        pygame.draw.rect(s, dark, (head.right - int(3 * u), head.y + int(4 * u), px, px))
         eye = (head.right - int(6 * u), head.y + int(6 * u))
         pygame.draw.circle(s, (250, 250, 250), eye, max(2, int(3 * u)))
         pygame.draw.circle(s, (20, 20, 20), eye, max(1, int(1.5 * u)))
-        # Beine
+        pygame.draw.rect(s, (255, 255, 255), (eye[0] - px, eye[1] - px, px, px))
+        # Ärmchen mit Kralle
+        pygame.draw.rect(s, dark, (r.x + int(33 * u), r.y + int(22 * u), int(5 * u), max(1, int(2 * u))))
+        pygame.draw.rect(s, dark, (r.x + int(37 * u), r.y + int(22 * u), max(1, int(2 * u)), int(3 * u)))
+        # Beine mit Füßen
         for i in range(2):
             lx = r.x + int((10 + i * 14) * u)
             ly = r.bottom - int(10 * u)
             dh = int((10 if (i + f) % 2 else 5) * u)
             pygame.draw.rect(s, dark, (lx, ly, int(6 * u), dh))
-        TRexRunnerGame._paint_acc(s, head, r, u, acc, dark, False)
+            pygame.draw.rect(s, dark, (lx, ly + dh - max(1, int(2 * u)), int(9 * u), max(1, int(2 * u))))
+        TRexRunnerGame._paint_acc(s, head, r, u, acc, dark, False, eye)
 
     @staticmethod
-    def _paint_acc(s, head, r, u, acc, dark, ducking):
-        """Zubehör: Schleife, Kappe, Knochen-Zeichnung oder Krone."""
+    def _paint_acc(s, head, r, u, acc, dark, ducking, eye):
+        """Zubehör: Schleife, Kappe, Knochen, Krone, Stirnband, Helm, Piratenhut."""
+        px = max(1, int(u))
         if acc == "bow":
             cx, cy = head.x + int(5 * u), head.y + int(1 * u)
-            pygame.draw.polygon(s, (255, 70, 150), [
-                (cx, cy), (cx - int(6 * u), cy - int(4 * u)), (cx - int(6 * u), cy + int(4 * u))])
-            pygame.draw.polygon(s, (255, 70, 150), [
-                (cx, cy), (cx + int(6 * u), cy - int(4 * u)), (cx + int(6 * u), cy + int(4 * u))])
+            left = [(cx, cy), (cx - int(6 * u), cy - int(4 * u)), (cx - int(6 * u), cy + int(4 * u))]
+            right = [(cx, cy), (cx + int(6 * u), cy - int(4 * u)), (cx + int(6 * u), cy + int(4 * u))]
+            pygame.draw.polygon(s, (255, 70, 150), left)
+            pygame.draw.polygon(s, (255, 70, 150), right)
+            if u >= 1.5:
+                pygame.draw.polygon(s, (190, 40, 110), left, 1)
+                pygame.draw.polygon(s, (190, 40, 110), right, 1)
             pygame.draw.circle(s, (255, 190, 220), (cx, cy), max(1, int(2 * u)))
         elif acc == "cap":
             cap = pygame.Rect(head.x + int(1 * u), head.y - int(5 * u), head.w - int(4 * u), int(7 * u))
             pygame.draw.rect(s, (60, 40, 120), cap, border_radius=int(3 * u))
-            pygame.draw.rect(s, (60, 40, 120), (cap.right - int(2 * u), cap.bottom - int(3 * u),
-                                                 int(8 * u), int(3 * u)))
+            pygame.draw.rect(s, (44, 28, 92), (cap.right - int(2 * u), cap.bottom - int(3 * u),
+                                               int(8 * u), int(3 * u)))
+            pygame.draw.line(s, (96, 72, 170), (cap.x + int(3 * u), cap.y + px), (cap.right - int(4 * u), cap.y + px), 1)
             pygame.draw.circle(s, (255, 220, 90), (cap.centerx, cap.y + int(2 * u)), max(1, int(1.5 * u)))
         elif acc == "bones":
             if ducking:
@@ -159,6 +199,7 @@ class TRexRunnerGame(Game):
                 y0, y1 = r.y + int(14 * u), r.bottom - int(14 * u)
             for x in xs:
                 pygame.draw.line(s, dark, (x, y0), (x, y1), max(1, int(2 * u)))
+            pygame.draw.circle(s, dark, eye, max(3, int(4 * u)), px)
         elif acc == "crown":
             cx, by = head.centerx - int(1 * u), head.y + int(1 * u)
             pts = [(cx - int(7 * u), by), (cx - int(7 * u), by - int(7 * u)), (cx - int(3 * u), by - int(3 * u)),
@@ -166,6 +207,29 @@ class TRexRunnerGame(Game):
                    (cx + int(7 * u), by)]
             pygame.draw.polygon(s, (255, 214, 70), pts)
             pygame.draw.polygon(s, (170, 120, 20), pts, max(1, int(u)))
+            for gx, gc in ((-4, (80, 160, 255)), (0, (240, 60, 80)), (4, (80, 220, 120))):
+                pygame.draw.circle(s, gc, (cx + int(gx * u), by - int(2 * u)), max(1, int(u)))
+        elif acc == "ninja":
+            band = (220, 50, 60)
+            pygame.draw.rect(s, band, (head.x, head.y + int(1 * u), head.w, max(2, int(2.5 * u))))
+            kx, ky = head.x, head.y + int(2 * u)
+            pygame.draw.line(s, band, (kx, ky), (kx - int(7 * u), ky - int(3 * u)), max(1, int(2 * u)))
+            pygame.draw.line(s, band, (kx, ky), (kx - int(6 * u), ky + int(4 * u)), max(1, int(2 * u)))
+        elif acc == "astro":
+            rr = int(head.w * 0.68)
+            pygame.draw.circle(s, (200, 230, 255), head.center, rr, max(1, int(1.5 * u)))
+            pygame.draw.arc(s, (255, 255, 255), (head.centerx - rr + int(3 * u), head.centery - rr + int(3 * u),
+                                                 2 * rr - int(6 * u), 2 * rr - int(6 * u)), 1.9, 2.8, px)
+            pygame.draw.rect(s, (150, 160, 180), (head.x - int(1 * u), head.bottom - int(1 * u),
+                                                  head.w + int(2 * u), max(2, int(3 * u))))
+        elif acc == "pirate":
+            pygame.draw.line(s, (20, 20, 20), (head.x + int(2 * u), head.y + int(2 * u)), eye, px)
+            pygame.draw.circle(s, (20, 20, 20), eye, max(2, int(3 * u)))
+            hat = [(head.x - int(3 * u), head.y + int(1 * u)), (head.centerx, head.y - int(8 * u)),
+                   (head.right + int(3 * u), head.y + int(1 * u))]
+            pygame.draw.polygon(s, (30, 26, 32), hat)
+            pygame.draw.line(s, (200, 170, 70), hat[0], hat[2], px)
+            pygame.draw.circle(s, (240, 240, 240), (head.centerx, head.y - int(3 * u)), max(1, int(1.5 * u)))
 
     # ===================================================== Aufbau / Reset
     def reset(self):
@@ -548,7 +612,8 @@ class TRexRunnerGame(Game):
             f = int(self.run_frame) % 2
         else:
             f = 0
-        self._paint_dino(s, r, self.scale, body, sk.get("acc", "none"), f, ducking)
+        self._paint_dino(s, r, self.scale, body, sk.get("acc", "none"), f, ducking,
+                         sk.get("pat", "plain"), tuple(sk.get("alt", (255, 140, 40))))
 
     def _draw_obstacles(self, s):
         col = self._pal("obj")

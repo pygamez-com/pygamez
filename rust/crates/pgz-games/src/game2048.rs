@@ -529,6 +529,91 @@ pub struct Game2048 {
     start_rect: Rect,
 }
 
+const W3: (i32, i32, i32) = (255, 255, 255);
+
+/// `draw_tile_face(s, x, y, cell, depth, col, v, style)` - Kachelkoerper
+/// (ohne Ziffer) im Skin-Stil soft/gloss/pixel/wood/ember/stars; die 2048
+/// funkelt in jedem Stil.
+#[allow(clippy::too_many_arguments)]
+fn draw_tile_face(s: &mut Surface, x: i32, y: i32, cell: i32, depth: i32, col: (i32, i32, i32), v: i64, style: &str) {
+    let rad = 3.max(cell / 10);
+    let h = cell - depth;
+    if style == "pixel" {
+        let b = 2.max(cell / 16);
+        draw::rect(s, shade(col, 0.6), Rect::new(x, y, cell, cell), 0);
+        draw::rect(s, col, Rect::new(x + b, y + b, cell - 2 * b, h - 2 * b), 0);
+        let (lt, dk) = (ui::mix(col, W3, 0.35), shade(col, 0.8));
+        draw::rect(s, lt, Rect::new(x + b, y + b, cell - 2 * b, b), 0);
+        draw::rect(s, lt, Rect::new(x + b, y + b, b, h - 2 * b), 0);
+        draw::rect(s, dk, Rect::new(x + b, y + h - 2 * b, cell - 2 * b, b), 0);
+        draw::rect(s, dk, Rect::new(x + cell - 2 * b, y + b, b, h - 2 * b), 0);
+    } else if style == "ember" {
+        let b = 2.max(cell / 12);
+        draw::rect_r(s, ui::mix(col, (30, 10, 5), 0.65), Rect::new(x, y, cell, cell), 0, rad);
+        draw::rect_r(s, col, Rect::new(x + b, y + b, cell - 2 * b, h - 2 * b), 0, 2.max(rad - 1));
+        draw::rect_r(s, ui::mix(col, (255, 255, 200), 0.25), Rect::new(x + 2 * b, y + 2 * b, cell - 4 * b, 1.max(h - 4 * b)), 0, 2.max(rad - 1));
+        for (a, e) in [
+            ((x + cell / 4, y), (x + cell / 3, y + b)),
+            ((x + cell - 1, y + h / 2), (x + cell - b, y + h / 2 + 2)),
+            ((x + cell / 2, y + cell - 1), (x + cell / 2 - 2, y + h - b)),
+            ((x, y + h * 2 / 3), (x + b, y + h * 2 / 3 - 2)),
+        ] {
+            draw::line(s, col, a, e, 1);
+        }
+    } else {
+        draw::rect_r(s, shade(col, 0.78), Rect::new(x, y + depth, cell, h), 0, rad);
+        draw::rect_r(s, col, Rect::new(x, y, cell, h), 0, rad);
+        if style == "gloss" {
+            draw::rect_r(s, ui::mix(col, W3, 0.22), Rect::new(x + 2, y + 2, cell - 4, 1.max(h / 2 - 2)), 0, 2.max(rad - 1));
+            draw::ellipse(s, ui::mix(col, W3, 0.6), Rect::new(x + cell / 6, y + cell / 10, cell / 3, 2.max(cell / 12)), 0);
+        } else if style == "wood" {
+            let dk = shade(col, 0.86);
+            let bits = 64 - (v.max(1) as u64).leading_zeros() as i64;
+            let ph = (bits % 5) as f64 * 0.9;
+            let (x0, x1) = (x + rad / 2, x + cell - rad / 2);
+            for k in [1, 2, 3] {
+                let yk = y as f64 + h as f64 * k as f64 / 4.0;
+                let pts: Vec<(f64, f64)> = (x0..=x1)
+                    .step_by(3)
+                    .map(|i| (i as f64, yk + (i as f64 * 0.12 + k as f64 * 1.7 + ph).sin() * cell as f64 * 0.03))
+                    .collect();
+                if pts.len() > 1 {
+                    draw::lines(s, dk, false, &pts, 1);
+                }
+            }
+            draw::rect_r(s, shade(col, 0.7), Rect::new(x, y, cell, h), 1, rad);
+        } else if style == "stars" {
+            let st = ui::mix(col, W3, 0.7);
+            for i in 0..5i64 {
+                let sx = x + ((i * 37 + v * 7) % (cell - 6).max(1) as i64) as i32 + 3;
+                let sy = y + ((i * 53 + v * 3) % (h - 6).max(1) as i64) as i32 + 3;
+                draw::rect(s, st, Rect::new(sx, sy, 1, 1), 0);
+                if i % 2 == 0 && cell >= 40 {
+                    draw::line(s, st, (sx - 2, sy), (sx + 2, sy), 1);
+                    draw::line(s, st, (sx, sy - 2), (sx, sy + 2), 1);
+                }
+            }
+        }
+        if style != "wood" {
+            draw::line(s, ui::mix(col, W3, 0.35), (x + rad, y + 1), (x + cell - rad - 1, y + 1), 1);
+        }
+    }
+    if v == WIN_TILE {
+        for ((sx, sy), k) in [((x + cell * 4 / 5, y + cell / 5), 2.max(cell / 12)), ((x + cell / 5, y + h * 4 / 5), 1.max(cell / 18))] {
+            draw::line(s, rgb(255, 255, 240), (sx - k, sy), (sx + k, sy), 1);
+            draw::line(s, rgb(255, 255, 240), (sx, sy - k), (sx, sy + k), 1);
+        }
+    }
+}
+
+/// `draw_empty_cell(s, x, y, cell, empty)` - leere Zelle mit Innenschatten.
+fn draw_empty_cell(s: &mut Surface, x: i32, y: i32, cell: i32, empty: (i32, i32, i32)) {
+    let crad = 3.max(cell / 10);
+    let sd = 1.max(cell / 30);
+    draw::rect_r(s, shade(empty, 0.8), Rect::new(x, y, cell, cell), 0, crad);
+    draw::rect_r(s, empty, Rect::new(x, y + sd, cell, cell - sd), 0, crad);
+}
+
 /// `Game2048.skin_preview(s, rect, sk, anim)` - ein Brettstreifen mit den
 /// Kacheln 2, 8, 128 und 2048.
 pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
@@ -539,12 +624,16 @@ pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
     let (bx, by) = (rect.centerx() - py::fdiv32(w, 2), rect.centery() - py::fdiv32(c + 2 * gap, 2));
     let board = sk.rgb("board").map(|c| c.c()).unwrap_or(COL_BOARD.c());
     draw::rect_r(s, board, Rect::new(bx, by, w, c + 2 * gap), 0, 3.max(c / 6));
+    let b3 = sk.rgb("board").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(COL_BOARD);
+    draw::rect_r(s, shade(b3, 0.7), Rect::new(bx, by, w, c + 2 * gap), 1, 3.max(c / 6));
     let fnt = ui::fb(8.max((c as f64 * 0.34) as i32));
+    let depth = 1.max(c / 28);
+    let style = sk.text("style", "soft");
     for (i, &v) in vals.iter().enumerate() {
         let r = Rect::new(bx + gap + i as i32 * (c + gap), by + gap, c, c);
-        draw::rect_r(s, tile_color(v, sk), r, 0, 2.max(c / 10));
+        draw_tile_face(s, r.x, r.y, c, depth, tile_color(v, sk), v, style);
         let img = fnt.render(&v.to_string(), true, tile_text_color(v, sk));
-        s.blr(&img, img.get_rect().center_at(r.center()));
+        s.blr(&img, img.get_rect().center_at((r.centerx(), r.y + (c - depth) / 2)));
     }
 }
 
@@ -1488,8 +1577,7 @@ impl Game2048 {
             surf.bl(&transform::smoothscale(&small, size, size), (0, 0));
         }
         let depth = 1.max(cell / 28);
-        draw::rect_r(&mut surf, shade(col, 0.78), Rect::new(pad, pad + depth, cell, cell - depth), 0, rad);
-        draw::rect_r(&mut surf, col, Rect::new(pad, pad, cell, cell - depth), 0, rad);
+        draw_tile_face(&mut surf, pad, pad, cell, depth, col, v, self.b.skin(0).text("style", "soft"));
         if tile_known(v).is_none() {
             draw::rect_r(&mut surf, COL_TEXT_BEYOND, Rect::new(pad, pad, cell, cell - depth), 1.max(cell / 30), rad);
         }
@@ -1541,11 +1629,13 @@ impl Game2048 {
             surf.bl(&transform::smoothscale(&small, sw, shh), (0, 0));
         }
         let sk = self.b.skin(0);
-        draw::rect_r(&mut surf, sk.rgb("board").map(|c| c.c()).unwrap_or(COL_BOARD.c()), Rect::new(pad, pad, br.w, br.h), 0, rad);
-        let crad = 3.max(self.cell / 10);
+        let board = sk.rgb("board").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(COL_BOARD);
+        let empty = sk.rgb("empty").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(COL_EMPTY);
+        draw::rect_r(&mut surf, board, Rect::new(pad, pad, br.w, br.h), 0, rad);
+        draw::rect_r(&mut surf, shade(board, 0.7), Rect::new(pad, pad, br.w, br.h), 1, rad);
         for r in 0..self.size as i32 {
             for c in 0..self.size as i32 {
-                draw::rect_r(&mut surf, sk.rgb("empty").map(|c| c.c()).unwrap_or(COL_EMPTY.c()), Rect::new(pad + self.gap + c * (self.cell + self.gap), pad + self.gap + r * (self.cell + self.gap), self.cell, self.cell), 0, crad);
+                draw_empty_cell(&mut surf, pad + self.gap + c * (self.cell + self.gap), pad + self.gap + r * (self.cell + self.gap), self.cell, empty);
             }
         }
         self.board_cache = Some((key, surf.clone(), pad));

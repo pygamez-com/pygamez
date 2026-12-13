@@ -40,6 +40,8 @@ COL_CHECK = (90, 255, 140)
 # Spieler (Würfel: Grundfarbe + Zweitfarbe)
 COL_P1 = (185, 242, 58)
 COL_P2 = (58, 214, 242)
+# Skin "rainbow" (fx): Regenbogen-Streifen im Würfelrand
+SKIN_RAINBOW = [(255, 80, 80), (255, 160, 60), (255, 230, 70), (110, 220, 90), (70, 190, 240), (150, 110, 240)]
 
 # Schwierigkeiten: Name-Schlüssel + Farbe des Gesichts
 DIFF_COLORS = ((90, 200, 255), (110, 230, 90), (255, 200, 60),
@@ -95,6 +97,7 @@ class Renderer:
         self._cache = {}
         # Spieler-Skin (Skin-Shop, skins.py "geodash"): Grund-/Zweitfarbe + Gesicht
         self.p1, self.p2, self.face = COL_P1, COL_P2, "lama"
+        self.fx = ""
         self.skin_key = None
 
     def set_skin(self, params, key):
@@ -104,6 +107,7 @@ class Renderer:
         self.skin_key = key
         self.p1, self.p2 = tuple(params["p1"]), tuple(params["p2"])
         self.face = params.get("face", "lama")
+        self.fx = params.get("fx", "")
         for k in [k for k in self._cache if k[0] == "pl"]:
             del self._cache[k]
 
@@ -545,14 +549,38 @@ class Renderer:
         return surf
 
     def _cube_face(self, surf, cx, cy, size):
-        """Das Lama-Würfelgesicht (Grundfarbe außen, Zweitfarbe innen)."""
+        """Das Lama-Würfelgesicht (Grundfarbe außen, Zweitfarbe innen). Ab
+        size >= 16 mit Verlaufsrand, eingelassenem Innenrahmen und Augenglanz."""
         dark = (14, 14, 24)
         lw = max(1, size // 14)
         r = pygame.Rect(0, 0, size, size)
         r.center = (cx, cy)
-        pygame.draw.rect(surf, self.p1, r)
+        p1, p2 = self.p1, self.p2
+        big = size >= 16
+        b = max(1, size // 12)
+        lt, dk = mix(p1, (255, 255, 255), 0.35), mix(p1, (0, 0, 0), 0.3)
+        if self.fx == "rainbow":
+            for k in range(6):
+                y0, y1 = r.y + r.h * k // 6, r.y + r.h * (k + 1) // 6
+                pygame.draw.rect(surf, SKIN_RAINBOW[k], (r.x, y0, r.w, y1 - y0))
+        else:
+            pygame.draw.rect(surf, p1, r)
+            if big:
+                # Verlaufsrand: hell oben/links, dunkel unten/rechts
+                pygame.draw.rect(surf, lt, (r.x, r.y, r.w, b))
+                pygame.draw.rect(surf, lt, (r.x, r.y, b, r.h))
+                pygame.draw.rect(surf, dk, (r.x, r.bottom - b, r.w, b))
+                pygame.draw.rect(surf, dk, (r.right - b, r.y + b, b, r.h - b))
         inner = r.inflate(-size // 3, -size // 3)
-        pygame.draw.rect(surf, self.p2, inner)
+        if big and self.fx != "rainbow":
+            # eingelassener Innenrahmen: Schatten oben/links, Licht unten/rechts
+            fr = inner.inflate(2 * b, 2 * b)
+            pygame.draw.rect(surf, lt, fr)
+            pygame.draw.rect(surf, dk, (fr.x, fr.y, fr.w - b, fr.h - b))
+        pygame.draw.rect(surf, p2, inner)
+        if big:
+            pygame.draw.rect(surf, mix(p2, (0, 0, 0), 0.12),
+                             (inner.x, inner.centery, inner.w, inner.bottom - inner.centery))
         pygame.draw.rect(surf, dark, inner, lw)
         eye = max(2, size // 7)
         ex1 = inner.x + inner.w // 4
@@ -560,20 +588,37 @@ class Renderer:
         ey = inner.y + inner.h // 3
         mouth_y = inner.bottom - inner.h // 3
         face = self.face
+        gl = (255, 255, 255)
         if face == "visor":
             # Visier: dunkler Balken mit leuchtendem Schlitz
             vh = max(3, inner.h // 3)
             pygame.draw.rect(surf, dark, (inner.x + lw, ey - vh // 2, inner.w - 2 * lw, vh))
             pygame.draw.rect(surf, self.p1, (inner.x + inner.w // 6, ey - max(1, vh // 6),
                                              inner.w - 2 * (inner.w // 6), max(1, vh // 3)))
+            if big:
+                pygame.draw.rect(surf, gl, (inner.x + inner.w // 6, ey - max(1, vh // 6), max(1, inner.w // 8), 1))
         elif face == "star":
             # Rauten-Augen
             for ex in (ex1, ex2):
                 pygame.draw.polygon(surf, dark, [(ex, ey - eye), (ex + eye // 2 + 1, ey),
                                                  (ex, ey + eye), (ex - eye // 2 - 1, ey)])
+                if eye >= 4:
+                    pygame.draw.rect(surf, gl, (ex - 1, ey - eye // 2, 1, max(1, eye // 3)))
+        elif face == "robot":
+            # LED-Augen in dunklem Rahmen
+            for ex in (ex1, ex2):
+                pygame.draw.rect(surf, dark, (ex - eye // 2, ey - eye // 2, eye, eye))
+                pygame.draw.rect(surf, (255, 70, 60), (ex - eye // 4, ey - eye // 4, max(1, eye // 2), max(1, eye // 2)))
+        elif face == "cat":
+            # Schlitz-Pupillen
+            for ex in (ex1, ex2):
+                pygame.draw.rect(surf, dark, (ex - max(1, eye // 4), ey - eye // 2 - 1, max(1, eye // 2), eye + 2))
         else:
             pygame.draw.rect(surf, dark, (ex1 - eye // 2, ey - eye // 2, eye, eye))
             pygame.draw.rect(surf, dark, (ex2 - eye // 2, ey - eye // 2, eye, eye))
+            if eye >= 4:
+                for ex in (ex1, ex2):
+                    pygame.draw.rect(surf, gl, (ex - eye // 2 + 1, ey - eye // 2 + 1, max(1, eye // 3), max(1, eye // 3)))
         if face == "smile":
             # Lächeln: zwei schräge Striche zur Mitte
             mx = inner.centerx
@@ -581,6 +626,21 @@ class Renderer:
                              (mx, mouth_y + inner.h // 10), max(1, lw))
             pygame.draw.line(surf, dark, (mx, mouth_y + inner.h // 10),
                              (inner.right - inner.w // 4, mouth_y - lw), max(1, lw))
+        elif face == "robot":
+            # Lautsprecher-Gitter
+            gh = max(2, inner.h // 8)
+            for k in range(4):
+                x = inner.x + inner.w // 4 + k * (inner.w // 2) // 3
+                pygame.draw.line(surf, dark, (x, mouth_y - gh // 2), (x, mouth_y + gh // 2), 1)
+        elif face == "cat":
+            # "w"-Mund und Schnurrhaare
+            mx, w, h = inner.centerx, max(2, inner.w // 6), max(1, inner.h // 10)
+            pygame.draw.lines(surf, dark, False, [(mx - w, mouth_y), (mx - w // 2, mouth_y + h), (mx, mouth_y),
+                                                  (mx + w // 2, mouth_y + h), (mx + w, mouth_y)], 1)
+            if big:
+                for dy in (-1, 2):
+                    pygame.draw.line(surf, dark, (inner.x - 1, mouth_y + dy), (r.x + b + 1, mouth_y + dy * 2), 1)
+                    pygame.draw.line(surf, dark, (inner.right, mouth_y + dy), (r.right - b - 2, mouth_y + dy * 2), 1)
         elif face != "visor":
             pygame.draw.rect(surf, dark, (inner.x + inner.w // 4, mouth_y, inner.w // 2, max(1, lw)))
         if face == "lama":
@@ -588,6 +648,20 @@ class Renderer:
             ear = max(2, size // 6)
             pygame.draw.rect(surf, self.p2, (r.x + size // 8, r.y + 2, ear, ear))
             pygame.draw.rect(surf, self.p2, (r.right - size // 8 - ear, r.y + 2, ear, ear))
+        elif face == "cat":
+            # spitze Katzenohren in den oberen Ecken
+            ear = max(2, size // 5)
+            yb = r.y + size // 6 - 1
+            pygame.draw.polygon(surf, self.p2, [(r.x + size // 10, r.y + 2), (r.x + size // 10, yb),
+                                                (r.x + size // 10 + ear, yb)])
+            pygame.draw.polygon(surf, self.p2, [(r.right - 1 - size // 10, r.y + 2), (r.right - 1 - size // 10, yb),
+                                                (r.right - 1 - size // 10 - ear, yb)])
+        elif face == "robot" and big:
+            # Nieten in den Ecken
+            rv = max(1, size // 16)
+            for x in (r.x + size // 10, r.right - size // 10 - rv):
+                for y in (r.y + size // 10, r.bottom - size // 10 - rv):
+                    pygame.draw.rect(surf, dark, (x, y, rv, rv))
         pygame.draw.rect(surf, dark, r, lw + 1)
 
 

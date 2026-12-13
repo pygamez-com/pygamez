@@ -62,9 +62,17 @@ fn draw_paddle_skin(s: &mut Surface, rect: Rect, sk: Skin, anim: f64, fill_defau
     let fill = sk.rgb("fill").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(c3(fill_default));
     let edge = sk.rgb("edge").map(|c| (c.0 as i32, c.1 as i32, c.2 as i32)).unwrap_or(c3(edge_default));
     let rad = 8.min(py::fdiv32(rect.h, 2));
+    let cw = 3.max(py::fdiv32(rect.h * 2, 3));
     let klebrig = (150, 240, 160);
     if pat == "plain" {
-        draw::rect_r(s, if sticky { klebrig } else { fill }, rect, 0, rad);
+        let col = if sticky { klebrig } else { fill };
+        draw::rect_r(s, col, rect, 0, rad);
+        if rect.w > 4 * cw {
+            let dk = lerp3(col, (0, 0, 0), 0.3);
+            draw::line(s, dk, (rect.x + cw, rect.y + 2), (rect.x + cw, rect.bottom() - 3), 1);
+            draw::line(s, dk, (rect.right() - cw - 1, rect.y + 2), (rect.right() - cw - 1, rect.bottom() - 3), 1);
+        }
+        draw::line(s, lerp3(col, (255, 255, 255), 0.5), (rect.x + rad, rect.y + 2), (rect.right() - rad - 1, rect.y + 2), 1);
         draw::rect_r(s, edge, rect, 2, rad);
         return;
     }
@@ -93,10 +101,14 @@ fn draw_paddle_skin(s: &mut Surface, rect: Rect, sk: Skin, anim: f64, fill_defau
             let hi = lerp3(fill, (255, 255, 255), 0.45);
             let lo = lerp3(fill, (0, 0, 0), 0.35);
             for y in 0..h {
-                draw::line(&mut surf, lerp3(hi, lo, y as f64 / 1.max(h - 1) as f64), (0, y), (w, y), 1);
+                let mut c = lerp3(hi, lo, y as f64 / 1.max(h - 1) as f64);
+                if y % 2 == 1 && y < h - 1 {
+                    c = lerp3(c, (255, 255, 255), 0.1);
+                }
+                draw::line(&mut surf, c, (0, y), (w, y), 1);
             }
             let r = 1.max(h / 6);
-            for x in [h / 2, w - h / 2] {
+            for x in [h / 2 + cw / 2, w - h / 2 - cw / 2] {
                 draw::circle(&mut surf, lerp3(fill, (40, 40, 50), 0.6), (x, h / 2), r, 0);
                 draw::circle(&mut surf, (250, 250, 255), (x - 1, h / 2 - 1), 1.max(r / 2), 0);
             }
@@ -105,13 +117,20 @@ fn draw_paddle_skin(s: &mut Surface, rect: Rect, sk: Skin, anim: f64, fill_defau
             let p = 0.65 + 0.35 * (anim * 5.0).sin();
             let c = lerp3(fill, edge, 0.25 * p);
             surf.fill_c(rgba(c.0, c.1, c.2, 255));
-            draw::line(&mut surf, lerp3(fill, edge, p), (h / 2, h / 2), (w - h / 2, h / 2), 1.max(h / 8));
+            draw::line(&mut surf, lerp3(fill, edge, p), (h / 2, h / 2), (w - h / 2, h / 2), 2.max(h / 4));
+            draw::line(&mut surf, lerp3(edge, (255, 255, 255), 0.6 * p), (h / 2, h / 2), (w - h / 2, h / 2), 1.max(h / 10));
         }
         "laser" => {
             let core = (255, 245, 245);
             draw::rect(&mut surf, lerp3(fill, core, 0.25), (0, h / 3, w, 1.max(h / 3)), 0);
             let x = py::fpmod(anim * 160.0, (w + 40) as f64) as i32 - 20;
             draw::rect(&mut surf, core, (x, h / 3, 16, 1.max(h / 3)), 0);
+            let p = 0.5 + 0.5 * (anim * 8.0).sin();
+            for x0 in [0, w - cw] {
+                draw::rect(&mut surf, rgba(60, 62, 74, 255), (x0, 0, cw, h), 0);
+                draw::line(&mut surf, rgba(110, 114, 130, 255), (x0, 1), (x0 + cw - 1, 1), 1);
+                draw::circle(&mut surf, lerp3((150, 20, 30), (255, 120, 120), p), (x0 + cw / 2, h / 2), 1.max(h / 5), 0);
+            }
         }
         "lava" => {
             let mut rnd = py::Random::new(3);
@@ -122,6 +141,10 @@ fn draw_paddle_skin(s: &mut Surface, rect: Rect, sk: Skin, anim: f64, fill_defau
                 let r = 2.max((hf * rnd.uniform(0.18, 0.32)) as i32);
                 draw::circle(&mut surf, edge, (bx as i32, by as i32), r, 0);
             }
+            let step = 4.max(h / 2);
+            let pts: Vec<(i32, i32)> =
+                (0..w + step).step_by(step as usize).map(|x| (x, h / 4 + if (x / step) % 2 == 1 { h / 2 } else { 0 })).collect();
+            draw::lines(&mut surf, (70, 18, 6), false, &pts, 1);
             draw::line(&mut surf, (120, 30, 10), (0, h - 2), (w, h - 2), 2);
         }
         "rainbow" => {
@@ -138,9 +161,96 @@ fn draw_paddle_skin(s: &mut Surface, rect: Rect, sk: Skin, anim: f64, fill_defau
             }
             let x = py::fpmod(anim * 120.0, (w + 60) as f64) as i32 - 30;
             draw::polygon(&mut surf, rgba(255, 252, 230, 170), &[(x, 0), (x + 10, 0), (x + 10 - h, h), (x - h, h)], 0);
+            for (i, fx) in [0.22, 0.5, 0.78].into_iter().enumerate() {
+                let tw = (anim * 4.0 + i as f64 * 2.2).sin();
+                if tw > 0.3 {
+                    let k = 1.max((hf * 0.3 * tw) as i32);
+                    let (sx, sy) = ((wf * fx) as i32, h / 3 + (i as i32 % 2) * (h / 3));
+                    draw::line(&mut surf, rgba(255, 255, 240, 255), (sx - k, sy), (sx + k, sy), 1);
+                    draw::line(&mut surf, rgba(255, 255, 240, 255), (sx, sy - k), (sx, sy + k), 1);
+                }
+            }
+        }
+        "candy" => {
+            let sw = 3.max(h * 2 / 3);
+            let off = (anim * 20.0) as i32 % (2 * sw);
+            for i in -2..w / (2 * sw) + 3 {
+                let x0 = i * 2 * sw + off - h;
+                draw::polygon(&mut surf, rgba(edge.0, edge.1, edge.2, 255), &[(x0, h), (x0 + sw, h), (x0 + sw + h, 0), (x0 + h, 0)], 0);
+            }
+        }
+        "ice" => {
+            let n = 2.max(w / 6.max(h));
+            for i in 0..n {
+                let (x0, x1) = (w * i / n, w * (i + 1) / n);
+                if i % 2 == 0 {
+                    draw::polygon(&mut surf, lerp3(fill, (255, 255, 255), 0.35), &[(x0, h), ((x0 + x1) / 2, 0), (x1, h)], 0);
+                } else {
+                    draw::polygon(&mut surf, lerp3(fill, (20, 70, 120), 0.25), &[(x0, 0), ((x0 + x1) / 2, h), (x1, 0)], 0);
+                }
+            }
+            for (i, (fx, fy)) in [(0.2, 0.3), (0.55, 0.62), (0.82, 0.35)].into_iter().enumerate() {
+                let tw = (anim * 3.0 + i as f64 * 2.0).sin();
+                if tw > 0.0 {
+                    let k = 1.max((hf * 0.28 * tw) as i32);
+                    let (sx, sy) = ((wf * fx) as i32, (hf * fy) as i32);
+                    draw::line(&mut surf, rgba(edge.0, edge.1, edge.2, 255), (sx - k, sy), (sx + k, sy), 1);
+                    draw::line(&mut surf, rgba(edge.0, edge.1, edge.2, 255), (sx, sy - k), (sx, sy + k), 1);
+                }
+            }
+        }
+        "circuit" => {
+            let (ya, yb) = (1.max(h / 4), h - 1 - 1.max(h / 4));
+            let x1 = w / 3;
+            let x2 = x1 + (yb - ya);
+            let tr = rgba(edge.0, edge.1, edge.2, 255);
+            for (a, b) in [((cw, ya), (x1, ya)), ((x1, ya), (x2, yb)), ((x2, yb), (w - cw, yb)), ((w * 2 / 3, ya), (w - cw, ya)), ((cw, yb), (w / 4, yb))] {
+                draw::line(&mut surf, tr, a, b, 1);
+            }
+            for px in [cw, w * 2 / 3, w - cw] {
+                draw::circle(&mut surf, tr, (px, ya), 1.max(h / 7), 0);
+            }
+            for (i, fx) in [0.5, 0.58, 0.66].into_iter().enumerate() {
+                let on = (anim * 4.0 + i as f64 * 2.1).sin() > 0.0;
+                let col = if on { if i % 2 == 0 { (90, 255, 120) } else { (255, 80, 80) } } else { (30, 60, 40) };
+                draw::circle(&mut surf, rgba(col.0, col.1, col.2, 255), ((wf * fx) as i32, h / 2), 1.max(h / 6), 0);
+            }
+        }
+        "galaxy" => {
+            for (fx, fy, fr, col) in [(0.25, 0.4, 0.55, (120, 60, 200)), (0.6, 0.6, 0.7, (60, 90, 210)), (0.85, 0.35, 0.45, (200, 70, 170))] {
+                let r = 2.max((hf * fr) as i32);
+                let mut neb = pg::surface_alpha(2 * r, 2 * r);
+                draw::circle(&mut neb, rgba(col.0, col.1, col.2, 90), (r, r), r, 0);
+                surf.bl(&neb, ((wf * fx) as i32 - r, (hf * fy) as i32 - r));
+            }
+            for i in 0..9 {
+                let sx = (i * 37 + 11) % 100 * w / 100;
+                let sy = (i * 53 + 23) % 100 * h / 100;
+                let tw = (anim * 3.0 + i as f64 * 1.3).sin();
+                let a = if tw > 0.0 { 60.max(255.min(150 + (100.0 * tw) as i32)) } else { 90 };
+                draw::circle(&mut surf, lerp3(fill, (255, 255, 255), a as f64 / 255.0), (sx, sy), 1, 0);
+            }
         }
         _ => {}
     }
+    if pat != "neon" && pat != "laser" && w > 4 * cw {
+        for (x0, xs) in [(0, cw), (w - cw, w - cw - 1)] {
+            let mut cap = pg::surface_alpha(cw, h);
+            cap.fill_c(rgba(0, 0, 0, 45));
+            surf.bl(&cap, (x0, 0));
+            draw::line(&mut surf, lerp3(fill, (0, 0, 0), 0.55), (xs, 1), (xs, h - 2), 1);
+        }
+        let hi = lerp3(fill, (255, 255, 255), 0.3);
+        draw::line(&mut surf, hi, (cw + 1, 1), (cw + 1, h - 2), 1);
+        draw::line(&mut surf, hi, (w - cw, 1), (w - cw, h - 2), 1);
+    }
+    let mut gl = pg::surface_alpha(w, 1.max(h * 3 / 10));
+    gl.fill_c(rgba(255, 255, 255, 50));
+    surf.bl(&gl, (0, 1));
+    let shh = 1.max(h / 4);
+    let mut sh = pg::surface_alpha(w, shh);
+    sh.fill_c(rgba(0, 0, 0, 55));
+    surf.bl(&sh, (0, h - shh));
     if sticky {
         let mut tint = pg::surface_alpha(w, h);
         tint.fill_c(rgba(150, 240, 160, 120));

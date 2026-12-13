@@ -140,7 +140,9 @@ def draw_paddle(s, rect, sk, anim, fill_default, edge_default, sticky=False):
     """Zeichnet den Schläger eines Skins (skins.py "breakout").
 
     fill/edge None = bisherige Theme-Farben (fill_default/edge_default);
-    pat: plain / wood / metal / neon / laser / lava / rainbow / gold.
+    pat: plain / wood / metal / neon / laser / lava / rainbow / gold /
+    candy / ice / circuit / galaxy. Alle Muster bekommen Endkappen (außer
+    Neon/Laser), Glanz oben und Schatten unten (Skin-Update 2).
     sticky (Klebrig-Power-up) färbt den Schläger grünlich.
     """
     sk = sk or {}
@@ -148,8 +150,16 @@ def draw_paddle(s, rect, sk, anim, fill_default, edge_default, sticky=False):
     fill = tuple(sk["fill"]) if sk.get("fill") else tuple(fill_default)
     edge = tuple(sk["edge"]) if sk.get("edge") else tuple(edge_default)
     rad = min(8, rect.h // 2)
+    cw = max(3, rect.h * 2 // 3)
     if pat == "plain":
-        pygame.draw.rect(s, (150, 240, 160) if sticky else fill, rect, border_radius=rad)
+        col = (150, 240, 160) if sticky else fill
+        pygame.draw.rect(s, col, rect, border_radius=rad)
+        if rect.w > 4 * cw:
+            dk = _lerp(col, (0, 0, 0), 0.3)
+            pygame.draw.line(s, dk, (rect.x + cw, rect.y + 2), (rect.x + cw, rect.bottom - 3), 1)
+            pygame.draw.line(s, dk, (rect.right - cw - 1, rect.y + 2), (rect.right - cw - 1, rect.bottom - 3), 1)
+        pygame.draw.line(s, _lerp(col, (255, 255, 255), 0.5), (rect.x + rad, rect.y + 2),
+                         (rect.right - rad - 1, rect.y + 2), 1)
         pygame.draw.rect(s, edge, rect, 2, border_radius=rad)
         return
     w, h = max(1, rect.w), max(1, rect.h)
@@ -170,21 +180,32 @@ def draw_paddle(s, rect, sk, anim, fill_default, edge_default, sticky=False):
         hi = _lerp(fill, (255, 255, 255), 0.45)
         lo = _lerp(fill, (0, 0, 0), 0.35)
         for y in range(h):
-            pygame.draw.line(surf, _lerp(hi, lo, y / max(1, h - 1)), (0, y), (w, y))
+            c = _lerp(hi, lo, y / max(1, h - 1))
+            if y % 2 == 1 and y < h - 1:
+                c = _lerp(c, (255, 255, 255), 0.1)
+            pygame.draw.line(surf, c, (0, y), (w, y))
         r = max(1, h // 6)
-        for x in (h // 2, w - h // 2):
+        for x in (h // 2 + cw // 2, w - h // 2 - cw // 2):
             pygame.draw.circle(surf, _lerp(fill, (40, 40, 50), 0.6), (x, h // 2), r)
             pygame.draw.circle(surf, (250, 250, 255), (x - 1, h // 2 - 1), max(1, r // 2))
     elif pat == "neon":
         p = 0.65 + 0.35 * math.sin(anim * 5.0)
         surf.fill((*_lerp(fill, edge, 0.25 * p), 255))
         pygame.draw.line(surf, _lerp(fill, edge, p), (h // 2, h // 2),
-                         (w - h // 2, h // 2), max(1, h // 8))
+                         (w - h // 2, h // 2), max(2, h // 4))
+        pygame.draw.line(surf, _lerp(edge, (255, 255, 255), 0.6 * p), (h // 2, h // 2),
+                         (w - h // 2, h // 2), max(1, h // 10))
     elif pat == "laser":
         core = (255, 245, 245)
         pygame.draw.rect(surf, _lerp(fill, core, 0.25), (0, h // 3, w, max(1, h // 3)))
         x = int((anim * 160) % (w + 40)) - 20
         pygame.draw.rect(surf, core, (x, h // 3, 16, max(1, h // 3)))
+        p = 0.5 + 0.5 * math.sin(anim * 8.0)
+        for x0 in (0, w - cw):
+            pygame.draw.rect(surf, (60, 62, 74, 255), (x0, 0, cw, h))
+            pygame.draw.line(surf, (110, 114, 130, 255), (x0, 1), (x0 + cw - 1, 1))
+            pygame.draw.circle(surf, _lerp((150, 20, 30), (255, 120, 120), p), (x0 + cw // 2, h // 2),
+                               max(1, h // 5))
     elif pat == "lava":
         rnd = random.Random(3)
         for _ in range(7):
@@ -193,6 +214,9 @@ def draw_paddle(s, rect, sk, anim, fill_default, edge_default, sticky=False):
             by = h * (0.5 + 0.35 * math.sin(anim * sp * 2.0 + bx))
             r = max(2, int(h * rnd.uniform(0.18, 0.32)))
             pygame.draw.circle(surf, edge, (int(bx), int(by)), r)
+        step = max(4, h // 2)
+        pts = [(x, h // 4 + (h // 2 if (x // step) % 2 else 0)) for x in range(0, w + step, step)]
+        pygame.draw.lines(surf, (70, 18, 6), False, pts, 1)
         pygame.draw.line(surf, (120, 30, 10), (0, h - 2), (w, h - 2), 2)
     elif pat == "rainbow":
         n = 12
@@ -207,6 +231,76 @@ def draw_paddle(s, rect, sk, anim, fill_default, edge_default, sticky=False):
         x = int((anim * 120) % (w + 60)) - 30
         pygame.draw.polygon(surf, (255, 252, 230, 170),
                             [(x, 0), (x + 10, 0), (x + 10 - h, h), (x - h, h)])
+        for i, fx in enumerate((0.22, 0.5, 0.78)):
+            tw = math.sin(anim * 4.0 + i * 2.2)
+            if tw > 0.3:
+                k = max(1, int(h * 0.3 * tw))
+                sx, sy = int(w * fx), h // 3 + (i % 2) * (h // 3)
+                pygame.draw.line(surf, (255, 255, 240, 255), (sx - k, sy), (sx + k, sy))
+                pygame.draw.line(surf, (255, 255, 240, 255), (sx, sy - k), (sx, sy + k))
+    elif pat == "candy":
+        sw = max(3, h * 2 // 3)
+        off = int(anim * 20) % (2 * sw)
+        for i in range(-2, w // (2 * sw) + 3):
+            x0 = i * 2 * sw + off - h
+            pygame.draw.polygon(surf, (*edge, 255), [(x0, h), (x0 + sw, h), (x0 + sw + h, 0), (x0 + h, 0)])
+    elif pat == "ice":
+        n = max(2, w // max(6, h))
+        for i in range(n):
+            x0, x1 = w * i // n, w * (i + 1) // n
+            if i % 2 == 0:
+                pygame.draw.polygon(surf, _lerp(fill, (255, 255, 255), 0.35), [(x0, h), ((x0 + x1) // 2, 0), (x1, h)])
+            else:
+                pygame.draw.polygon(surf, _lerp(fill, (20, 70, 120), 0.25), [(x0, 0), ((x0 + x1) // 2, h), (x1, 0)])
+        for i, (fx, fy) in enumerate(((0.2, 0.3), (0.55, 0.62), (0.82, 0.35))):
+            tw = math.sin(anim * 3.0 + i * 2.0)
+            if tw > 0.0:
+                k = max(1, int(h * 0.28 * tw))
+                sx, sy = int(w * fx), int(h * fy)
+                pygame.draw.line(surf, (*edge, 255), (sx - k, sy), (sx + k, sy))
+                pygame.draw.line(surf, (*edge, 255), (sx, sy - k), (sx, sy + k))
+    elif pat == "circuit":
+        ya, yb = max(1, h // 4), h - 1 - max(1, h // 4)
+        x1 = w // 3
+        x2 = x1 + (yb - ya)
+        for a, b in (((cw, ya), (x1, ya)), ((x1, ya), (x2, yb)), ((x2, yb), (w - cw, yb)),
+                     ((w * 2 // 3, ya), (w - cw, ya)), ((cw, yb), (w // 4, yb))):
+            pygame.draw.line(surf, (*edge, 255), a, b, 1)
+        for px in (cw, w * 2 // 3, w - cw):
+            pygame.draw.circle(surf, (*edge, 255), (px, ya), max(1, h // 7))
+        for i, fx in enumerate((0.5, 0.58, 0.66)):
+            on = math.sin(anim * 4.0 + i * 2.1) > 0
+            col = ((90, 255, 120) if i % 2 == 0 else (255, 80, 80)) if on else (30, 60, 40)
+            pygame.draw.circle(surf, (*col, 255), (int(w * fx), h // 2), max(1, h // 6))
+    elif pat == "galaxy":
+        for fx, fy, fr, col in ((0.25, 0.4, 0.55, (120, 60, 200)), (0.6, 0.6, 0.7, (60, 90, 210)),
+                                (0.85, 0.35, 0.45, (200, 70, 170))):
+            r = max(2, int(h * fr))
+            neb = pygame.Surface((2 * r, 2 * r), pygame.SRCALPHA)
+            pygame.draw.circle(neb, (*col, 90), (r, r), r)
+            surf.blit(neb, (int(w * fx) - r, int(h * fy) - r))
+        for i in range(9):
+            sx = (i * 37 + 11) % 100 * w // 100
+            sy = (i * 53 + 23) % 100 * h // 100
+            tw = math.sin(anim * 3.0 + i * 1.3)
+            a = max(60, min(255, 150 + int(100 * tw))) if tw > 0 else 90
+            pygame.draw.circle(surf, _lerp(fill, (255, 255, 255), a / 255), (sx, sy), 1)
+    if pat not in ("neon", "laser") and w > 4 * cw:
+        for x0, xs in ((0, cw), (w - cw, w - cw - 1)):
+            cap = pygame.Surface((cw, h), pygame.SRCALPHA)
+            cap.fill((0, 0, 0, 45))
+            surf.blit(cap, (x0, 0))
+            pygame.draw.line(surf, _lerp(fill, (0, 0, 0), 0.55), (xs, 1), (xs, h - 2))
+        hi = _lerp(fill, (255, 255, 255), 0.3)
+        pygame.draw.line(surf, hi, (cw + 1, 1), (cw + 1, h - 2))
+        pygame.draw.line(surf, hi, (w - cw, 1), (w - cw, h - 2))
+    gl = pygame.Surface((w, max(1, h * 3 // 10)), pygame.SRCALPHA)
+    gl.fill((255, 255, 255, 50))
+    surf.blit(gl, (0, 1))
+    shh = max(1, h // 4)
+    sh = pygame.Surface((w, shh), pygame.SRCALPHA)
+    sh.fill((0, 0, 0, 55))
+    surf.blit(sh, (0, h - shh))
     if sticky:
         tint = pygame.Surface((w, h), pygame.SRCALPHA)
         tint.fill((150, 240, 160, 120))

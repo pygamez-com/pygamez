@@ -63,6 +63,51 @@ def _sk(game):
     return sk or _SKIN_FALLBACK
 
 
+_W = (255, 255, 255)
+
+
+def draw_square(s, x, y, c, light, sk, dr, dc):
+    """Ein Brettfeld mit der Textur des Skins ("tex": wood = Maserung,
+    marble = Adern, frost = Eisglanz, gloss = Lichtkeil oben links)."""
+    col = tuple(sk["light"] if light else sk["dark"])
+    pygame.draw.rect(s, col, (x, y, c, c))
+    tex = sk.get("tex", "plain")
+    if c < 12:
+        return
+    if tex == "wood":
+        gc = ui.mix(col, (60, 35, 20), 0.16)
+        ph = (dr * 3 + dc * 7) % 10
+        for k in (1, 2):
+            y0 = y + c * k / 3.0
+            pts = [(x + i, y0 + math.sin((x + i) * 0.08 + k * 1.3 + ph) * c * 0.04) for i in range(0, c + 1, 4)]
+            pygame.draw.lines(s, gc, False, pts, 1)
+    elif tex == "marble":
+        if (dr * 5 + dc * 3) % 3 != 2:
+            vc = ui.mix(col, (110, 110, 120) if light else _W, 0.2)
+            f = 0.3 + 0.1 * ((dr + dc) % 3)
+            pygame.draw.lines(s, vc, False, [(x, y + c * f), (x + c * 0.35, y + c * 0.45),
+                                             (x + c * 0.6, y + c * 0.35), (x + c - 1, y + c * 0.6)], 1)
+    elif tex == "frost":
+        pygame.draw.line(s, ui.mix(col, _W, 0.35), (x + 3, y + c * 2 // 3), (x + c * 2 // 3, y + 3), 1)
+        if (dr + dc * 3) % 4 == 0:
+            k, sx, sy = max(1, c // 12), x + c * 3 // 4, y + c // 4
+            pygame.draw.line(s, ui.mix(col, _W, 0.6), (sx - k, sy), (sx + k, sy), 1)
+            pygame.draw.line(s, ui.mix(col, _W, 0.6), (sx, sy - k), (sx, sy + k), 1)
+    elif tex == "gloss":
+        pygame.draw.polygon(s, ui.mix(col, _W, 0.12), [(x, y), (x + c * 3 // 5, y), (x, y + c * 3 // 5)])
+
+
+def draw_plate(s, rect, plate, rad):
+    """Rahmen mit Relief: Lichtkante oben/links, Schatten unten/rechts."""
+    x, y, w, h = rect
+    pygame.draw.rect(s, plate, rect, border_radius=rad)
+    lt, dk = ui.mix(plate, _W, 0.18), ui.mix(plate, (0, 0, 0), 0.35)
+    pygame.draw.line(s, lt, (x + rad, y + 1), (x + w - rad - 1, y + 1), 1)
+    pygame.draw.line(s, lt, (x + 1, y + rad), (x + 1, y + h - rad - 1), 1)
+    pygame.draw.line(s, dk, (x + rad, y + h - 2), (x + w - rad - 1, y + h - 2), 1)
+    pygame.draw.line(s, dk, (x + w - 2, y + rad), (x + w - 2, y + h - rad - 1), 1)
+
+
 def piece_surface(p, size, sk):
     """Figur p (Typ | Farbe << 3) als Fläche der Größe size im Skin sk."""
     fnt = pygame.font.SysFont(PIECE_FONT, max(8, int(size * 0.84)))
@@ -83,7 +128,12 @@ def piece_surface(p, size, sk):
     for ox, oy in ((-o, 0), (o, 0), (0, -o), (0, o), (-o, -o), (o, o),
                    (-o, o), (o, -o)):
         spr.blit(edge, edge.get_rect(center=(cx + ox, cy + oy)))
-    spr.blit(fill, fill.get_rect(center=(cx, cy)))
+    fr = fill.get_rect(center=(cx, cy))
+    spr.blit(fill, fr)
+    # Glanz: helle Kopie der Füllung im oberen Drittel
+    base = tuple(sk["white"] if white else sk["black"])
+    gloss = fnt.render(GLYPH_FILL[typ], True, ui.mix(base, _W, 0.35))
+    spr.blit(gloss, fr.topleft, (0, 0, fr.w, int(fr.h * 0.38)))
     spr.blit(line, line.get_rect(center=(cx, cy)))
     return spr
 
@@ -166,10 +216,9 @@ class ChessDraw:
         c = max(8, int(min(rect.w / 2.3, rect.h * 0.92)))
         x0 = rect.centerx - c
         y0 = rect.centery - c // 2
-        pygame.draw.rect(s, tuple(sk["plate"]), (x0 - 3, y0 - 3, 2 * c + 6, c + 6),
-                         border_radius=4)
-        pygame.draw.rect(s, tuple(sk["light"]), (x0, y0, c, c))
-        pygame.draw.rect(s, tuple(sk["dark"]), (x0 + c, y0, c, c))
+        draw_plate(s, (x0 - 3, y0 - 3, 2 * c + 6, c + 6), tuple(sk["plate"]), 4)
+        draw_square(s, x0, y0, c, True, sk, 0, 1)
+        draw_square(s, x0 + c, y0, c, False, sk, 0, 2)
         s.blit(piece_surface(ce.KING, c, sk), (x0, y0))
         s.blit(piece_surface(8 | ce.QUEEN, c, sk), (x0 + c, y0))
 
@@ -206,7 +255,7 @@ class ChessDraw:
         surf = pygame.Surface((pw, pw), pygame.SRCALPHA)
         rad = max(6, self.frame // 2)
         plate = tuple(sk["plate"])
-        pygame.draw.rect(surf, plate, (0, 0, pw, pw), border_radius=rad)
+        draw_plate(surf, (0, 0, pw, pw), plate, rad)
         pygame.draw.rect(surf, ui.mix(plate, self.accent, 0.5), (0, 0, pw, pw),
                          1, border_radius=rad)
         f = self.frame
@@ -215,8 +264,7 @@ class ChessDraw:
             for dc in range(8):
                 sq = self._disp_to_sq(dr, dc)
                 light = ((sq >> 4) + (sq & 7)) % 2 == 1
-                pygame.draw.rect(surf, tuple(sk["light"] if light else sk["dark"]),
-                                 (f + dc * c, f + dr * c, c, c))
+                draw_square(surf, f + dc * c, f + dr * c, c, light, sk, dr, dc)
         # feine Innenkante ums Spielfeld
         pygame.draw.rect(surf, ui.mix(plate, (0, 0, 0), 0.4),
                          (f - 1, f - 1, 8 * c + 2, 8 * c + 2), 1)

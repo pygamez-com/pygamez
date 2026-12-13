@@ -407,7 +407,7 @@
         {
           "h": "Ostaminen ja valinta",
           "body": [
-            "Pelin aloitusnäytön Kauppa-painike avaa kaupan: ylhäällä kaikki 8 skiniä esikatseluineen, alhaalla saldosi ja Osta- tai Valitse-painike.",
+            "Pelin aloitusnäytön Kauppa-painike avaa kaupan: ylhäällä kaikki skinit esikatseluineen, alhaalla saldosi ja Osta- tai Valitse-painike.",
             "- Nuolet tai hiiri valitsevat, [Enter] ostaa tai valitsee, [Esc] palaa. Ostettu skini puetaan heti.",
             "- Hinnat: 30, 60, 100, 150, 225, 325 ja 450. Ensimmäinen skini (vanha ulkoasu) on ilmainen, ja T-Rex Runnerissa myös neljä vanhaa väriä."
           ]
@@ -597,7 +597,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: omenat - 1 jokaisesta syödystä omenasta, kultaomena 5; moninpelissä jokainen ansaitsee itselleen.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: käärmeen väri ja kuvio (raidat, sateenkaari, kulta), myös 3D-tilassa.",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: käärmeen väri ja kuvio (raidat, sateenkaari, kulta, python, laava, galaksi, karkkikeppi), myös 3D-tilassa.",
             "Kaksinpelissä kummallakin on oma skininsä. Jos pelaaja 2 on vieras tai käyttää samaa skiniä, hänen käärmeensä saa oman värin."
           ]
         }
@@ -756,7 +756,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: tiilet - 1 jokaisesta 10 rikotusta tiilestä, kultatiili +3, jokainen läpäisty taso +5.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: maila (puu, metalli, neon, laser, laava, sateenkaari, kulta)."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: maila (puu, metalli, neon, laser, laava, sateenkaari, kulta, karkkikeppi, jää, piirilevy, galaksi)."
           ]
         }
       ]
@@ -850,7 +850,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: kristallit - 1 per rivi, Tetris +4, T-spin +3; voitto tekoälyä vastaan 5 × (tekoälyn taso + 1).",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: seitsemän palikan värit ja palikkatyyli (kohokuvio, lasi, pikseli, tasainen).",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: seitsemän palikan värit ja palikkatyyli (kohokuvio, lasi, pikseli, tasainen, viinikumi, kivi, valtameri, laava).",
             "Kaksinpelissä kummallakin näkyy oma skininsä; vieras pelaa oletuksella."
           ]
         }
@@ -1006,7 +1006,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: höyhenet - 1 jokaisesta 3 ohitetusta putkesta, jokainen kerätty kolikko +1, mitali lopussa: Pronssi 2, Hopea 4, Kulta 7, Platina 12.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: lintu (värit, raidat, kiilto, rusetti, aurinkolasit, kruunu)."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: lintu (värit, raidat, kiilto, rusetti, aurinkolasit, kruunu, pöllö, feeniks, robotti, korppi)."
           ]
         }
       ]
@@ -1135,7 +1135,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: laatat - 1 jokaisesta 250 pisteestä (kumoaminen ei maksa kahdesti), pelin ensimmäinen 2048-laatta +20.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: laattojen värit 2048:aan asti ja lauta."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: laattojen värit 2048:aan asti ja lauta."
           ]
         }
       ]
@@ -1178,7 +1178,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: liput - jokaisesta voitosta: Aloittelija 3, Keskitaso 8, Asiantuntija 20.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: ruudut ja numeroiden värit (retro, niitty, jää, laava ...)."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: ruudut ja numeroiden värit (retro, niitty, jää, laava, karkkikeppi, avaruus, valtameri, kivi ...)."
           ]
         }
       ]
@@ -1481,7 +1481,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: renkaat - 1 jokaisesta 10 osumasta; +3 kierroksen lopussa, jos tarkkuus on vähintään 80 % ja laukauksia on 20 tai enemmän.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: tähtäin (risti, piste, ympyrä, T-muoto, avoin, rengas) ja sen väri."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: tähtäin (risti, piste, ympyrä, T-muoto, avoin, rengas, kiikaritähtäin, tähti, kulmamerkki, sateenkaari) ja sen väri."
           ]
         }
       ]
@@ -1990,7 +1990,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: luut - 1 jokaisesta juoksun 100 pisteestä.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: dinon väri ja asusteet (rusetti, lippalakki, luuranko, kruunu).",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: dinon väri ja asusteet (rusetti, lippalakki, luuranko, kruunu, laava, ninja, astronautti, merirosvo).",
             "[C] aloitusnäytössä vaihtaa skiniesi välillä. Neljä vanhaa väriä (harmaa, vihreä, oranssi, sininen) ovat ilmaisia, ja aiemmin valittu väri säilyy."
           ]
         }
@@ -2040,7 +2040,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: kruunut - voitto tekoälyä vastaan 5 × (taso + 1); kaksinpeli antaa molemmille 2.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: lauta ja nappulat."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: lauta ja nappulat."
           ]
         }
       ]
@@ -2178,7 +2178,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: sotilaat - voitto tekoälyä vastaan 5 × (taso + 1), tasapeli tekoälyä vastaan vähintään 30 puolisiirron jälkeen 2, jokainen uusi ratkaistu tehtävä 3. Kaksinpelit eivät tuota mitään.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: lauta ja nappulat."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: lauta ja nappulat."
           ]
         }
       ]
@@ -2311,7 +2311,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: liitu - 1 jokaisesta omasta pussitetusta pallosta (8-ball) tai jokaisesta pussitetusta pallosta (9-ball); voitto tekoälyä vastaan 5 × (taso + 1), kaksintaisteluvoitto 3. Harjoitustila ei tuota mitään.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: verka, vallit ja keppi."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: verka, vallit ja keppi."
           ]
         }
       ]
@@ -2670,7 +2670,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: tiit - jokaisesta reiästä (par − lyönnit + 1) × 2, hole-in-one +10, koko rata +5 - jokainen pelaaja itselleen.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: pallo ja sen vana (jalkapallo, kiilto, sateenkaarivana).",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: pallo ja sen vana (jalkapallo, kiilto, sateenkaarivana, koripallo, planeetta, diskopallo, kuu).",
             "Kaksinpelissä kummallakin näkyy oma skininsä; vieras pelaa oletuksella."
           ]
         }
@@ -2837,7 +2837,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: keilat - kaato 3, paikko 2, lopussa pisteet ÷ 30 - jokainen pelaaja itselleen.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: pallo (marmori, pyörre, tähdet, laamatäplät).",
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: pallo (marmori, pyörre, tähdet, laamatäplät, maapallo, piparminttu, neon, helmiäinen).",
             "Kaksinpelissä kummallakin näkyy oma skininsä; vieras pelaa oletuksella."
           ]
         }
@@ -3021,7 +3021,7 @@
           "h": "Kauppa ja skinit",
           "body": [
             "Valuutta: sirpaleet - 2 jokaisesta uudesta 10 %:n rajasta normaalitilassa; tason ensimmäinen läpäisy: tähdet × 5 (Lisää-välilehden tasot: 5), myöhemmin 2; jokainen uusi kolikko 10. Harjoitustila ei tuota mitään.",
-            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 8 skiniä: kuution värit ja kasvot (kaikissa muodoissa)."
+            "Kaupassa (Kauppa-painike pelin aloitusnäytössä) on 12 skiniä: kuution värit ja kasvot (kaikissa muodoissa; esim. robotti, kissa, neon, sateenkaari)."
           ]
         }
       ]

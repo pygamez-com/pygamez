@@ -406,7 +406,7 @@
         {
           "h": "Nákup a výběr",
           "body": [
-            "Tlačítko Obchod na obrazovce před hrou otevře obchod: nahoře všech 8 skinů s náhledem, dole tvůj zůstatek a tlačítko Koupit nebo Vybrat.",
+            "Tlačítko Obchod na obrazovce před hrou otevře obchod: nahoře všechny skiny s náhledem, dole tvůj zůstatek a tlačítko Koupit nebo Vybrat.",
             "- Šipky nebo myš vybírají, [Enter] koupí nebo vybere, [Esc] se vrátí. Koupený skin se hned nasadí.",
             "- Ceny: 30, 60, 100, 150, 225, 325 a 450. První skin (dosavadní vzhled) je zdarma, v T-Rex Runner také čtyři staré barvy."
           ]
@@ -596,7 +596,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: jablka - 1 za každé snědené jablko, zlaté jablko 5; ve hře více hráčů vydělává každý sám za sebe.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barva a vzor hada (pruhy, duha, zlato), i ve 3D režimu.",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: barva a vzor hada (pruhy, duha, zlato, krajta, láva, galaxie, cukrová hůlka), i ve 3D režimu.",
             "Ve dvou má každý svůj skin. Je-li hráč 2 host nebo má stejný skin, dostane jeho had vlastní barvu."
           ]
         }
@@ -755,7 +755,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: cihly - 1 za každých 10 rozbitých cihel, zlatá cihla +3, každá dokončená úroveň +5.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: pálka (dřevo, kov, neon, laser, láva, duha, zlato)."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: pálka (dřevo, kov, neon, laser, láva, duha, zlato, cukrová hůlka, led, deska plošných spojů, galaxie)."
           ]
         }
       ]
@@ -849,7 +849,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: krystaly - 1 za řadu, Tetris +4, T-spin +3; výhra nad AI 5 × (úroveň AI + 1).",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barvy sedmi kostek a styl bloků (reliéf, sklo, pixel, plochý).",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: barvy sedmi kostek a styl bloků (reliéf, sklo, pixel, plochý, gumídek, kámen, oceán, láva).",
             "Ve dvou má každý hráč svůj skin; host hraje s výchozím."
           ]
         }
@@ -1005,7 +1005,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: pera - 1 za každé 3 proletěné trubky, každá sebraná mince +1, medaile na konci: Bronz 2, Stříbro 4, Zlato 7, Platina 12.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: pták (barvy, pruhy, lesk, mašle, sluneční brýle, koruna)."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: pták (barvy, pruhy, lesk, mašle, sluneční brýle, koruna, sova, fénix, robot, havran)."
           ]
         }
       ]
@@ -1134,7 +1134,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: dlaždice - 1 za každých 250 bodů (zpět se nepočítá dvakrát), první dlaždice 2048 v partii +20.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barvy dlaždic do 2048 a deska."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: barvy dlaždic do 2048 a deska."
           ]
         }
       ]
@@ -1177,7 +1177,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: vlajky - za každou výhru: Začátečník 3, Pokročilý 8, Expert 20.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: políčka a barvy čísel (retro, louka, led, láva ...)."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: políčka a barvy čísel (retro, louka, led, láva, cukrová hůlka, vesmír, oceán, kámen ...)."
           ]
         }
       ]
@@ -1480,7 +1480,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: kroužky - 1 za každých 10 zásahů; +3 na konci kola při přesnosti aspoň 80 % z 20 nebo více výstřelů.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: zaměřovač (kříž, tečka, kruh, tvar T, otevřený, kroužek) a jeho barva."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: zaměřovač (kříž, tečka, kruh, tvar T, otevřený, kroužek, puškohled, hvězda, krokev, duha) a jeho barva."
           ]
         }
       ]
@@ -1989,7 +1989,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: kosti - 1 za každých 100 bodů v běhu.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barva a doplňky dinosaura (mašle, čepice, kostra, koruna).",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: barva a doplňky dinosaura (mašle, čepice, kostra, koruna, láva, ninja, astronaut, pirát).",
             "[C] na úvodní obrazovce přepíná mezi tvými skiny. Čtyři staré barvy (šedá, zelená, oranžová, modrá) jsou zdarma a dříve zvolená barva zůstane."
           ]
         }
@@ -2039,7 +2039,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: koruny - výhra nad AI 5 × (úroveň + 1); partie ve dvou dá oběma po 2.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: deska a kameny."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: deska a kameny."
           ]
         }
       ]
@@ -2177,7 +2177,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: pěšci - výhra nad AI 5 × (úroveň + 1), remíza s AI po nejméně 30 půltazích 2, každá nově vyřešená úloha 3. Partie ve dvou nic nedávají.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: šachovnice a figury."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: šachovnice a figury."
           ]
         }
       ]
@@ -2310,7 +2310,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: křída - 1 za každou vlastní potopenou kouli (8-ball) nebo za každou potopenou kouli (9-ball); výhra nad AI 5 × (úroveň + 1), výhra v duelu 3. Tréninkový režim nic nedává.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: sukno, mantinely a tágo."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: sukno, mantinely a tágo."
           ]
         }
       ]
@@ -2669,7 +2669,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: týčka - za každou dohranou jamku (par − údery + 1) × 2, hole-in-one +10, celé hřiště +5 - každý hráč sám za sebe.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: míček a jeho stopa (fotbalový míč, lesk, duhová stopa).",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: míček a jeho stopa (fotbalový míč, lesk, duhová stopa, basketbal, planeta, disko koule, měsíc).",
             "Ve dvou má každý hráč svůj skin; host hraje s výchozím."
           ]
         }
@@ -2836,7 +2836,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: kuželky - strike 3, spare 2, na konci body ÷ 30 - každý hráč sám za sebe.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: koule (mramor, vír, hvězdy, lamí skvrny).",
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: koule (mramor, vír, hvězdy, lamí skvrny, země, mátový bonbon, neon, perleť).",
             "Ve dvou má každý hráč svůj skin; host hraje s výchozím."
           ]
         }
@@ -3021,7 +3021,7 @@
           "h": "Obchod a skiny",
           "body": [
             "Měna: střepy - 2 za každou novou 10% značku v normálním režimu; první dokončení úrovně: hvězdy × 5 (úrovně z Další: 5), pak 2; každá nová mince 10. Tréninkový režim nic nedává.",
-            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 8 skinů: barvy a obličej kostky (pro všechny tvary)."
+            "Obchod (tlačítko Obchod na obrazovce před hrou) nabízí 12 skinů: barvy a obličej kostky (pro všechny tvary; např. robot, kočka, neon, duha)."
           ]
         }
       ]

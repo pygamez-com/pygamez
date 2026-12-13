@@ -55,22 +55,111 @@
     return table[n] || [235, 235, 235];
   }
 
-  /** Aufgedeckte Zelle (Grund + Gitterlinie). */
+  const W = [255, 255, 255];
+  /** Fester Zufall je Zellposition (minesweeper._cell_hash). */
+  const cellHash = (rx, ry) => (rx * 7 + ry * 13) % 97;
+
+  /** Aufgedeckte Zelle (Grund + Gitterlinie, bei Gras/Sand/Stein/Holz mit zwei Krümeln). */
   function drawOpenCell(ctx, rect, sk, boom) {
     sk = sk || SKIN_FALLBACK;
-    draw.rect(ctx, boom ? COL_BOOM : sk.open, rect);
+    const opn = boom ? COL_BOOM : sk.open;
+    draw.rect(ctx, opn, rect);
+    if (!boom && rect.w >= 12 && ["grass", "sand", "stone", "wood"].includes(sk.tex || "plain")) {
+      const rx = rect.x, ry = rect.y, c = rect.w;
+      const h = cellHash(rx, ry);
+      const dot = ui.mix(opn, sk.line, 0.6);
+      for (let i = 0; i < 2; i++) {
+        draw.rect(ctx, dot, [rx + 3 + ((h * 7 + i * 13) % Math.max(1, c - 6)), ry + 3 + ((h * 11 + i * 19) % Math.max(1, c - 6)), 1, 1]);
+      }
+    }
     draw.rect(ctx, sk.line, rect, 1);
   }
 
-  /** Verdeckte Zelle mit 3D-Kanten. */
+  /** Oberfläche einer verdeckten Zelle je Skin-Textur (minesweeper._closed_texture). */
+  function closedTexture(ctx, rx, ry, c, base, bl, bd, tex) {
+    const h = cellHash(rx, ry);
+    if (tex === "soft") {
+      draw.rect(ctx, ui.mix(base, bl, 0.12), [rx + 2, ry + 2, c - 4, fl((c - 4) / 2)]);
+    } else if (tex === "grass") {
+      for (let i = 0; i < 3; i++) {
+        const px = rx + 4 + ((h * 5 + i * 11) % Math.max(1, c - 8));
+        const py = ry + fl(c / 2) + 2 + ((h * 3 + i * 7) % Math.max(1, fl(c / 2) - 5));
+        const col = i % 2 === 0 ? ui.mix(base, bl, 0.55) : ui.mix(base, bd, 0.4);
+        for (const [ex, ey] of [[px - 2, py - 3], [px, py - 4], [px + 2, py - 3]]) draw.line(ctx, col, [px, py], [ex, ey], 1);
+      }
+    } else if (tex === "ice") {
+      draw.line(ctx, ui.mix(base, W, 0.45), [rx + 3, ry + fl((c * 3) / 5)], [rx + fl((c * 3) / 5), ry + 3], c >= 16 ? 2 : 1);
+      draw.line(ctx, ui.mix(base, W, 0.3), [rx + fl(c / 3), ry + c - 4], [rx + c - 4, ry + fl(c / 3)], 1);
+      const k = Math.max(1, fl(c / 10)), sx = rx + fl((c * 3) / 4), sy = ry + fl(c / 4);
+      draw.line(ctx, ui.mix(base, W, 0.7), [sx - k, sy], [sx + k, sy], 1);
+      draw.line(ctx, ui.mix(base, W, 0.7), [sx, sy - k], [sx, sy + k], 1);
+    } else if (tex === "sand" || tex === "stone") {
+      const d = c >= 24 ? 2 : 1;
+      const f = tex === "sand" ? 0.45 : 0.35;
+      const n = tex === "sand" ? 5 : 4;
+      for (let i = 0; i < n; i++) {
+        const col = i % 2 === 0 ? ui.mix(base, bd, f) : ui.mix(base, bl, f + 0.05);
+        draw.rect(ctx, col, [rx + 3 + ((h * 5 + i * 11) % Math.max(1, c - 6)), ry + 3 + ((h * 3 + i * 17) % Math.max(1, c - 6)), d, d]);
+      }
+      if (tex === "stone" && c >= 16 && h % 3 === 0) {
+        draw.lines(ctx, ui.mix(base, bd, 0.6), false, [[rx + fl((c * 2) / 3), ry + 2], [rx + fl(c / 2), ry + fl(c / 3)], [rx + fl((c * 3) / 5), ry + fl(c / 2)]], 1);
+      }
+    } else if (tex === "lava") {
+      const pts = h % 2 === 0
+        ? [[rx + fl(c / 5), ry + fl(c / 3)], [rx + fl(c / 2), ry + fl(c / 2)], [rx + fl((c * 2) / 5), ry + fl((c * 3) / 4)]]
+        : [[rx + fl((c * 3) / 4), ry + fl(c / 4)], [rx + fl(c / 2), ry + fl(c / 2)], [rx + fl((c * 3) / 5), ry + fl((c * 4) / 5)]];
+      draw.lines(ctx, ui.mix(base, [255, 120, 40], 0.45), false, pts, 2);
+      if (c >= 16) draw.lines(ctx, [255, 190, 90], false, pts, 1);
+    } else if (tex === "neon") {
+      const q = fl(c / 5);
+      draw.rect(ctx, ui.mix(base, bl, 0.35), [rx + q, ry + q, c - 2 * q, c - 2 * q], 1);
+    } else if (tex === "wood" || tex === "wave") {
+      const col = tex === "wood" ? ui.mix(base, bd, 0.35) : ui.mix(base, bl, 0.5);
+      for (const k of [1, 2]) {
+        const y0 = ry + (c * k) / 3.0;
+        const pts = [];
+        for (let i = 0; i < c - 3; i += 2) {
+          pts.push([rx + 2 + i, tex === "wood" ? y0 + Math.sin((rx + i) * 0.25 + k * 2.1) * c * 0.06 : y0 + Math.sin(i * 0.5 + k) * c * 0.05]);
+        }
+        if (pts.length > 1) draw.lines(ctx, col, false, pts, 1);
+      }
+    } else if (tex === "candy") {
+      const w = Math.max(2, fl(c / 7));
+      const col = ui.mix(base, W, 0.4);
+      draw.line(ctx, col, [rx + 2, ry + fl((c * 2) / 3)], [rx + fl((c * 2) / 3), ry + 2], w);
+      draw.line(ctx, col, [rx + fl(c / 3), ry + c - 3], [rx + c - 3, ry + fl(c / 3)], w);
+    } else if (tex === "stars") {
+      const col = ui.mix(base, W, 0.7);
+      for (let i = 0; i < 3; i++) {
+        const px = rx + 3 + ((h * 5 + i * 11) % Math.max(1, c - 6));
+        const py = ry + 3 + ((h * 3 + i * 17) % Math.max(1, c - 6));
+        draw.rect(ctx, col, [px, py, 1, 1]);
+        if (i === 0 && c >= 20) {
+          draw.line(ctx, col, [px - 2, py], [px + 2, py], 1);
+          draw.line(ctx, col, [px, py - 2], [px, py + 2], 1);
+        }
+      }
+    }
+  }
+
+  /** Verdeckte Zelle mit 3D-Kanten und Skin-Textur. */
   function drawClosedCell(ctx, rect, sk, hover) {
     sk = sk || SKIN_FALLBACK;
     const rx = rect.x, ry = rect.y, c = rect.w;
-    draw.rect(ctx, hover ? sk.hover : sk.tile, rect);
+    const base = hover ? sk.hover : sk.tile;
+    draw.rect(ctx, base, rect);
+    const tex = sk.tex || "plain";
+    if (c >= 10) closedTexture(ctx, rx, ry, c, base, sk.bev_l, sk.bev_d, tex);
     draw.line(ctx, sk.bev_l, [rx, ry + 1], [rx + c - 1, ry + 1], 2);
     draw.line(ctx, sk.bev_l, [rx + 1, ry], [rx + 1, ry + c - 1], 2);
     draw.line(ctx, sk.bev_d, [rx + 1, ry + c - 1], [rx + c - 1, ry + c - 1], 2);
     draw.line(ctx, sk.bev_d, [rx + c - 1, ry + 1], [rx + c - 1, ry + c - 1], 2);
+    if (tex === "retro" && c >= 16) {
+      draw.line(ctx, sk.bev_l, [rx + 2, ry + 2], [rx + c - 3, ry + 2], 1);
+      draw.line(ctx, sk.bev_l, [rx + 2, ry + 2], [rx + 2, ry + c - 3], 1);
+      draw.line(ctx, sk.bev_d, [rx + 3, ry + c - 3], [rx + c - 3, ry + c - 3], 1);
+      draw.line(ctx, sk.bev_d, [rx + c - 3, ry + 3], [rx + c - 3, ry + c - 3], 1);
+    }
   }
 
   /** Fahne mittig in eine Zelle der Kantenlänge cell. */

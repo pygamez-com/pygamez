@@ -39,61 +39,97 @@
   // Liste) wird einmalig übernommen.
   const LEGACY_SKINS = ["grey", "green", "orange", "blue"];
 
-  /** Zeichnet den Dino in Rechteck r (u = Maßstab, f = Bein-Phase) - wie TRexRunnerGame._paint_dino. */
-  function paintDino(ctx, r, u, body, acc, f, ducking) {
+  /**
+   * Zeichnet den Dino in Rechteck r (u = Maßstab, f = Bein-Phase) - wie
+   * TRexRunnerGame._paint_dino: Zacken, Bauch, Augenglanz, Nasenloch, Maul,
+   * Ärmchen, Füße; Muster "lava" (glühende Risse in Farbe alt).
+   */
+  function paintDino(ctx, r, u, body, acc, f, ducking, pat = "plain", alt = [255, 140, 40]) {
     const dark = body.map((c) => I(c * 0.6));
+    const light = ui.mix(body, [255, 255, 255], 0.35);
+    const px = Math.max(1, I(u));
     if (ducking) {
-      // Geduckt: langgestreckter Körper
+      for (let k = 0; k < 4; k++) {
+        const bx = r.x + I((6 + k * 7) * u);
+        draw.polygon(ctx, dark, [[bx, r.y + I(2 * u)], [bx + I(3 * u), r.y - I(3 * u)], [bx + I(6 * u), r.y + I(2 * u)]]);
+      }
       draw.rect(ctx, body, r, 0, I(6 * u));
+      draw.rect(ctx, light, [r.x + I(8 * u), r.bottom - I(6 * u), r.w - I(22 * u), I(4 * u)], 0, I(2 * u));
+      if (pat === "lava") {
+        draw.lines(ctx, alt, false, [[r.x + I(8 * u), r.y + I(5 * u)], [r.x + I(14 * u), r.y + I(9 * u)], [r.x + I(20 * u), r.y + I(6 * u)]], px);
+      }
       const eye = [r.right - I(8 * u), r.y + I(7 * u)];
       draw.circle(ctx, [250, 250, 250], eye, Math.max(2, I(3 * u)));
       draw.circle(ctx, [20, 20, 20], eye, Math.max(1, I(1.5 * u)));
-      // Beinchen
+      draw.rect(ctx, [255, 255, 255], [eye[0] - px, eye[1] - px, px, px]);
+      draw.rect(ctx, dark, [r.right - I(3 * u), r.y + I(4 * u), px, px]);
+      draw.line(ctx, dark, [r.right - I(9 * u), r.y + I(13 * u)], [r.right - I(2 * u), r.y + I(13 * u)], px);
       for (let i = 0; i < 2; i++) {
         const lx = r.x + I((10 + i * 22) * u);
         const ly = r.bottom;
         const dh = I(((i + f) % 2 ? 6 : 3) * u);
         draw.rect(ctx, dark, [lx, ly, I(5 * u), dh]);
+        draw.rect(ctx, dark, [lx, ly + dh - px, I(8 * u), px]);
       }
       const head = new PG.Rect(r.right - I(16 * u), r.y, I(16 * u), I(12 * u));
-      paintAcc(ctx, head, r, u, acc, dark, true);
+      paintAcc(ctx, head, r, u, acc, dark, true, eye);
       return;
     }
-    // Stehend/Springend: Körper + Kopf + Schwanz
     const head = new PG.Rect(r.right - I(20 * u), r.y, I(20 * u), I(18 * u));
+    for (let k = 0; k < 3; k++) {
+      const bx = r.x + I((8 + k * 6) * u);
+      draw.polygon(ctx, dark, [[bx, r.y + I(12 * u)], [bx + I(3 * u), r.y + I(5 * u)], [bx + I(6 * u), r.y + I(12 * u)]]);
+    }
     draw.rect(ctx, body, [r.x + I(6 * u), r.y + I(10 * u), r.w - I(10 * u), r.h - I(18 * u)], 0, I(5 * u));
+    draw.rect(ctx, light, [r.x + I(16 * u), r.y + I(20 * u), I(20 * u), I(14 * u)], 0, I(5 * u));
     draw.rect(ctx, body, head, 0, I(4 * u));
-    // Schwanz
     draw.polygon(ctx, body, [
       [r.x + I(6 * u), r.y + I(14 * u)],
       [r.x - I(8 * u), r.y + I(8 * u)],
       [r.x + I(6 * u), r.y + I(24 * u)],
     ]);
-    // Auge
+    if (pat === "lava") {
+      for (const pts of [[[10, 16], [16, 22], [13, 28]], [[22, 13], [27, 18], [32, 17]], [[2, 13], [6, 17]]]) {
+        draw.lines(ctx, alt, false, pts.map(([x, y]) => [r.x + I(x * u), r.y + I(y * u)]), px);
+      }
+    }
+    draw.line(ctx, dark, [head.right - I(9 * u), head.y + I(13 * u)], [head.right - I(2 * u), head.y + I(13 * u)], px);
+    draw.rect(ctx, dark, [head.right - I(3 * u), head.y + I(4 * u), px, px]);
     const eye = [head.right - I(6 * u), head.y + I(6 * u)];
     draw.circle(ctx, [250, 250, 250], eye, Math.max(2, I(3 * u)));
     draw.circle(ctx, [20, 20, 20], eye, Math.max(1, I(1.5 * u)));
-    // Beine
+    draw.rect(ctx, [255, 255, 255], [eye[0] - px, eye[1] - px, px, px]);
+    draw.rect(ctx, dark, [r.x + I(33 * u), r.y + I(22 * u), I(5 * u), Math.max(1, I(2 * u))]);
+    draw.rect(ctx, dark, [r.x + I(37 * u), r.y + I(22 * u), Math.max(1, I(2 * u)), I(3 * u)]);
     for (let i = 0; i < 2; i++) {
       const lx = r.x + I((10 + i * 14) * u);
       const ly = r.bottom - I(10 * u);
       const dh = I(((i + f) % 2 ? 10 : 5) * u);
       draw.rect(ctx, dark, [lx, ly, I(6 * u), dh]);
+      draw.rect(ctx, dark, [lx, ly + dh - Math.max(1, I(2 * u)), I(9 * u), Math.max(1, I(2 * u))]);
     }
-    paintAcc(ctx, head, r, u, acc, dark, false);
+    paintAcc(ctx, head, r, u, acc, dark, false, eye);
   }
 
-  /** Zubehör: Schleife, Kappe, Knochen-Zeichnung oder Krone. */
-  function paintAcc(ctx, head, r, u, acc, dark, ducking) {
+  /** Zubehör: Schleife, Kappe, Knochen, Krone, Stirnband, Helm, Piratenhut. */
+  function paintAcc(ctx, head, r, u, acc, dark, ducking, eye) {
+    const px = Math.max(1, I(u));
     if (acc === "bow") {
       const cx = head.x + I(5 * u), cy = head.y + I(1 * u);
-      draw.polygon(ctx, [255, 70, 150], [[cx, cy], [cx - I(6 * u), cy - I(4 * u)], [cx - I(6 * u), cy + I(4 * u)]]);
-      draw.polygon(ctx, [255, 70, 150], [[cx, cy], [cx + I(6 * u), cy - I(4 * u)], [cx + I(6 * u), cy + I(4 * u)]]);
+      const left = [[cx, cy], [cx - I(6 * u), cy - I(4 * u)], [cx - I(6 * u), cy + I(4 * u)]];
+      const right = [[cx, cy], [cx + I(6 * u), cy - I(4 * u)], [cx + I(6 * u), cy + I(4 * u)]];
+      draw.polygon(ctx, [255, 70, 150], left);
+      draw.polygon(ctx, [255, 70, 150], right);
+      if (u >= 1.5) {
+        draw.polygon(ctx, [190, 40, 110], left, 1);
+        draw.polygon(ctx, [190, 40, 110], right, 1);
+      }
       draw.circle(ctx, [255, 190, 220], [cx, cy], Math.max(1, I(2 * u)));
     } else if (acc === "cap") {
       const cap = new PG.Rect(head.x + I(1 * u), head.y - I(5 * u), head.w - I(4 * u), I(7 * u));
       draw.rect(ctx, [60, 40, 120], cap, 0, I(3 * u));
-      draw.rect(ctx, [60, 40, 120], [cap.right - I(2 * u), cap.bottom - I(3 * u), I(8 * u), I(3 * u)]);
+      draw.rect(ctx, [44, 28, 92], [cap.right - I(2 * u), cap.bottom - I(3 * u), I(8 * u), I(3 * u)]);
+      draw.line(ctx, [96, 72, 170], [cap.x + I(3 * u), cap.y + px], [cap.right - I(4 * u), cap.y + px], 1);
       draw.circle(ctx, [255, 220, 90], [cap.centerx, cap.y + I(2 * u)], Math.max(1, I(1.5 * u)));
     } else if (acc === "bones") {
       let xs, y0, y1;
@@ -107,12 +143,34 @@
         y1 = r.bottom - I(14 * u);
       }
       for (const x of xs) draw.line(ctx, dark, [x, y0], [x, y1], Math.max(1, I(2 * u)));
+      draw.circle(ctx, dark, eye, Math.max(3, I(4 * u)), px);
     } else if (acc === "crown") {
       const cx = head.centerx - I(1 * u), by = head.y + I(1 * u);
       const pts = [[cx - I(7 * u), by], [cx - I(7 * u), by - I(7 * u)], [cx - I(3 * u), by - I(3 * u)],
         [cx, by - I(8 * u)], [cx + I(3 * u), by - I(3 * u)], [cx + I(7 * u), by - I(7 * u)], [cx + I(7 * u), by]];
       draw.polygon(ctx, [255, 214, 70], pts);
       draw.polygon(ctx, [170, 120, 20], pts, Math.max(1, I(u)));
+      for (const [gx, gc] of [[-4, [80, 160, 255]], [0, [240, 60, 80]], [4, [80, 220, 120]]]) {
+        draw.circle(ctx, gc, [cx + I(gx * u), by - I(2 * u)], Math.max(1, I(u)));
+      }
+    } else if (acc === "ninja") {
+      const band = [220, 50, 60];
+      draw.rect(ctx, band, [head.x, head.y + I(1 * u), head.w, Math.max(2, I(2.5 * u))]);
+      const kx = head.x, ky = head.y + I(2 * u);
+      draw.line(ctx, band, [kx, ky], [kx - I(7 * u), ky - I(3 * u)], Math.max(1, I(2 * u)));
+      draw.line(ctx, band, [kx, ky], [kx - I(6 * u), ky + I(4 * u)], Math.max(1, I(2 * u)));
+    } else if (acc === "astro") {
+      const rr = I(head.w * 0.68);
+      draw.circle(ctx, [200, 230, 255], [head.centerx, head.centery], rr, Math.max(1, I(1.5 * u)));
+      draw.arc(ctx, [255, 255, 255], [head.centerx - rr + I(3 * u), head.centery - rr + I(3 * u), 2 * rr - I(6 * u), 2 * rr - I(6 * u)], 1.9, 2.8, px);
+      draw.rect(ctx, [150, 160, 180], [head.x - I(1 * u), head.bottom - I(1 * u), head.w + I(2 * u), Math.max(2, I(3 * u))]);
+    } else if (acc === "pirate") {
+      draw.line(ctx, [20, 20, 20], [head.x + I(2 * u), head.y + I(2 * u)], eye, px);
+      draw.circle(ctx, [20, 20, 20], eye, Math.max(2, I(3 * u)));
+      const hat = [[head.x - I(3 * u), head.y + I(1 * u)], [head.centerx, head.y - I(8 * u)], [head.right + I(3 * u), head.y + I(1 * u)]];
+      draw.polygon(ctx, [30, 26, 32], hat);
+      draw.line(ctx, [200, 170, 70], hat[0], hat[2], px);
+      draw.circle(ctx, [240, 240, 240], [head.centerx, head.y - I(3 * u)], Math.max(1, I(1.5 * u)));
     }
   }
 
@@ -155,7 +213,7 @@
       const u = Math.min(rect.w / 64.0, rect.h / 56.0);
       const w = I(44 * u), h = I(46 * u);
       const r = new PG.Rect(rect.centerx + I(4 * u) - Math.floor(w / 2), rect.centery + I(2 * u) - Math.floor(h / 2), w, h);
-      paintDino(ctx, r, u, p.body, p.acc || "none", 0, false);
+      paintDino(ctx, r, u, p.body, p.acc || "none", 0, false, p.pat || "plain", p.alt || [255, 140, 40]);
     }
 
     // ===================================================== Aufbau / Reset
@@ -557,7 +615,7 @@
       const ducking = this.ducking && this.onGround;
       // Beine laufen nur am Boden animiert (geduckt immer)
       const f = ducking || (this.onGround && this.state === RUN) ? I(this.runFrame) % 2 : 0;
-      paintDino(ctx, r, this.scale, body, sk.acc || "none", f, ducking);
+      paintDino(ctx, r, this.scale, body, sk.acc || "none", f, ducking, sk.pat || "plain", sk.alt || [255, 140, 40]);
     }
 
     drawObstacles(ctx) {

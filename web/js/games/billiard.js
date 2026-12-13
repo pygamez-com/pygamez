@@ -60,6 +60,28 @@
   const PHYS_DT = 1 / 60;
 
   const POCKETS = [[-HW, -HH], [0, -HH], [HW, -HH], [-HW, HH], [0, HH], [HW, HH]];
+  // Skin-Look: feste Filz-Punkte und Diamant-Markierungen (Tisch-Koordinaten)
+  const FELT = [];
+  for (let i = 0; i < 48; i++) FELT.push([((i * 73 + 17) % 241) - 120, ((i * 41 + 7) % 121) - 60]);
+  const DM = BR * 1.2;
+  const DIAMONDS = [
+    ...[1, 2, 3, 5, 6, 7].map((k) => [-HW + (k * HW) / 4, -HH - DM]),
+    ...[1, 2, 3, 5, 6, 7].map((k) => [-HW + (k * HW) / 4, HH + DM]),
+    ...[1, 2, 3].map((k) => [-HW - DM, -HH + (k * HH) / 2]),
+    ...[1, 2, 3].map((k) => [HW + DM, -HH + (k * HH) / 2]),
+  ];
+
+  /** Queue von der Spitze a zum Griff b (billiard.draw_cue). */
+  function drawCue(g, a, b, sk, w = 5) {
+    const pt = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    draw.line(g, sk.stick, a, b, w);
+    draw.line(g, ui.mix(sk.stick_d, [0, 0, 0], 0.35), pt(0.62), pt(0.8), w + 1);
+    const ring = ui.mix(sk.stick, [255, 255, 255], 0.5);
+    for (const t of [0.6, 0.82]) draw.line(g, ring, pt(t), pt(t + 0.02), w + 1);
+    draw.line(g, [236, 236, 226], a, pt(0.07), w);
+    draw.line(g, [70, 110, 200], a, pt(0.02), w);
+    draw.line(g, sk.stick_d, pt(0.07), b, 1);
+  }
 
   const SETUP = "setup", PLAY = "play", OVER = "over";
   const VARIANTS = ["8ball", "9ball", "practice"];
@@ -84,23 +106,37 @@
 
     /** Shop-Vorschau: ein Stück Tisch mit Bande, Tuch, Kugel und Queue. */
     static skinPreview(ctx, rect, p, anim) {
-      const rail = rect.inflate(-Math.max(4, Math.floor(rect.w / 12)), -Math.max(4, Math.floor(rect.h / 8)));
-      draw.rect(ctx, p.rail, rail, 0, Math.max(3, Math.floor(rail.h / 8)));
-      draw.rect(ctx, p.rail_hi, rail, 3, Math.max(3, Math.floor(rail.h / 8)));
-      const e = Math.max(4, Math.floor(rail.h / 7));
+      const fl = Math.floor;
+      const rail = rect.inflate(-Math.max(4, fl(rect.w / 12)), -Math.max(4, fl(rect.h / 8)));
+      draw.rect(ctx, p.rail, rail, 0, Math.max(3, fl(rail.h / 8)));
+      draw.rect(ctx, p.rail_hi, rail, 3, Math.max(3, fl(rail.h / 8)));
+      const e = Math.max(4, fl(rail.h / 7));
       const bed = rail.inflate(-2 * e, -2 * e);
+      const cd = Math.max(2, fl(e / 2));
+      draw.rect(ctx, ui.mix(p.rail, p.rail_hi, 0.5), bed.inflate(cd, cd));
       draw.rect(ctx, p.cloth, bed);
-      draw.rect(ctx, p.cloth_d, bed, 2);
-      for (const [px, py] of [[bed.x, bed.y], [bed.right, bed.y], [bed.x, bed.bottom], [bed.right, bed.bottom], [bed.centerx, bed.y], [bed.centerx, bed.bottom]]) {
-        draw.circle(ctx, COL_POCKET, [px, py], Math.max(2, Math.floor(e / 2) + 1));
+      for (let i = 0; i < 18; i++) {
+        draw.rect(ctx, p.cloth_d, [bed.x + 2 + ((i * 73 + 17) % Math.max(1, bed.w - 4)), bed.y + 2 + ((i * 41 + 7) % Math.max(1, bed.h - 4)), 1, 1]);
       }
-      const br = Math.max(3, Math.floor(bed.h / 7));
-      const bx = bed.centerx + Math.floor(bed.w / 8), by = bed.centery;
+      draw.rect(ctx, p.cloth_d, bed, 2);
+      const dcol = ui.mix(p.rail_hi, [255, 255, 255], 0.55);
+      const k = Math.max(1, fl(e / 4));
+      for (const j of [1, 2, 3, 5, 6, 7]) {
+        const x = bed.x + fl((bed.w * j) / 8);
+        for (const y of [rail.y + fl(e / 2), rail.bottom - 1 - fl(e / 2)]) draw.polygon(ctx, dcol, [[x, y - k], [x + k, y], [x, y + k], [x - k, y]]);
+      }
+      const rim = ui.mix(p.rail, [0, 0, 0], 0.5);
+      for (const [px, py] of [[bed.x, bed.y], [bed.right, bed.y], [bed.x, bed.bottom], [bed.right, bed.bottom], [bed.centerx, bed.y], [bed.centerx, bed.bottom]]) {
+        draw.circle(ctx, rim, [px, py], Math.max(2, fl(e / 2) + 1) + 1);
+        draw.circle(ctx, COL_POCKET, [px, py], Math.max(2, fl(e / 2) + 1));
+      }
+      const br = Math.max(3, fl(bed.h / 7));
+      const bx = bed.centerx + fl(bed.w / 8), by = bed.centery;
       draw.circle(ctx, COL_CUE, [bx, by], br);
-      const sx = bx - br - 3, sy = by + Math.floor(br / 2);
+      draw.circle(ctx, [255, 255, 255], [bx - fl(br / 3), by - fl(br / 3)], Math.max(1, fl(br / 3)));
+      const sx = bx - br - 3, sy = by + fl(br / 2);
       const ex = bed.x + 2, ey = bed.bottom - 2;
-      draw.line(ctx, p.stick, [sx, sy], [ex, ey], 5);
-      draw.line(ctx, p.stick_d, [sx, sy], [ex, ey], 1);
+      drawCue(ctx, [sx, sy], [ex, ey], p);
     }
 
     // ===================================================== Aufbau / Reset
@@ -1124,15 +1160,34 @@
       g.clearRect(0, 0, this.width, this.height);
       const rail = this.corners(BR * 2.4).map(([x, y]) => this.project(x, y).slice(0, 2));
       const bed = this.corners(0).map(([x, y]) => this.project(x, y).slice(0, 2));
+      const cush = this.corners(BR * 0.9).map(([x, y]) => this.project(x, y).slice(0, 2));
       const sk = this.tsk();
       draw.polygon(g, sk.rail, rail);
       draw.polygon(g, sk.rail_hi, rail, 3);
+      draw.polygon(g, ui.mix(sk.rail, [0, 0, 0], 0.4), rail, 1);
+      draw.polygon(g, ui.mix(sk.rail, sk.rail_hi, 0.5), cush);
       draw.polygon(g, sk.cloth, bed);
+      // Filz-Struktur
+      for (const [fx, fy] of FELT) {
+        const [sx, sy] = this.project(fx, fy);
+        draw.rect(g, sk.cloth_d, [Math.trunc(sx), Math.trunc(sy), 1, 1]);
+      }
       // leichte Feld-Schattierung
       draw.polygon(g, sk.cloth_d, bed, 2);
+      // Diamanten auf der Bande
+      const dcol = ui.mix(sk.rail_hi, [255, 255, 255], 0.55);
+      for (const [dx, dy] of DIAMONDS) {
+        const [sx, sy, sc] = this.project(dx, dy);
+        const k = Math.max(2, Math.trunc(1.1 * sc));
+        const x = Math.trunc(sx), y = Math.trunc(sy);
+        draw.polygon(g, dcol, [[x, y - k], [x + k, y], [x, y + k], [x - k, y]]);
+      }
+      const rim = ui.mix(sk.rail, [0, 0, 0], 0.5);
       for (const [px, py] of POCKETS) {
         const [sx, sy, sc] = this.project(px, py);
-        draw.circle(g, COL_POCKET, [sx, sy], Math.max(4, Math.trunc(POCKET_R * sc)));
+        const pr = Math.max(4, Math.trunc(POCKET_R * sc));
+        draw.circle(g, rim, [Math.trunc(sx), Math.trunc(sy)], pr + Math.max(1, Math.trunc(sc)));
+        draw.circle(g, COL_POCKET, [Math.trunc(sx), Math.trunc(sy)], pr);
       }
       this.tableCache = { key, ps, canvas: c };
       return c;
@@ -1243,8 +1298,7 @@
       const pull = 4 + this.power * 16;
       const bs2 = this.project(this.cue.x - ox * (BR + pull), this.cue.y - oy * (BR + pull), 0);
       const es2 = this.project(this.cue.x - ox * (BR + pull + 70), this.cue.y - oy * (BR + pull + 70), 0);
-      draw.line(ctx, this.tsk().stick, bs2, es2, 5);
-      draw.line(ctx, this.tsk().stick_d, bs2, es2, 1);
+      drawCue(ctx, [bs2[0], bs2[1]], [es2[0], es2[1]], this.tsk());
     }
 
     drawHud(ctx) {

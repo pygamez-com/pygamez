@@ -114,8 +114,106 @@
       const w = SKIN_GOLD_WAVE[k % SKIN_GOLD_WAVE.length];
       const alt = sk.alt || body;
       col = col.map((c, j) => Math.floor((c * (100 - w) + alt[j] * w) / 100));
+    } else if (pat === "diamond") {
+      if (k % 4 === 2) { const alt = sk.alt || body; col = col.map((c, j) => (alt[j] + c) >> 1); }
+    } else if (pat === "lava") {
+      if (k % 5 === 2) { const alt = sk.alt || body; col = col.map((c, j) => (alt[j] + c) >> 1); }
+    } else if (pat === "stars") {
+      if (k % 4 === 1) { const alt = sk.alt || body; col = col.map((c, j) => (alt[j] + c * 3) >> 2); }
+    } else if (pat === "candy") {
+      if (k % 2 === 1) { const alt = sk.alt || body; col = col.map((c, j) => (alt[j] * 3 + c) >> 2); }
     }
     return col;
+  }
+
+  const shade = (col, pct) => col.map((c) => Math.floor((c * pct) / 100));
+  const lift = (col, pct) => col.map((c) => c + Math.floor(((255 - c) * pct) / 100));
+
+  /**
+   * Ein 2D-Segment (Quadrat w x w ab x, y) wie snake.draw_segment: Muster-Detail,
+   * Glanzlinie, dunkle Kante; k = Abstand zum Kopf (0 = Kopf, ohne Muster).
+   */
+  function drawSegment(ctx, x, y, w, col, sk, k, anim) {
+    const rad = Math.max(1, Math.floor((w * 5) / 18));
+    draw.rect(ctx, col, [x, y, w, w], 0, rad);
+    const pat = k > 0 ? sk.pat || "plain" : "head";
+    const alt = sk.alt || col;
+    const u = Math.max(1, Math.floor(w / 9));
+    const cx = x + (w >> 1), cy = y + (w >> 1);
+    if (pat === "diamond") {
+      const d = Math.floor((w * 3) / 10);
+      const pts = [[cx, cy - d], [cx + d, cy], [cx, cy + d], [cx - d, cy]];
+      draw.polygon(ctx, alt, pts);
+      if (w >= 10) draw.polygon(ctx, lift(alt, 30), pts, 1);
+    } else if (pat === "lava") {
+      const glow = 50 + Math.trunc(50 * Math.sin(anim * 3.0 + k * 0.9));
+      const hi = lift(alt, 35);
+      const c = hi.map((a, j) => Math.floor((a * glow + alt[j] * (100 - glow)) / 100));
+      const o = (k % 2) * 2 * u;
+      draw.lines(ctx, c, false, [[x + u, cy - u + o], [cx - u, cy + u], [cx + u, cy - u], [x + w - u - 1, cy + u - o]], Math.max(1, Math.floor(w / 10)));
+      if (w >= 10) draw.line(ctx, c, [cx - u, cy + u], [cx - u, y + w - u - 1], 1);
+    } else if (pat === "stars") {
+      const span = Math.max(0, w - 4 * u);
+      for (let j = 0; j < 2; j++) {
+        const sx = x + 2 * u + Math.floor((((k * 7 + j * 13) % 17) * span) / 16);
+        const sy = y + 2 * u + Math.floor((((k * 5 + j * 11) % 13) * span) / 12);
+        const tw = Math.sin(anim * 4.0 + k * 1.7 + j * 2.3);
+        if (tw > -0.3) {
+          draw.circle(ctx, tw > 0.5 ? lift(alt, 50) : alt, [sx, sy], Math.max(1, Math.floor(w / 14)));
+          if (tw > 0.85 && w >= 12) {
+            draw.line(ctx, alt, [sx - 2 * u, sy], [sx + 2 * u, sy], 1);
+            draw.line(ctx, alt, [sx, sy - 2 * u], [sx, sy + 2 * u], 1);
+          }
+        }
+      }
+    } else if (pat === "candy") {
+      const other = k % 2 === 1 ? sk.body || col : alt;
+      const q = w >> 2;
+      draw.polygon(ctx, other, [[x + (w >> 1), y + 1], [x + w - q, y + 1], [x + (w >> 1), y + w - 2], [x + q, y + w - 2]]);
+    } else if (w >= 8 && k > 0) {
+      const q = w >> 2;
+      draw.rect(ctx, shade(col, 84), [x + q, y + q, w - 2 * q, w - 2 * q], 1, Math.max(1, rad >> 1));
+    }
+    if (pat === "gold" && k % 6 === 3 && w >= 10) {
+      const tw = Math.sin(anim * 5.0 + k);
+      if (tw > 0.2) {
+        const r = Math.max(1, Math.trunc(w * 0.18 * tw));
+        draw.line(ctx, [255, 255, 240], [cx + u - r, cy - u], [cx + u + r, cy - u], 1);
+        draw.line(ctx, [255, 255, 240], [cx + u, cy - u - r], [cx + u, cy - u + r], 1);
+      }
+    }
+    if (w >= 8) draw.line(ctx, lift(col, 45), [x + rad, y + u], [x + w - rad - 1, y + u], Math.max(1, Math.floor(w / 14)));
+    draw.rect(ctx, shade(col, 62), [x, y, w, w], 1, rad);
+  }
+
+  /** Augen mit Glanzpunkt, Nasenlöcher, züngelnde Zunge (snake.draw_head_face). */
+  function drawHeadFace(ctx, cx, cy, dx, dy, c, anim) {
+    const px = -dy, py = dx;
+    const er = Math.max(1, Math.floor((c * 3) / CELL));
+    const T = Math.trunc;
+    if ((anim % 1.6) < 0.22 && c >= 10) {
+      const tx = cx + dx * c * 0.5, ty = cy + dy * c * 0.5;
+      const ex = tx + dx * c * 0.35, ey = ty + dy * c * 0.35;
+      const lw = Math.max(1, Math.floor(c / 14));
+      draw.line(ctx, [220, 50, 70], [T(tx), T(ty)], [T(ex), T(ey)], lw);
+      for (const sign of [-1, 1]) {
+        draw.line(ctx, [220, 50, 70], [T(ex), T(ey)],
+          [T(ex + dx * c * 0.14 + px * sign * c * 0.12), T(ey + dy * c * 0.14 + py * sign * c * 0.12)], lw);
+      }
+    }
+    for (const sign of [-1, 1]) {
+      const ex = cx + (dx * c * 3) / CELL + (px * sign * c * 4) / CELL;
+      const ey = cy + (dy * c * 3) / CELL + (py * sign * c * 4) / CELL;
+      draw.circle(ctx, [250, 250, 250], [T(ex), T(ey)], er);
+      const qx = ex + (dx * c * 1.5) / CELL, qy = ey + (dy * c * 1.5) / CELL;
+      draw.circle(ctx, [20, 20, 30], [T(qx), T(qy)], Math.max(1, Math.floor(er / 3) + (c >= 16 ? 1 : 0)));
+      if (c >= 14) draw.circle(ctx, [255, 255, 255], [T(qx - 1), T(qy - 1)], 1);
+      if (c >= 12) {
+        const nx = cx + (dx * c * 7.5) / CELL + (px * sign * c * 2) / CELL;
+        const ny = cy + (dy * c * 7.5) / CELL + (py * sign * c * 2) / CELL;
+        draw.circle(ctx, [30, 30, 40], [T(nx), T(ny)], 1);
+      }
+    }
   }
 
   const SKIN_FALLBACK = [
@@ -2486,18 +2584,11 @@
       const oy = rect.centery - c;
       const n = path.length;
       const head = NGB.headColor();
-      const rad = Math.max(1, Math.floor((c * 5) / CELL));
       path.forEach(([x, y], i) => {
-        draw.rect(ctx, skinSegmentColor(p, p.body, head, i, n), [ox + x * c + 1, oy + y * c + 1, c - 2, c - 2], 0, rad);
+        drawSegment(ctx, ox + x * c + 1, oy + y * c + 1, c - 2, skinSegmentColor(p, p.body, head, i, n), p, n - 1 - i, anim);
       });
       const [hx, hy] = path[n - 1];
-      const cx = ox + hx * c + c / 2, cy = oy + hy * c + c / 2;
-      const er = Math.max(1, Math.floor((c * 3) / CELL));
-      for (const sign of [-1, 1]) {
-        const ex = cx + (c * 3) / CELL, ey = cy + (sign * c * 4) / CELL;
-        draw.circle(ctx, [250, 250, 250], [Math.trunc(ex), Math.trunc(ey)], er);
-        draw.circle(ctx, [20, 20, 30], [Math.trunc(ex + (c * 1.5) / CELL), Math.trunc(ey)], Math.max(1, Math.floor(er / 3)));
-      }
+      drawHeadFace(ctx, ox + hx * c + c / 2, oy + hy * c + c / 2, 1, 0, c, anim);
     }
 
     drawSnake(ctx, sn, idx) {
@@ -2519,7 +2610,7 @@
       sn.body.forEach(([x, y], i) => {
         // sanfter Verlauf vom Kopf (hell) zum Schwanz (dunkler) + Muster
         const farbe = skinSegmentColor(sk, koerper, kopf, i, n);
-        draw.rect(ctx, farbe, [x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2], 0, 5);
+        drawSegment(ctx, x * CELL + 1, y * CELL + 1, CELL - 2, farbe, sk, n - 1 - i, this.animT);
       });
       if (n) this.drawEyes(ctx, sn);
     }
@@ -2527,14 +2618,7 @@
     drawEyes(ctx, sn) {
       const [hx, hy] = sn.body[sn.body.length - 1];
       const [dx, dy] = sn.direction;
-      const cx = hx * CELL + CELL / 2, cy = hy * CELL + CELL / 2;
-      const px = -dy, py = dx; // senkrecht zur Blickrichtung
-      for (const sign of [-1, 1]) {
-        const ex = cx + dx * 3 + px * sign * 4;
-        const ey = cy + dy * 3 + py * sign * 4;
-        draw.circle(ctx, [250, 250, 250], [Math.trunc(ex), Math.trunc(ey)], 3);
-        draw.circle(ctx, [20, 20, 30], [Math.trunc(ex + dx * 1.5), Math.trunc(ey + dy * 1.5)], 1);
-      }
+      drawHeadFace(ctx, hx * CELL + CELL / 2, hy * CELL + CELL / 2, dx, dy, CELL, sn.alive ? this.animT : 0.5);
     }
 
     // ----- 3D-Renderer --------------------------------------------------------------------

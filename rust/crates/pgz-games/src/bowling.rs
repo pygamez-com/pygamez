@@ -157,48 +157,116 @@ fn score_frames(rolls: &[i64]) -> Vec<Option<i64>> {
 /// Muster (skins.py "bowling"); Muster und Loecher drehen mit `roll`.
 fn draw_skin_bowl(s: &mut Surface, px: f64, py_: f64, r: i32, sk: Skin, roll: f64) {
     let ball = col(sk, "ball", COL_BALL);
+    let hi = col(sk, "hi", COL_BALL_HI);
+    let hole = col(sk, "hole", rgb(18, 22, 60));
     let rf = r as f64;
-    draw::circle(s, ball, (px as i32, py_ as i32), r, 0);
+    let (ix, iy) = (px as i32, py_ as i32);
+    let black = rgb(0, 0, 0);
+    if r >= 6 {
+        draw::circle(s, ui::mix(ball, black, 0.35), (ix, iy), r, 0);
+        draw::circle(s, ball, (ix - r / 10, iy - r / 10), r - 1.max(r / 8), 0);
+    } else {
+        draw::circle(s, ball, (ix, iy), r, 0);
+    }
     let pat = sk.text("pat", "plain");
     let pc = if sk.has("pc") { col(sk, "pc", ball) } else { ball };
     if r >= 6 && pat != "plain" {
         match pat {
             "marble" => {
+                let thin = ui::mix(pc, ball, 0.5);
                 for k in 0..3 {
                     let a = roll + k as f64 * 2.1 + 0.9;
                     let p1 = ((px + a.cos() * rf * 0.2) as i32, (py_ + a.sin() * rf * 0.12) as i32);
+                    let pm = ((px + (a + 0.5).cos() * rf * 0.5) as i32, (py_ + (a + 0.5).sin() * rf * 0.32) as i32);
                     let p2 = ((px + (a + 0.8).cos() * rf * 0.8) as i32, (py_ + (a + 0.8).sin() * rf * 0.5) as i32);
-                    draw::line(s, pc, p1, p2, 1.max(r / 6));
+                    draw::lines(s, pc, false, &[p1, pm, p2], 1.max(r / 8));
+                    let p3 = ((px + (a + 0.2).cos() * rf * 0.66) as i32, (py_ + (a + 0.2).sin() * rf * 0.42) as i32);
+                    draw::line(s, thin, pm, p3, 1);
                 }
             }
             "swirl" => {
                 let c = ((px + roll.cos() * rf * 0.15) as i32, (py_ + roll.sin() * rf * 0.1) as i32);
                 draw::circle(s, pc, c, (rf * 0.55) as i32, 1.max(r / 7));
+                draw::circle(s, ui::mix(pc, ball, 0.4), c, 1.max((rf * 0.3) as i32), 1);
             }
             "stars" => {
                 for k in 0..5 {
                     let a = roll + k as f64 * 1.26;
                     draw::circle(s, pc, ((px + a.cos() * rf * 0.6) as i32, (py_ + a.sin() * rf * 0.36) as i32), 1.max(r / 8), 0);
                 }
+                if r >= 12 {
+                    let q = 2.max(r / 7);
+                    for k in 0..4 {
+                        let a = roll + k as f64 * 1.57 + 0.6;
+                        let (x, y) = ((px + a.cos() * rf * 0.3) as i32, (py_ + a.sin() * rf * 0.5) as i32);
+                        draw::line(s, pc, (x - q, y), (x + q, y), 1);
+                        draw::line(s, pc, (x, y - q), (x, y + q), 1);
+                    }
+                }
             }
             "spots" => {
                 for k in 0..3 {
                     let a = roll + k as f64 * 2.1 + 1.0;
                     draw::circle(s, pc, ((px + a.cos() * rf * 0.55) as i32, (py_ + a.sin() * rf * 0.33) as i32), 1.max(r / 4), 0);
+                    draw::circle(s, pc, ((px + (a + 0.9).cos() * rf * 0.7) as i32, (py_ + (a + 0.9).sin() * rf * 0.42) as i32), 1.max(r / 9), 0);
                 }
+            }
+            "earth" => {
+                for k in 0..3 {
+                    let a = roll + k as f64 * 2.1 + 0.4;
+                    let (cx, cy) = (px + a.cos() * rf * 0.45, py_ + a.sin() * rf * 0.3);
+                    draw::circle(s, pc, (cx as i32, cy as i32), 1.max((rf * 0.26) as i32), 0);
+                    draw::circle(s, pc, ((cx + rf * 0.16) as i32, (cy + rf * 0.1) as i32), 1.max((rf * 0.16) as i32), 0);
+                }
+                draw::ellipse(s, ui::mix(ball, rgb(255, 255, 255), 0.7), (ix - r / 3, iy - r + 1.max(r / 8), 2 * (r / 3), 2.max(r / 6)), 0);
+            }
+            "candy" => {
+                let rr = (r - 1.max(r / 8)) as f64;
+                for k in (0..8).step_by(2) {
+                    let b0 = roll + k as f64 * std::f64::consts::PI / 4.0;
+                    let mut pts = vec![(px, py_)];
+                    for d in [0.0, std::f64::consts::PI / 8.0, std::f64::consts::PI / 4.0] {
+                        pts.push((px + (b0 + d).cos() * rr, py_ + (b0 + d).sin() * rr));
+                    }
+                    draw::polygon(s, pc, &pts, 0);
+                }
+                draw::circle(s, ball, (ix, iy), 1.max(r / 5), 0);
+            }
+            "neon" => {
+                draw::circle(s, pc, (ix, iy), (rf * 0.7) as i32, 1.max(r / 8));
+                draw::circle(s, ui::mix(pc, rgb(255, 255, 255), 0.5), (ix, iy), (rf * 0.7) as i32, 1);
+                draw::circle(s, ui::mix(pc, ball, 0.5), (ix, iy), (rf * 0.4) as i32, 1);
+            }
+            "pearl" => {
+                draw::circle(s, ui::mix(ball, pc, 0.6), ((px + rf * 0.15) as i32, (py_ + rf * 0.2) as i32), (rf * 0.6) as i32, 0);
+                draw::circle(s, ui::mix(ball, rgb(190, 225, 255), 0.6), ((px - rf * 0.2) as i32, (py_ + rf * 0.25) as i32), (rf * 0.42) as i32, 0);
+                draw::circle(s, ui::mix(ball, rgb(220, 255, 210), 0.5), ((px + rf * 0.3) as i32, (py_ - rf * 0.1) as i32), (rf * 0.28) as i32, 0);
             }
             _ => {}
         }
     }
-    draw::circle(s, col(sk, "hi", COL_BALL_HI), ((px - rf * 0.35) as i32, (py_ - rf * 0.35) as i32), 1.max((rf * 0.32) as i32), 0);
-    // Fingerloecher rotieren mit dem Ball
     if r >= 6 {
-        let hole = col(sk, "hole", rgb(18, 22, 60));
+        draw::circle(s, ui::mix(ball, black, 0.55), (ix, iy), r, 1);
+        draw::circle(s, ui::mix(ball, hi, 0.5), ((px - rf * 0.32) as i32, (py_ - rf * 0.32) as i32), 1.max((rf * 0.42) as i32), 0);
+    }
+    let hr0 = if r < 6 { rf * 0.32 } else { rf * 0.24 };
+    draw::circle(s, hi, ((px - rf * 0.35) as i32, (py_ - rf * 0.35) as i32), 1.max(hr0 as i32), 0);
+    if r >= 10 {
+        draw::circle(s, rgb(255, 255, 255), ((px - rf * 0.42) as i32, (py_ - rf * 0.42) as i32), 1.max(r / 12), 0);
+    }
+    // Fingerloecher rotieren mit dem Ball (mit Tiefe)
+    if r >= 6 {
+        let (lip, deep) = (ui::mix(ball, hi, 0.5), ui::mix(hole, black, 0.5));
         for k in 0..3 {
             let a = roll + k as f64 * 2.1;
-            let hx = px + a.cos() * rf * 0.45;
-            let hy = py_ + a.sin() * rf * 0.45 * 0.6;
-            draw::circle(s, hole, (hx as i32, hy as i32), 1.max((rf * 0.14) as i32), 0);
+            let hx = (px + a.cos() * rf * 0.45) as i32;
+            let hy = (py_ + a.sin() * rf * 0.45 * 0.6) as i32;
+            let hr = 1.max((rf * 0.14) as i32);
+            draw::circle(s, lip, (hx, hy + 1), hr, 0);
+            draw::circle(s, hole, (hx, hy), hr, 0);
+            if hr >= 3 {
+                draw::circle(s, deep, (hx, hy - hr / 3), 1.max(hr * 2 / 3), 0);
+            }
         }
     }
 }

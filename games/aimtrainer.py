@@ -114,53 +114,125 @@ EARN_HITS = 10
 EARN_ACC = 3
 
 
+_OUTLINE = (10, 10, 14)
+
+
+def rainbow_color(t):
+    """Regenbogen-Skin: Farbton wandert mit der Zeit (ganzzahlig, wie Web/Rust)."""
+    h = (t * 0.25) % 1.0 * 6.0
+    i = int(h)
+    f = h - i
+    q, u = int(255 * (1.0 - f)), int(255 * f)
+    rgb = ((255, u, 0), (q, 255, 0), (0, 255, u), (0, q, 255), (u, 0, 255), (255, 0, q))[i % 6]
+    return ui.mix(rgb, (255, 255, 255), 0.2)
+
+
+def crosshair_color(sk, accent, t):
+    """Farbe des Fadenkreuzes: Skin-Farbe, Theme-Akzent oder Regenbogen."""
+    if sk.get("fx") == "rainbow":
+        return rainbow_color(t)
+    return tuple(sk.get("col") or accent)
+
+
 def draw_crosshair(s, cx, cy, shape, col, kick=0.0, scale=1.0):
     """Zeichnet das Fadenkreuz eines Skins (skins.py "aim") um (cx, cy).
 
-    shape: cross (bisheriger Look) / dot / circle / tee / gap / ring;
+    shape: cross (bisheriger Look) / dot / circle / tee / gap / ring /
+    sniper (Mil-Punkte) / star / chevron; alles mit dunkler Kontur, damit es
+    auf jedem Hintergrund lesbar bleibt, der Mittelpunkt mit Schein.
     kick (0..1) spreizt die Arme beim Rückstoß, scale vergrößert für die
     Shop-Vorschau.
     """
     ext = int(4 * kick * scale)
     w = max(1, int(round(2 * scale)))
     dot = max(1, int(round(2 * scale)))
+    prims = []                          # (Art, a, b, Breite)
+    faint = []                          # (Radius, Alpha)
+    center = True
 
-    def arms(gap, arm, dirs=((1, 0), (-1, 0), (0, 1), (0, -1))):
+    def arms(gap, arm, dirs=((1, 0), (-1, 0), (0, 1), (0, -1)), lw=w):
         for dx, dy in dirs:
-            pygame.draw.line(s, col, (cx + dx * gap, cy + dy * gap),
-                             (cx + dx * (gap + arm), cy + dy * (gap + arm)), w)
+            prims.append(("line", (cx + dx * gap, cy + dy * gap),
+                          (cx + dx * (gap + arm), cy + dy * (gap + arm)), lw))
 
-    def faint_ring(r, alpha=120):
+    if shape == "dot":
+        r = max(2, int(round(3 * scale))) + ext // 2
+        prims.append(("disc", (cx, cy), r, 0))
+        center = False
+    elif shape == "circle":
+        prims.append(("ring", (cx, cy), int(round(9 * scale)) + ext, w))
+    elif shape == "tee":
+        arms(int(round(5 * scale)), int(round(9 * scale)) + ext, ((1, 0), (-1, 0), (0, 1)))
+    elif shape == "gap":
+        arms(int(round(8 * scale)) + ext, int(round(7 * scale)))
+        center = False
+    elif shape == "ring":
+        r = int(round(8 * scale)) + ext
+        prims.append(("ring", (cx, cy), r, w))
+        faint.append((r + int(round(5 * scale)), 150))
+    elif shape == "sniper":
+        lw = max(1, int(round(scale)))
+        gap, arm = int(round(3 * scale)) + ext, int(round(11 * scale))
+        arms(gap, arm, lw=lw)
+        md = max(1, int(round(1.2 * scale)))
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for k in (1, 2):
+                d = gap + arm * k // 3
+                prims.append(("disc", (cx + dx * d, cy + dy * d), md, 0))
+        prims.append(("ring", (cx, cy), int(round(13 * scale)) + ext, lw))
+    elif shape == "star":
+        rr = int(round(9 * scale)) + ext
+        pts = []
+        for k in range(8):
+            a = k * math.pi / 4 - math.pi / 2
+            d = rr if k % 2 == 0 else rr * 0.38
+            pts.append((cx + math.cos(a) * d, cy + math.sin(a) * d))
+        prims.append(("poly", pts, None, max(1, w // 2 + 1)))
+    elif shape == "chevron":
+        gap, a = int(round(4 * scale)) + ext, int(round(8 * scale))
+        prims.append(("line", (cx - a, cy + gap + a), (cx, cy + gap), w))
+        prims.append(("line", (cx, cy + gap), (cx + a, cy + gap + a), w))
+        prims.append(("line", (cx, cy - gap), (cx, cy - gap - int(round(5 * scale))), w))
+    else:                               # "cross" - bisheriger Look
+        arms(int(round(5 * scale)), int(round(9 * scale)) + ext)
+        faint.append((int(round(14 * scale)), 120))
+    if center:
+        prims.append(("disc", (cx, cy), dot, 0))
+
+    # 1) dunkle Kontur
+    for kind, a, b, lw in prims:
+        if kind == "line":
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            ln = math.hypot(dx, dy) or 1.0
+            ux, uy = dx / ln, dy / ln
+            pygame.draw.line(s, _OUTLINE, (a[0] - ux, a[1] - uy), (b[0] + ux, b[1] + uy), lw + 2)
+        elif kind == "ring":
+            pygame.draw.circle(s, _OUTLINE, a, b + 1, lw + 2)
+        elif kind == "disc":
+            pygame.draw.circle(s, _OUTLINE, a, b + 1)
+        else:
+            pygame.draw.polygon(s, _OUTLINE, a, lw + 2)
+    # 2) Schein um den Mittelpunkt und blasse Ringe
+    if center or shape == "dot":
+        gr = (dot if center else max(2, int(round(3 * scale)))) * 2 + 1
+        glow = pygame.Surface((2 * gr + 2, 2 * gr + 2), pygame.SRCALPHA)
+        pygame.draw.circle(glow, (*col, 45), (gr + 1, gr + 1), gr)
+        s.blit(glow, (cx - gr - 1, cy - gr - 1))
+    for r, alpha in faint:
         size = 2 * r + 2
         ring = pygame.Surface((size, size), pygame.SRCALPHA)
         pygame.draw.circle(ring, (*col, alpha), (r + 1, r + 1), r, max(1, w // 2))
         s.blit(ring, (cx - r - 1, cy - r - 1))
-
-    if shape == "dot":
-        r = max(2, int(round(3 * scale))) + ext // 2
-        pygame.draw.circle(s, (10, 10, 14), (cx, cy), r + max(1, w // 2))
-        pygame.draw.circle(s, col, (cx, cy), r)
-    elif shape == "circle":
-        r = int(round(9 * scale)) + ext
-        pygame.draw.circle(s, col, (cx, cy), r, w)
-        pygame.draw.circle(s, col, (cx, cy), dot)
-    elif shape == "tee":
-        gap, arm = int(round(5 * scale)), int(round(9 * scale)) + ext
-        arms(gap, arm, ((1, 0), (-1, 0), (0, 1)))
-        pygame.draw.circle(s, col, (cx, cy), dot)
-    elif shape == "gap":
-        gap, arm = int(round(8 * scale)) + ext, int(round(7 * scale))
-        arms(gap, arm)
-    elif shape == "ring":
-        r = int(round(8 * scale)) + ext
-        pygame.draw.circle(s, col, (cx, cy), r, w)
-        faint_ring(r + int(round(5 * scale)), 150)
-        pygame.draw.circle(s, col, (cx, cy), dot)
-    else:                               # "cross" - bisheriger Look
-        gap, arm = int(round(5 * scale)), int(round(9 * scale)) + ext
-        arms(gap, arm)
-        pygame.draw.circle(s, col, (cx, cy), dot)
-        faint_ring(int(round(14 * scale)))
+    # 3) Fadenkreuz in Farbe
+    for kind, a, b, lw in prims:
+        if kind == "line":
+            pygame.draw.line(s, col, a, b, lw)
+        elif kind == "ring":
+            pygame.draw.circle(s, col, a, b, lw)
+        elif kind == "disc":
+            pygame.draw.circle(s, col, a, b)
+        else:
+            pygame.draw.polygon(s, col, a, lw)
 
 
 class AimTrainerGame(Game):
@@ -184,7 +256,7 @@ class AimTrainerGame(Game):
             x = box.x + rnd.randint(4, max(5, side - 4))
             y = box.y + rnd.randint(4, max(5, side - 4))
             pygame.draw.circle(s, (150, 160, 200), (x, y), 1)
-        col = tuple(sk.get("col") or th["accent"])
+        col = crosshair_color(sk, th["accent"], anim)
         kick = max(0.0, math.sin(anim * 2.2)) ** 6
         draw_crosshair(s, box.centerx, box.centery, sk.get("shape", "cross"), col,
                        kick=kick, scale=max(1.0, side / 34.0))
@@ -1110,7 +1182,7 @@ class AimTrainerGame(Game):
     def _draw_crosshair(self, s):
         cx, cy = int(self._scx), int(self._scy)
         sk = self.skin()
-        col = tuple(sk.get("col") or self._theme()["accent"])
+        col = crosshair_color(sk, self._theme()["accent"], self.anim_t)
         if self._hitmark > 0:
             col = (255, 255, 255) if col != (255, 255, 255) else self._theme()["body"]
         draw_crosshair(s, cx, cy, sk.get("shape", "cross"), col, kick=self._kick)

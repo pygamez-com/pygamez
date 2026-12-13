@@ -8,6 +8,58 @@
 
 ## 🇩🇪 Deutsch
 
+### Skin-Update: 12 Skins je Shop, alle detaillierter – 2026-12-13
+
+Alle 14 Skin-Shops haben jetzt **12 statt 8 Skins** – und alle 168 Looks sind
+deutlich detaillierter gezeichnet. In Python, Web, Rust und auf pygamez.com, in
+14 Sprachen und im LamaWiki.
+
+#### Neu
+- **56 neue Skins** als dritte Reihe für **550, 700, 850 und 1000**:
+  - Snake: Python, Lava, Galaxie, Zuckerstange
+  - Breakout: Zuckerstange, Eis, Platine, Galaxie
+  - Tetris: Fruchtgummi, Stein, Ozean, Lava
+  - Flappy Bird: Eule, Phönix, Roboter, Rabe (mit Zylinder)
+  - 2048: Lava, Galaxie, Retro, Holz
+  - Minesweeper: Zuckerstange, Weltraum, Ozean, Stein
+  - Aim Trainer: Zielfernrohr, Stern, Winkel, Regenbogen (Farbwechsel)
+  - T-Rex Runner: Lava, Ninja, Astronaut, Pirat
+  - Dame: Zuckerstange, Stein, Eis, Königlich
+  - Schach: Walnuss, Smaragd, Koralle, Glas
+  - Billard: Rot, Neon, Galaxie, Königlich
+  - Minigolf: Basketball, Planet, Discokugel, Mond
+  - Bowling: Erde, Pfefferminz, Neon, Perlmutt
+  - Geometry Dash: Roboter, Katze, Neon, Regenbogen
+
+#### Geändert
+- **Mehr Detail für alle Skins** (auch die alten 8 je Spiel):
+  - Snake: Schuppen und Glanz, Kopf mit Nasenlöchern, Augenglanz und Zunge.
+  - Breakout: Schläger mit Relief und Endkappen, Holz, Metall, Neon und Laser
+    mit eigener Zeichnung.
+  - Tetris: Blockstile Glas, Pixel, Metall, Holz, Gummi, Stein, Blase und Glut.
+  - Flappy Bird: Vogel mit Umriss, Schwanzfedern, Federn im Flügel, Augenglanz
+    und zweiteiligem Schnabel.
+  - 2048: Kachel-Relief, Glanz, Holz, Sterne, Glut, Brett mit Innenschatten;
+    die 2048-Kachel funkelt.
+  - Minesweeper: verdeckte Felder mit Gras, Sand, Eis, Stein, Glut, Neon,
+    Wellen, Holz und mehr.
+  - Aim Trainer: Fadenkreuz mit dunkler Kontur (auf jedem Hintergrund lesbar)
+    und Schein in der Mitte.
+  - T-Rex Runner: Rückenzacken, heller Bauch, Maul, Nasenloch, Arm mit Kralle;
+    schöneres Zubehör.
+  - Dame und Schach: Felder mit Maserung, Marmoradern, Frost oder Glanz,
+    Rahmen mit Relief; Steine mit Rillen und Glanz, Figuren mit Glanz.
+  - Billard: Filz-Struktur, Bandengummi, Diamant-Markierungen, Taschen mit
+    Lederrand, Queue mit Zwinge, Ringen und Wicklung.
+  - Minigolf: Ball mit Schattierung und Dellen, Fußball mit echten Fünfecken.
+  - Bowling: Kugel mit dunklem Rand, weichem Glanz und Fingerlöchern mit Tiefe;
+    Marmor, Wirbel und Sterne feiner.
+  - Geometry Dash: Würfel mit Verlaufsrand, eingelassenem Innenrahmen und
+    Augenglanz.
+- Gekaufte Skins, Preise und Plätze der bisherigen 8 Skins bleiben gleich.
+
+---
+
 ### Skin-Shops: eigene Währung je Spiel – 2026-11-29
 
 14 Spiele haben jetzt einen eigenen **Skin-Shop** mit **eigener Währung**: Was du
@@ -1929,6 +1981,57 @@ einen einheitlichen Stand gebracht (Optik, Konsistenz, Übersetzungen, Bugfixes)
 <a name="-english"></a>
 
 ## 🇬🇧 English
+
+### Skin update: 12 skins per shop, all more detailed – 2026-12-13
+
+All 14 skin shops now have **12 skins instead of 8** – and all 168 looks are
+drawn with much more detail. In Python, web, Rust and on pygamez.com, in 14
+languages and in the LamaWiki.
+
+#### New
+- **56 new skins** as a third row for **550, 700, 850 and 1000**:
+  - Snake: python, lava, galaxy, candy cane
+  - Breakout: candy cane, ice, circuit board, galaxy
+  - Tetris: gummy, stone, ocean, lava
+  - Flappy Bird: owl, phoenix, robot, crow (with top hat)
+  - 2048: lava, galaxy, retro, wood
+  - Minesweeper: candy cane, space, ocean, stone
+  - Aim Trainer: scope, star, chevron, rainbow (colour cycling)
+  - T-Rex Runner: lava, ninja, astronaut, pirate
+  - Checkers: candy cane, stone, ice, royal
+  - Chess: walnut, emerald, coral, glass
+  - Billiards: red, neon, galaxy, royal
+  - Mini golf: basketball, planet, disco ball, moon
+  - Bowling: earth, peppermint, neon, pearl
+  - Geometry Dash: robot, cat, neon, rainbow
+
+#### Changed
+- **More detail for every skin** (the old 8 per game too):
+  - Snake: scales and shine, head with nostrils, eye glints and tongue.
+  - Breakout: paddle with relief and end caps; wood, metal, neon and laser get
+    their own drawing.
+  - Tetris: block styles glass, pixel, metal, wood, jelly, stone, bubble and ember.
+  - Flappy Bird: bird with outline, tail feathers, feathered wing, eye glint and
+    a two-part beak.
+  - 2048: tile relief, gloss, wood, stars, ember, board with inner shadow; the
+    2048 tile sparkles.
+  - Minesweeper: covered cells with grass, sand, ice, stone, embers, neon, waves,
+    wood and more.
+  - Aim Trainer: crosshair with a dark outline (readable on any background) and a
+    glow in the centre.
+  - T-Rex Runner: back spikes, light belly, mouth, nostril, arm with claw; nicer
+    accessories.
+  - Checkers and chess: squares with wood grain, marble veins, frost or gloss,
+    frames with relief; stones with grooves and shine, pieces with gloss.
+  - Billiards: felt texture, rubber cushions, diamond markers, leather-rimmed
+    pockets, cue with ferrule, rings and wrap.
+  - Mini golf: shaded ball with dimples, soccer ball with real pentagons.
+  - Bowling: ball with dark rim, soft gloss and deep finger holes; finer marble,
+    swirl and stars.
+  - Geometry Dash: cube with gradient rim, recessed inner frame and eye glints.
+- Bought skins, prices and slots of the existing 8 skins stay the same.
+
+---
 
 ### Skin shops: a currency for every game – 2026-11-29
 

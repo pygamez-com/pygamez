@@ -131,6 +131,9 @@ def _skins_mem(auswahl):
 
 DATENSAETZE["skins5"] = lambda: _skins_mem(5)
 DATENSAETZE["skins7"] = lambda: _skins_mem(7)
+# Skin-Update 2: neue dritte Reihe (Nr. 9 und 11; Spiele mit 8 Skins nehmen den letzten)
+DATENSAETZE["skins9"] = lambda: _skins_mem(9)
+DATENSAETZE["skins11"] = lambda: _skins_mem(11)
 
 
 def datensatz(name, ordner):
@@ -483,7 +486,8 @@ SKIN_SPIELE = ("snake", "breakout", "tetris", "flappy", "2048", "minesweeper", "
                "chess", "billiard", "minigolf", "bowling", "geodash")
 for _sp in SKIN_SPIELE:
     _erst = tuple(LAEUFE[_sp][0][:4])
-    LAEUFE[_sp] = LAEUFE[_sp] + [_erst + ({"daten": "skins5"},), _erst + ({"daten": "skins7"},)]
+    LAEUFE[_sp] = LAEUFE[_sp] + [_erst + ({"daten": "skins5"},), _erst + ({"daten": "skins7"},),
+                                 _erst + ({"daten": "skins9"},), _erst + ({"daten": "skins11"},)]
 LAEUFE["snake"] += [tuple(LAEUFE["snake"][3][:4]) + ({"daten": "skins5"},),
                     # Replay mit Skins (meta "sk") ansehen und exportieren
                     tuple(LAEUFE["snake"][1][:4]) + ({"daten": "skins7"},)]

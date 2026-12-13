@@ -407,7 +407,7 @@
         {
           "h": "Buying & selecting",
           "body": [
-            "The Shop button in the pre-game screen opens the shop: all 8 skins with a preview at the top, your balance and the Buy or Select button at the bottom.",
+            "The Shop button in the pre-game screen opens the shop: all skins with a preview at the top, your balance and the Buy or Select button at the bottom.",
             "- Arrows or mouse pick, [Enter] buys or selects, [Esc] goes back. A skin you buy is put on right away.",
             "- Prices: 30, 60, 100, 150, 225, 325 and 450. The first skin (the old look) is free, and in T-Rex Runner so are the four old colours."
           ]
@@ -597,7 +597,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: apples - 1 per apple eaten, golden apple 5; in multiplayer everyone earns for themselves.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the snake's colour and pattern (stripes, rainbow, gold), also in 3D mode.",
+            "The shop (Shop button in the pre-game screen) has 12 skins for the snake's colour and pattern (stripes, rainbow, gold, python, lava, galaxy, candy cane), also in 3D mode.",
             "With two players, everyone wears their own skin. If player 2 is a guest or wears the same skin, their snake gets a colour of its own."
           ]
         }
@@ -756,7 +756,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: bricks - 1 per 10 bricks destroyed, gold brick +3, each level cleared +5.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the paddle (wood, metal, neon, laser, lava, rainbow, gold)."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the paddle (wood, metal, neon, laser, lava, rainbow, gold, candy cane, ice, circuit board, galaxy)."
           ]
         }
       ]
@@ -850,7 +850,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: crystals - 1 per line, Tetris +4, T-spin +3; win against the AI 5 × (AI level + 1).",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the colours of the seven pieces and the block style (bevel, glass, pixel, flat).",
+            "The shop (Shop button in the pre-game screen) has 12 skins for the colours of the seven pieces and the block style (bevel, glass, pixel, flat, gummy, stone, ocean, lava).",
             "With two players, everyone shows their own skin; the guest plays with the default."
           ]
         }
@@ -1006,7 +1006,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: feathers - 1 per 3 pipes passed, each coin collected +1, medal at the end: Bronze 2, Silver 4, Gold 7, Platinum 12.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the bird (colours, stripes, shine, bow, sunglasses, crown)."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the bird (colours, stripes, shine, bow, sunglasses, crown, owl, phoenix, robot, raven)."
           ]
         }
       ]
@@ -1135,7 +1135,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: tiles - 1 per 250 points (undo never pays twice), the first 2048 tile of a game +20.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the tile colours up to 2048 and the board."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the tile colours up to 2048 and the board."
           ]
         }
       ]
@@ -1178,7 +1178,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: flags - per win: Beginner 3, Intermediate 8, Expert 20.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the cells and number colours (retro, meadow, ice, lava ...)."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the cells and number colours (retro, meadow, ice, lava, candy cane, space, ocean, stone ...)."
           ]
         }
       ]
@@ -1481,7 +1481,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: rings - 1 per 10 hits; +3 at the end of a round with at least 80% accuracy over 20 or more shots.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the crosshair (cross, dot, circle, T shape, open, ring) and its colour."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the crosshair (cross, dot, circle, T shape, open, ring, scope, star, chevron, rainbow) and its colour."
           ]
         }
       ]
@@ -1990,7 +1990,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: bones - 1 per 100 points in a run.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the dino's colour and accessories (bow, cap, skeleton, crown).",
+            "The shop (Shop button in the pre-game screen) has 12 skins for the dino's colour and accessories (bow, cap, skeleton, crown, lava, ninja, astronaut, pirate).",
             "[C] on the start screen cycles through your skins. The four old colours (grey, green, orange, blue) are free, and a colour you picked before is kept."
           ]
         }
@@ -2040,7 +2040,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: crowns - win against the AI 5 × (level + 1); a two-player game gives both players 2.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the board and pieces."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the board and pieces."
           ]
         }
       ]
@@ -2178,7 +2178,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: pawns - win against the AI 5 × (level + 1), draw against the AI after at least 30 half-moves 2, each newly solved puzzle 3. Two-player games earn nothing.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the board and pieces."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the board and pieces."
           ]
         }
       ]
@@ -2311,7 +2311,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: chalk - 1 per own ball potted (8-ball) or per ball potted (9-ball); win against the AI 5 × (level + 1), duel win 3. Practice mode earns nothing.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the cloth, rails and cue."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the cloth, rails and cue."
           ]
         }
       ]
@@ -2670,7 +2670,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: tees - per hole sunk (par − strokes + 1) × 2, hole-in-one +10, full course +5 - each player for themselves.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the ball and its trail (soccer ball, shine, rainbow trail).",
+            "The shop (Shop button in the pre-game screen) has 12 skins for the ball and its trail (soccer ball, shine, rainbow trail, basketball, planet, disco ball, moon).",
             "With two players, everyone shows their own skin; the guest plays with the default."
           ]
         }
@@ -2837,7 +2837,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: pins - strike 3, spare 2, at the end score ÷ 30 - each player for themselves.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the ball (marble, swirl, stars, llama spots).",
+            "The shop (Shop button in the pre-game screen) has 12 skins for the ball (marble, swirl, stars, llama spots, earth, peppermint, neon, pearl).",
             "With two players, everyone shows their own skin; the guest plays with the default."
           ]
         }
@@ -3022,7 +3022,7 @@
           "h": "Shop & skins",
           "body": [
             "Currency: shards - 2 per new 10% mark in normal mode; first clear of a level: stars × 5 (levels from More: 5), later clears 2; each new coin 10. Practice mode earns nothing.",
-            "The shop (Shop button in the pre-game screen) has 8 skins for the cube's colours and face (used by every form)."
+            "The shop (Shop button in the pre-game screen) has 12 skins for the cube's colours and face (used by every form; e.g. robot, cat, neon, rainbow)."
           ]
         }
       ]

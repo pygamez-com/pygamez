@@ -406,7 +406,7 @@
         {
           "h": "Comprar y elegir",
           "body": [
-            "El botón Tienda de la pantalla previa abre la tienda: arriba los 8 skins con vista previa, abajo tu saldo y el botón Comprar o Elegir.",
+            "El botón Tienda de la pantalla previa abre la tienda: arriba todos los skins con vista previa, abajo tu saldo y el botón Comprar o Elegir.",
             "- Flechas o ratón para elegir, [Intro] compra o selecciona, [Esc] vuelve. Un skin comprado se equipa al instante.",
             "- Precios: 30, 60, 100, 150, 225, 325 y 450. El primer skin (el aspecto de siempre) es gratis, y en T-Rex Runner también los cuatro colores antiguos."
           ]
@@ -596,7 +596,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: manzanas - 1 por manzana comida, manzana dorada 5; en multijugador cada uno gana para sí.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el color y el dibujo de la serpiente (rayas, arcoíris, oro), también en modo 3D.",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para el color y el dibujo de la serpiente (rayas, arcoíris, oro, pitón, lava, galaxia, bastón de caramelo), también en modo 3D.",
             "A dos, cada uno lleva su propio skin. Si el jugador 2 es invitado o lleva el mismo skin, su serpiente recibe un color propio."
           ]
         }
@@ -755,7 +755,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: ladrillos - 1 por cada 10 ladrillos destruidos, ladrillo dorado +3, cada nivel superado +5.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la paleta (madera, metal, neón, láser, lava, arcoíris, oro)."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para la paleta (madera, metal, neón, láser, lava, arcoíris, oro, bastón de caramelo, hielo, placa de circuito, galaxia)."
           ]
         }
       ]
@@ -849,7 +849,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: cristales - 1 por línea, Tetris +4, T-spin +3; victoria contra la IA 5 × (nivel de la IA + 1).",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para los colores de las siete piezas y el estilo de bloque (relieve, cristal, píxel, plano).",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para los colores de las siete piezas y el estilo de bloque (relieve, cristal, píxel, plano, gominola, piedra, océano, lava).",
             "A dos, cada jugador muestra su propio skin; el invitado juega con el predeterminado."
           ]
         }
@@ -1005,7 +1005,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: plumas - 1 por cada 3 tubos superados, cada moneda recogida +1, medalla al final: Bronce 2, Plata 4, Oro 7, Platino 12.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el pájaro (colores, rayas, brillo, lazo, gafas de sol, corona)."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para el pájaro (colores, rayas, brillo, lazo, gafas de sol, corona, búho, fénix, robot, cuervo)."
           ]
         }
       ]
@@ -1134,7 +1134,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: fichas - 1 por cada 250 puntos (deshacer no cuenta dos veces), la primera ficha 2048 de una partida +20.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para los colores de las fichas hasta 2048 y el tablero."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para los colores de las fichas hasta 2048 y el tablero."
           ]
         }
       ]
@@ -1177,7 +1177,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: banderas - por victoria: Principiante 3, Avanzado 8, Experto 20.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para las casillas y el color de los números (retro, pradera, hielo, lava ...)."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para las casillas y el color de los números (retro, pradera, hielo, lava, bastón de caramelo, espacio, océano, piedra ...)."
           ]
         }
       ]
@@ -1480,7 +1480,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: anillos - 1 por cada 10 aciertos; +3 al final de la ronda con al menos un 80 % de precisión en 20 disparos o más.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la mira (cruz, punto, círculo, forma de T, abierta, anillo) y su color."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para la mira (cruz, punto, círculo, forma de T, abierta, anillo, mira telescópica, estrella, chevrón, arcoíris) y su color."
           ]
         }
       ]
@@ -1989,7 +1989,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: huesos - 1 por cada 100 puntos de una carrera.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el color y los accesorios del dino (lazo, gorra, esqueleto, corona).",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para el color y los accesorios del dino (lazo, gorra, esqueleto, corona, lava, ninja, astronauta, pirata).",
             "[C] en la pantalla de inicio cambia entre tus skins. Los cuatro colores antiguos (gris, verde, naranja, azul) son gratis y se conserva el color elegido antes."
           ]
         }
@@ -2038,7 +2038,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: coronas - victoria contra la IA 5 × (nivel + 1); una partida a dos da 2 a cada uno.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el tablero y las fichas."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para el tablero y las fichas."
           ]
         }
       ]
@@ -2176,7 +2176,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: peones - victoria contra la IA 5 × (nivel + 1), tablas contra la IA tras al menos 30 medias jugadas 2, cada problema nuevo resuelto 3. Las partidas a dos no dan nada.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el tablero y las piezas."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para el tablero y las piezas."
           ]
         }
       ]
@@ -2309,7 +2309,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: tizas - 1 por bola propia embocada (bola 8) o por bola embocada (bola 9); victoria contra la IA 5 × (nivel + 1), victoria en duelo 3. El modo práctica no da nada.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para el paño, las bandas y el taco."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para el paño, las bandas y el taco."
           ]
         }
       ]
@@ -2669,7 +2669,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: tees - por hoyo embocado (par − golpes + 1) × 2, hoyo en uno +10, recorrido completo +5; cada jugador para sí.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la bola y su estela (balón, brillo, estela arcoíris).",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para la bola y su estela (balón, brillo, estela arcoíris, baloncesto, planeta, bola de discoteca, luna).",
             "A dos, cada jugador muestra su propio skin; el invitado juega con el predeterminado."
           ]
         }
@@ -2836,7 +2836,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: bolos - strike 3, spare 2, al final puntos ÷ 30; cada jugador para sí.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para la bola (mármol, remolino, estrellas, manchas de llama).",
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para la bola (mármol, remolino, estrellas, manchas de llama, tierra, caramelo de menta, neon, nácar).",
             "A dos, cada jugador muestra su propio skin; el invitado juega con el predeterminado."
           ]
         }
@@ -3021,7 +3021,7 @@
           "h": "Tienda y skins",
           "body": [
             "Moneda: fragmentos - 2 por cada nueva marca del 10 % en modo normal; primera vez que superas un nivel: estrellas × 5 (niveles de Más: 5), después 2; cada moneda nueva 10. El modo práctica no da nada.",
-            "La tienda (botón Tienda en la pantalla previa) ofrece 8 skins para los colores y la cara del cubo (para todas las formas)."
+            "La tienda (botón Tienda en la pantalla previa) ofrece 12 skins para los colores y la cara del cubo (para todas las formas; p. ej. robot, gato, neon, arcoíris)."
           ]
         }
       ]

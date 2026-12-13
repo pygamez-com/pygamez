@@ -52,22 +52,74 @@
   const SKIN_FALLBACK = { light: COL_LIGHT, dark: COL_DARK, plate: COL_PLATE, p0: COL_P0, p0_hi: COL_P0_HI,
     p1: COL_P1, p1_hi: COL_P1_HI, king: COL_KING };
 
+  const W = [255, 255, 255];
+
+  /** Ein Brettfeld mit der Textur des Skins - wie dame.draw_square. */
+  function drawSquare(ctx, x, y, cell, dark, sk, r, c) {
+    const fl = Math.floor;
+    const col = dark ? sk.dark : sk.light;
+    draw.rect(ctx, col, [x, y, cell, cell]);
+    const tex = sk.tex || "plain";
+    if (cell < 12) return;
+    if (tex === "wood") {
+      const gc = ui.mix(col, [60, 35, 20], 0.18);
+      const ph = (r * 3 + c * 7) % 10;
+      for (const k of [1, 2]) {
+        const y0 = y + (cell * k) / 3.0;
+        const pts = [];
+        for (let i = 0; i <= cell; i += 4) pts.push([x + i, y0 + Math.sin((x + i) * 0.08 + k * 1.3 + ph) * cell * 0.04]);
+        draw.lines(ctx, gc, false, pts, 1);
+      }
+    } else if (tex === "marble") {
+      if ((r * 5 + c * 3) % 3 !== 2) {
+        const vc = ui.mix(col, dark ? W : [110, 110, 120], 0.22);
+        const f = 0.3 + 0.1 * ((r + c) % 3);
+        draw.lines(ctx, vc, false, [[x, y + cell * f], [x + cell * 0.35, y + cell * 0.45], [x + cell * 0.6, y + cell * 0.35], [x + cell - 1, y + cell * 0.6]], 1);
+      }
+    } else if (tex === "stone") {
+      const h = (r * 7 + c * 13) % 97;
+      const d = Math.max(1, fl(cell / 24));
+      for (let i = 0; i < 4; i++) {
+        const sc = i % 2 === 0 ? ui.mix(col, [0, 0, 0], 0.18) : ui.mix(col, W, 0.2);
+        draw.rect(ctx, sc, [x + 2 + ((h * 5 + i * 11) % Math.max(1, cell - 4)), y + 2 + ((h * 3 + i * 17) % Math.max(1, cell - 4)), d, d]);
+      }
+    } else if (tex === "ice") {
+      draw.line(ctx, ui.mix(col, W, 0.35), [x + 3, y + fl((cell * 2) / 3)], [x + fl((cell * 2) / 3), y + 3], 1);
+    } else if (tex === "candy" && dark) {
+      const w = Math.max(2, fl(cell / 10));
+      const sc = ui.mix(col, W, 0.22);
+      draw.line(ctx, sc, [x, y + fl(cell / 2)], [x + fl(cell / 2), y], w);
+      draw.line(ctx, sc, [x + fl(cell / 2), y + cell - 1], [x + cell - 1, y + fl(cell / 2)], w);
+    } else if (tex === "neon" && dark) {
+      draw.rect(ctx, ui.mix(col, sk.p0, 0.35), [x + 2, y + 2, cell - 4, cell - 4], 1);
+    }
+  }
+
   /** Ein Spielstein (Besitzer o, Radius pr) in den Farben des Skins - wie dame.draw_stone. */
   function drawStone(ctx, cx, cy, pr, o, king, sk) {
+    const fl = Math.floor;
     const base = o === 0 ? sk.p0 : sk.p1;
     const hi = o === 0 ? sk.p0_hi : sk.p1_hi;
-    const dark = base.map((x) => Math.floor(x * 0.55));
+    const dark = base.map((x) => fl(x * 0.55));
     draw.circle(ctx, [10, 8, 6], [cx, cy + 2], pr);
     draw.circle(ctx, dark, [cx, cy], pr);
-    draw.circle(ctx, base, [cx, cy], Math.floor(pr * 0.86));
-    draw.circle(ctx, hi, [cx - Math.floor(pr / 3), cy - Math.floor(pr / 3)], Math.max(2, Math.floor(pr / 5)));
+    draw.circle(ctx, base, [cx, cy], fl(pr * 0.86));
+    if (pr >= 10) draw.circle(ctx, ui.mix(base, dark, 0.45), [cx, cy], fl(pr * 0.64), 1);
+    if (pr >= 8) {
+      const a = fl(pr * 0.78);
+      draw.arc(ctx, ui.mix(base, hi, 0.7), [cx - a, cy - a, 2 * a, 2 * a], 1.8, 2.9, Math.max(1, fl(pr / 10)));
+    }
+    draw.circle(ctx, hi, [cx - fl(pr / 3), cy - fl(pr / 3)], Math.max(2, fl(pr / 5)));
     if (king) {
-      draw.circle(ctx, sk.king, [cx, cy], Math.floor(pr * 0.5), 2);
-      // kleine Krone
-      const kr = Math.floor(pr * 0.34);
-      const h = Math.floor(kr / 2);
+      draw.circle(ctx, sk.king, [cx, cy], fl(pr * 0.5), 2);
+      const kr = fl(pr * 0.34);
+      const h = fl(kr / 2);
       const pts = [[cx - kr, cy + h], [cx - kr, cy - h], [cx - h, cy], [cx, cy - kr], [cx + h, cy], [cx + kr, cy - h], [cx + kr, cy + h]];
       draw.polygon(ctx, sk.king, pts);
+      if (pr >= 10) {
+        draw.line(ctx, ui.mix(sk.king, [0, 0, 0], 0.35), [cx - kr, cy + h], [cx + kr, cy + h], 1);
+        draw.circle(ctx, [240, 60, 80], [cx, cy + fl(kr / 6)], Math.max(1, fl(pr / 12)));
+      }
     }
   }
   const COL_HINT = [250, 236, 150]; // Auswahl-/Zughinweise auf dem Holzbrett
@@ -315,8 +367,9 @@
       const x0 = rect.centerx - c;
       const y0 = rect.centery - Math.floor(c / 2);
       draw.rect(ctx, sk.plate, [x0 - 3, y0 - 3, 2 * c + 6, c + 6], 0, 4);
-      draw.rect(ctx, sk.dark, [x0, y0, c, c]);
-      draw.rect(ctx, sk.light, [x0 + c, y0, c, c]);
+      drawSquare(ctx, x0, y0, c, true, sk, 0, 1);
+      drawSquare(ctx, x0 + c, y0, c, false, sk, 0, 2);
+      draw.rect(ctx, ui.mix(sk.plate, [0, 0, 0], 0.45), [x0 - 1, y0 - 1, 2 * c + 2, c + 2], 1);
       const pr = Math.max(3, Math.trunc(c * 0.38));
       drawStone(ctx, x0 + Math.floor(c / 2), y0 + Math.floor(c / 2), pr, 0, false, sk);
       drawStone(ctx, x0 + c + Math.floor(c / 2), y0 + Math.floor(c / 2), pr, 1, true, sk);
@@ -746,10 +799,10 @@
       draw.rect(ctx, ui.mix(sk.plate, this.accent, 0.45), plate, 1, 10);
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
-          const dark = (r + c) % 2 === 1;
-          draw.rect(ctx, dark ? sk.dark : sk.light, [this.bx + c * cell, this.by + r * cell, cell, cell]);
+          drawSquare(ctx, this.bx + c * cell, this.by + r * cell, cell, (r + c) % 2 === 1, sk, r, c);
         }
       }
+      draw.rect(ctx, ui.mix(sk.plate, [0, 0, 0], 0.45), [this.bx - 2, this.by - 2, this.bw + 4, this.bh + 4], 2);
 
       const humanTurn = this.state === PLAY && this.player === 0;
 

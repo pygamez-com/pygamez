@@ -76,45 +76,110 @@ EARN_MEDAL = {"platin": 12, "gold": 7, "silber": 4, "bronze": 2}
 EARN_PIPES = 3                 # 1 Feder je 3 durchflogene Röhren
 
 
+def _dk(col, pct):
+    """Farbe auf pct Prozent abgedunkelt (ganzzahlig, Web/Rust gleich)."""
+    return tuple(c * pct // 100 for c in col)
+
+
+def _lt(col, pct):
+    """Farbe um pct Prozent Richtung Weiß aufgehellt."""
+    return tuple(c + (255 - c) * pct // 100 for c in col)
+
+
 def draw_bird(surf, cx, cy, r, wing, sk):
     """Zeichnet den Vogel (Radius r, Flügelversatz wing) im Skin sk mittig
-    auf (cx, cy). "classic" ist der bisherige Vogel; Muster "stripes"
-    (Streifenfarbe "alt") und "shine", Zubehör bow/shades/crown."""
+    auf (cx, cy): Umriss, drei Schwanzfedern, Bauch, Flügel mit
+    Federlinien, Auge mit Glanzpunkt und zweiteiliger Schnabel.
+    Muster "stripes" (Streifenfarbe "alt"), "shine" (Glanz), "flame"
+    (Flammenschwanz), "bolts" (Nieten); Zubehör bow/shades/crown/tufts/crest/
+    antenna/tophat."""
     sk = sk or _SKIN_FALLBACK
     body, tail = tuple(sk["body"]), tuple(sk["tail"])
-    pygame.draw.polygon(surf, tail,
-                        [(cx - r, cy), (cx - r * 1.5, cy - r * 0.5),
-                         (cx - r * 1.5, cy + r * 0.5)])
-    pygame.draw.ellipse(surf, body, (cx - r, cy - r * 0.85, r * 2, r * 1.7))
-    pygame.draw.ellipse(surf, tuple(sk["belly"]),
-                        (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9))
+    belly, wcol, beak = tuple(sk["belly"]), tuple(sk["wing"]), tuple(sk["beak"])
     pat = sk.get("pat", "plain")
+    acc = sk.get("acc", "none")
+    out = _dk(body, 55)
+    lw = max(1, int(r * 0.09))
+    # Schwanz: drei Federn bzw. Flammen
+    if pat == "flame":
+        alt = tuple(sk.get("alt", (255, 240, 150)))
+        for i, dy in enumerate((-0.45, 0.0, 0.45)):
+            ln = 1.75 if i == 1 else 1.55
+            pts = [(cx - r * 0.8, cy + dy * r * 0.5 - r * 0.25), (cx - r * ln, cy + dy * r - r * 0.05),
+                   (cx - r * 1.1, cy + dy * r * 0.6), (cx - r * ln + r * 0.1, cy + dy * r + r * 0.25),
+                   (cx - r * 0.8, cy + dy * r * 0.5 + r * 0.25)]
+            pygame.draw.polygon(surf, tail, pts)
+            pygame.draw.polygon(surf, alt, [(cx - r * 0.85, cy + dy * r * 0.5 - r * 0.1),
+                                            (cx - r * (ln - 0.3), cy + dy * r * 0.85),
+                                            (cx - r * 0.85, cy + dy * r * 0.5 + r * 0.12)])
+    else:
+        for i, dy in enumerate((-0.42, 0.42, 0.0)):
+            pts = [(cx - r * 0.8, cy + dy * r * 0.35), (cx - r * 1.55, cy + dy * r - r * 0.2),
+                   (cx - r * 1.62, cy + dy * r + r * 0.14)]
+            col = tail if i < 2 else _lt(tail, 15)
+            pygame.draw.polygon(surf, col, pts)
+            if r >= 8:
+                pygame.draw.polygon(surf, _dk(tail, 60), pts, 1)
+    # Körper mit Umriss
+    pygame.draw.ellipse(surf, body, (cx - r, cy - r * 0.85, r * 2, r * 1.7))
+    # Bauch mit Schatten unten
+    pygame.draw.ellipse(surf, tuple(belly), (cx - r * 0.4, cy - r * 0.1, r * 1.1, r * 0.9))
     if pat == "stripes":
         alt = tuple(sk.get("alt", tail))
         w = max(2, int(r * 0.22))
         for dx in (-0.55, -0.1):
             h = r * 0.85 * math.sqrt(max(0.0, 1.0 - dx * dx))
             pygame.draw.rect(surf, alt, (int(cx + dx * r - w / 2), int(cy - h), w, int(2 * h)))
-    pygame.draw.ellipse(surf, tuple(sk["wing"]),
-                        (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6))
-    pygame.draw.circle(surf, (255, 255, 255),
-                       (int(cx + r * 0.45), int(cy - r * 0.32)), int(r * 0.32))
-    pygame.draw.circle(surf, (25, 25, 35),
-                       (int(cx + r * 0.55), int(cy - r * 0.32)), int(r * 0.15))
-    pygame.draw.polygon(surf, tuple(sk["beak"]),
-                        [(cx + r * 0.75, cy - r * 0.1), (cx + r * 1.35, cy),
-                         (cx + r * 0.75, cy + r * 0.25)])
+    elif pat == "bolts":
+        pygame.draw.arc(surf, _dk(body, 75), (cx - r * 0.75, cy - r * 0.7, r * 1.3, r * 1.3), 1.9, 3.6, 1)
+        for fx, fy in ((-0.62, -0.38), (-0.25, -0.66), (-0.7, 0.2), (0.3, 0.58)):
+            pygame.draw.circle(surf, _dk(body, 60), (int(cx + fx * r), int(cy + fy * r)), max(1, int(r * 0.08)))
+            if r >= 10:
+                pygame.draw.circle(surf, _lt(body, 60), (int(cx + fx * r) - 1, int(cy + fy * r) - 1), 1)
+    pygame.draw.ellipse(surf, out, (cx - r, cy - r * 0.85, r * 2, r * 1.7), lw)
+    # Flügel mit Federlinien
+    wr = (cx - r * 0.35, cy - r * 0.15 + wing, r * 0.9, r * 0.6)
+    pygame.draw.ellipse(surf, wcol, wr)
+    if r >= 8:
+        pygame.draw.ellipse(surf, _dk(wcol, 80), wr, 1)
+        for fx in (0.3, 0.55):
+            x = wr[0] + wr[2] * fx
+            pygame.draw.line(surf, _dk(wcol, 84), (int(x), int(wr[1] + wr[3] * 0.45)),
+                             (int(x - r * 0.08), int(wr[1] + wr[3] * 0.85)), 1)
+    # Auge (Eule: großer Ring)
+    ex, ey = cx + r * 0.45, cy - r * 0.32
+    if acc == "tufts":
+        pygame.draw.circle(surf, _lt(belly, 30), (int(ex), int(ey)), int(r * 0.42))
+        pygame.draw.circle(surf, _dk(body, 70), (int(ex), int(ey)), int(r * 0.42), max(1, int(r * 0.06)))
+    pygame.draw.circle(surf, (255, 255, 255), (int(ex), int(ey)), int(r * 0.32))
+    if r >= 8:
+        pygame.draw.circle(surf, _dk(body, 50), (int(ex), int(ey)), int(r * 0.32), 1)
+    pygame.draw.circle(surf, (25, 25, 35), (int(cx + r * 0.55), int(ey)), int(r * 0.15))
+    if r >= 8:
+        pygame.draw.circle(surf, (255, 255, 255), (int(cx + r * 0.6), int(ey - r * 0.06)), max(1, int(r * 0.05)))
+    # Schnabel: Ober- und Unterschnabel
+    pygame.draw.polygon(surf, beak, [(cx + r * 0.75, cy - r * 0.12), (cx + r * 1.38, cy + r * 0.02),
+                                     (cx + r * 0.75, cy + r * 0.08)])
+    pygame.draw.polygon(surf, _dk(beak, 78), [(cx + r * 0.75, cy + r * 0.08), (cx + r * 1.25, cy + r * 0.06),
+                                              (cx + r * 0.75, cy + r * 0.27)])
+    if r >= 8:
+        pygame.draw.line(surf, _dk(beak, 55), (int(cx + r * 0.78), int(cy + r * 0.08)),
+                         (int(cx + r * 1.3), int(cy + r * 0.04)), 1)
     if pat == "shine":
         pygame.draw.ellipse(surf, (255, 255, 255),
                             (cx - r * 0.7, cy - r * 0.7, r * 0.55, r * 0.26))
         sx, sy, k = cx - r * 1.05, cy - r * 0.95, max(2, int(r * 0.22))
         pygame.draw.line(surf, (255, 250, 220), (sx - k, sy), (sx + k, sy), 2)
         pygame.draw.line(surf, (255, 250, 220), (sx, sy - k), (sx, sy + k), 2)
-    acc = sk.get("acc", "none")
+    elif r >= 8:
+        pygame.draw.ellipse(surf, _lt(body, 45), (cx - r * 0.6, cy - r * 0.68, r * 0.45, r * 0.2))
     if acc == "bow":
         bx, by, k = cx + r * 0.1, cy - r * 0.8, r * 0.3
         pygame.draw.polygon(surf, (255, 70, 150), [(bx, by), (bx - k, by - k * 0.7), (bx - k, by + k * 0.7)])
         pygame.draw.polygon(surf, (255, 70, 150), [(bx, by), (bx + k, by - k * 0.7), (bx + k, by + k * 0.7)])
+        if r >= 8:
+            pygame.draw.polygon(surf, (190, 40, 110), [(bx, by), (bx - k, by - k * 0.7), (bx - k, by + k * 0.7)], 1)
+            pygame.draw.polygon(surf, (190, 40, 110), [(bx, by), (bx + k, by - k * 0.7), (bx + k, by + k * 0.7)], 1)
         pygame.draw.circle(surf, (255, 190, 220), (int(bx), int(by)), max(1, int(r * 0.12)))
     elif acc == "shades":
         pygame.draw.line(surf, (25, 25, 35), (cx - r * 0.2, cy - r * 0.42),
@@ -130,6 +195,34 @@ def draw_bird(surf, cx, cy, r, wing, sk):
                (bx + 2 * u, by - 2 * u), (bx + 4 * u, by - 4 * u), (bx + 4 * u, by)]
         pygame.draw.polygon(surf, (255, 214, 70), pts)
         pygame.draw.polygon(surf, (170, 120, 20), pts, max(1, int(u)))
+        if r >= 8:
+            for gx, gc in ((-2, (80, 160, 255)), (0, (240, 60, 80)), (2, (80, 220, 120))):
+                pygame.draw.circle(surf, gc, (int(bx + gx * u), int(by - 1.2 * u)), max(1, int(u * 0.8)))
+    elif acc == "tufts":
+        for k in (0.0, 0.55):
+            bx = cx + r * (0.05 + k)
+            pts = [(bx - r * 0.2, cy - r * 0.72), (bx - r * 0.02 + r * k * 0.3, cy - r * 1.22), (bx + r * 0.18, cy - r * 0.78)]
+            pygame.draw.polygon(surf, tail, pts)
+            pygame.draw.polygon(surf, _dk(tail, 60), pts, 1)
+    elif acc == "crest":
+        alt = tuple(sk.get("alt", (255, 240, 150)))
+        for i, (fx, h) in enumerate(((-0.1, 0.5), (0.12, 0.62), (0.34, 0.45))):
+            bx = cx + r * fx
+            pts = [(bx - r * 0.1, cy - r * 0.76), (bx + r * 0.02, cy - r * (0.76 + h)), (bx + r * 0.14, cy - r * 0.76)]
+            pygame.draw.polygon(surf, tail if i != 1 else alt, pts)
+    elif acc == "antenna":
+        bx, by = cx + r * 0.1, cy - r * 0.84
+        pygame.draw.line(surf, _dk(body, 55), (int(bx), int(by)), (int(bx + r * 0.12), int(by - r * 0.45)), max(1, int(r * 0.08)))
+        pygame.draw.circle(surf, (240, 60, 60), (int(bx + r * 0.12), int(by - r * 0.5)), max(2, int(r * 0.13)))
+        pygame.draw.circle(surf, (255, 190, 190), (int(bx + r * 0.1), int(by - r * 0.53)), max(1, int(r * 0.05)))
+    elif acc == "tophat":
+        bx, by = cx + r * 0.08, cy - r * 0.74
+        pygame.draw.rect(surf, (30, 30, 36), (bx - r * 0.45, by - r * 0.1, r * 0.9, r * 0.14))
+        pygame.draw.rect(surf, (30, 30, 36), (bx - r * 0.28, by - r * 0.62, r * 0.56, r * 0.55))
+        pygame.draw.rect(surf, (200, 40, 50), (bx - r * 0.28, by - r * 0.24, r * 0.56, r * 0.1))
+        if r >= 8:
+            pygame.draw.line(surf, (80, 80, 92), (int(bx - r * 0.2), int(by - r * 0.58)),
+                             (int(bx - r * 0.2), int(by - r * 0.3)), 1)
 
 
 class FlappyGame(Game):

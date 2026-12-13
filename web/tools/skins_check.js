@@ -13,7 +13,7 @@
  *           (4) Verdienst: Minesweeper je Stufe, Aim (Treffer, Genauigkeit),
  *               Breakout (Steine, Goldstein).
  * Erfolge   (5) skin_first / skin_10 / skin_full3 / skin_all (64 allgemeine Erfolge).
- * Anzeige   (6) skinPreview aller 112 Skins, ShopScreen in 14 Sprachen,
+ * Anzeige   (6) skinPreview aller Skins, ShopScreen in 14 Sprachen,
  *               Kaufen/Auswählen/zu wenig per Tastatur, Esc schließt.
  * Texte     (7) alle Shop-Schlüssel in den 14 Web-Sprachdateien.
  *
@@ -210,8 +210,9 @@ check(eq(D.games, EXPECTED), "14 Shop-Spiele in Sammlungs-Reihenfolge", D.games)
 for (const g of EXPECTED) {
   const its = S.items(g);
   const prices = its.map((it) => it.price);
-  const want = g === "trex" ? [0, 0, 0, 0, 60, 150, 325, 450] : D.prices;
-  check(its.length === 8 && eq(prices, want) && new Set(its.map((i) => i.id)).size === 8, "Katalog " + g, prices);
+  const n = its.length;
+  const want = (g === "trex" ? [0, 0, 0, 0, 60, 150, 325, 450, 550, 700, 850, 1000] : D.prices).slice(0, n);
+  check((n === 8 || n === 12) && eq(prices, want) && new Set(its.map((i) => i.id)).size === n, "Katalog " + g + " (" + n + " Skins)", prices);
   const e = byId(SHOP_IDS[g]);
   check(!!e && e.meta.key === g && typeof e.cls.skinPreview === "function", "Spielklasse " + SHOP_IDS[g] + " hat skinPreview");
 }
@@ -362,7 +363,8 @@ for (const gg of EXPECTED) {
   for (const it of S.items(gg)) S.buy(gg, it.id);
 }
 check("skin_all" in PG.ach.unlocked(), "alle Shops komplett -> skin_all");
-check(S.completeCount() === 14 && S.boughtCount() === 14 * 8 - 14 - 3, "Zähler bought/complete", [S.boughtCount(), S.completeCount()]);
+const ALL_SKINS = EXPECTED.reduce((a, g) => a + S.items(g).length, 0);
+check(S.completeCount() === 14 && S.boughtCount() === ALL_SKINS - 14 - 3, "Zähler bought/complete", [S.boughtCount(), S.completeCount()]);
 
 // ============================================================ (6) Anzeige
 console.log("\n== (6) Anzeige");
@@ -379,7 +381,7 @@ for (const gg of EXPECTED) {
     }
   }
 }
-check(!bad.length, "skinPreview: 112 Skins x 3 Größen", bad.slice(0, 5));
+check(!bad.length, "skinPreview: " + ALL_SKINS + " Skins x 3 Größen", bad.slice(0, 5));
 bad = [];
 for (const code of LANGS) {
   PG.lang = code;

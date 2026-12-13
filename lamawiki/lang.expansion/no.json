@@ -407,7 +407,7 @@
         {
           "h": "Kjøpe & velge",
           "body": [
-            "Knappen Butikk på skjermen før spillet åpner butikken: øverst alle 8 skins med forhåndsvisning, nederst saldoen din og knappen Kjøp eller Velg.",
+            "Knappen Butikk på skjermen før spillet åpner butikken: øverst alle skins med forhåndsvisning, nederst saldoen din og knappen Kjøp eller Velg.",
             "- Piler eller mus velger, [Enter] kjøper eller velger, [Esc] går tilbake. Et kjøpt skin tas på med en gang.",
             "- Priser: 30, 60, 100, 150, 225, 325 og 450. Det første skinnet (det gamle utseendet) er gratis, og i T-Rex Runner også de fire gamle fargene."
           ]
@@ -597,7 +597,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: epler - 1 per spist eple, gulleple 5; i flerspiller tjener hver for seg.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for slangens farge og mønster (striper, regnbue, gull), også i 3D-modus.",
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for slangens farge og mønster (striper, regnbue, gull, pyton, lava, galakse, polkagris), også i 3D-modus.",
             "To spillere har hvert sitt skin. Er spiller 2 gjest eller har samme skin, får slangen sin egen farge."
           ]
         }
@@ -756,7 +756,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: murstein - 1 per 10 knuste murstein, gullstein +3, hvert klarte nivå +5.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for racketen (tre, metall, neon, laser, lava, regnbue, gull)."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for racketen (tre, metall, neon, laser, lava, regnbue, gull, polkagris, is, kretskort, galakse)."
           ]
         }
       ]
@@ -850,7 +850,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: krystaller - 1 per linje, Tetris +4, T-spin +3; seier mot KI-en 5 × (KI-nivå + 1).",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for fargene på de sju brikkene og blokkstilen (relieff, glass, piksel, flat).",
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for fargene på de sju brikkene og blokkstilen (relieff, glass, piksel, flat, vingummi, stein, hav, lava).",
             "To spillere viser hvert sitt skin; gjesten spiller med standarden."
           ]
         }
@@ -1006,7 +1006,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: fjær - 1 per 3 passerte rør, hver innsamlet mynt +1, medalje til slutt: Bronse 2, Sølv 4, Gull 7, Platina 12.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for fuglen (farger, striper, glans, sløyfe, solbriller, krone)."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for fuglen (farger, striper, glans, sløyfe, solbriller, krone, ugle, føniks, robot, ravn)."
           ]
         }
       ]
@@ -1135,7 +1135,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: fliser - 1 per 250 poeng (angre teller ikke dobbelt), den første 2048-flisen i et spill +20.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for flisfargene opp til 2048 og brettet."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for flisfargene opp til 2048 og brettet."
           ]
         }
       ]
@@ -1178,7 +1178,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: flagg - per seier: Nybegynner 3, Viderekommen 8, Ekspert 20.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for rutene og tallfargene (retro, eng, is, lava ...)."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for rutene og tallfargene (retro, eng, is, lava, polkagris, verdensrommet, hav, stein ...)."
           ]
         }
       ]
@@ -1481,7 +1481,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: ringer - 1 per 10 treff; +3 på slutten av runden med minst 80 % treffsikkerhet på 20 skudd eller flere.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for trådkorset (kors, prikk, sirkel, T-form, åpent, ring) og fargen."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for trådkorset (kors, prikk, sirkel, T-form, åpent, ring, kikkertsikte, stjerne, vinkel, regnbue) og fargen."
           ]
         }
       ]
@@ -1990,7 +1990,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: bein - 1 per 100 poeng i et løp.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for dinoens farge og tilbehør (sløyfe, caps, skjelett, krone).",
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for dinoens farge og tilbehør (sløyfe, caps, skjelett, krone, lava, ninja, astronaut, pirat).",
             "[C] på startskjermen bytter mellom skinsene dine. De fire gamle fargene (grå, grønn, oransje, blå) er gratis, og en tidligere valgt farge beholdes."
           ]
         }
@@ -2040,7 +2040,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: kroner - seier mot KI-en 5 × (nivå + 1); et parti for to gir begge 2.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for brettet og brikkene."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for brettet og brikkene."
           ]
         }
       ]
@@ -2178,7 +2178,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: bønder - seier mot KI-en 5 × (nivå + 1), remis mot KI-en etter minst 30 halvtrekk 2, hver nyløste oppgave 3. Partier for to gir ingenting.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for brettet og brikkene."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for brettet og brikkene."
           ]
         }
       ]
@@ -2311,7 +2311,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: kritt - 1 per egen ball i hull (8-ball) eller per ball i hull (9-ball); seier mot KI-en 5 × (nivå + 1), duellseier 3. Treningsmodus gir ingenting.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for duk, vant og kø."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for duk, vant og kø."
           ]
         }
       ]
@@ -2670,7 +2670,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: tees - per hull (par − slag + 1) × 2, hole-in-one +10, hele banen +5 - hver spiller for seg.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for ballen og sporet (fotball, glans, regnbuespor).",
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for ballen og sporet (fotball, glans, regnbuespor, basketball, planet, diskokule, måne).",
             "To spillere viser hvert sitt skin; gjesten spiller med standarden."
           ]
         }
@@ -2837,7 +2837,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: kjegler - strike 3, spare 2, på slutten poeng ÷ 30 - hver spiller for seg.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for kula (marmor, virvel, stjerner, lamaflekker).",
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for kula (marmor, virvel, stjerner, lamaflekker, jorden, peppermynte, neon, perlemor).",
             "To spillere viser hvert sitt skin; gjesten spiller med standarden."
           ]
         }
@@ -3022,7 +3022,7 @@
           "h": "Butikk og skins",
           "body": [
             "Valuta: splinter - 2 per nye 10 %-merke i normal modus; første gang et nivå klares: stjerner × 5 (nivåer fra Flere: 5), deretter 2; hver ny mynt 10. Treningsmodus gir ingenting.",
-            "Butikken (knappen Butikk på skjermen før spillet) har 8 skins for kubens farger og ansikt (gjelder alle former)."
+            "Butikken (knappen Butikk på skjermen før spillet) har 12 skins for kubens farger og ansikt (gjelder alle former; f.eks. robot, katt, neon, regnbue)."
           ]
         }
       ]

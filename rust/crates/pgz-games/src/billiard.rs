@@ -50,6 +50,47 @@ const STOP_EPS: f64 = 2.0;
 const MAX_SPEED: f64 = 470.0;
 const MAX_SHOT_TIME: f64 = 12.0;
 const POCKETS: [(f64, f64); 6] = [(-HW, -HH), (0.0, -HH), (HW, -HH), (-HW, HH), (0.0, HH), (HW, HH)];
+
+/// Skin-Look: feste Filz-Punkte (Tisch-Koordinaten).
+fn felt() -> Vec<(f64, f64)> {
+    (0..48).map(|i| (((i * 73 + 17) % 241 - 120) as f64, ((i * 41 + 7) % 121 - 60) as f64)).collect()
+}
+
+/// Skin-Look: Diamant-Markierungen auf der Bande.
+fn diamonds() -> Vec<(f64, f64)> {
+    let dm = BR * 1.2;
+    let mut v = Vec::new();
+    for k in [1.0, 2.0, 3.0, 5.0, 6.0, 7.0] {
+        v.push((-HW + k * HW / 4.0, -HH - dm));
+    }
+    for k in [1.0, 2.0, 3.0, 5.0, 6.0, 7.0] {
+        v.push((-HW + k * HW / 4.0, HH + dm));
+    }
+    for k in [1.0, 2.0, 3.0] {
+        v.push((-HW - dm, -HH + k * HH / 2.0));
+    }
+    for k in [1.0, 2.0, 3.0] {
+        v.push((HW + dm, -HH + k * HH / 2.0));
+    }
+    v
+}
+
+/// `draw_cue(s, a, b, sk, w)` - Queue von der Spitze a zum Griff b: blaue
+/// Kreidespitze, weisse Zwinge, Ringe und dunkle Wicklung.
+fn draw_cue(s: &mut Surface, a: (f64, f64), b: (f64, f64), sk: Skin, w: i32) {
+    let stick = col(sk, "stick", COL_STICK);
+    let stick_d = col(sk, "stick_d", COL_STICK_D);
+    let pt = |t: f64| (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
+    draw::line(s, stick, a, b, w);
+    draw::line(s, ui::mix(stick_d, rgb(0, 0, 0), 0.35), pt(0.62), pt(0.8), w + 1);
+    let ring = ui::mix(stick, rgb(255, 255, 255), 0.5);
+    for t in [0.6, 0.82] {
+        draw::line(s, ring, pt(t), pt(t + 0.02), w + 1);
+    }
+    draw::line(s, rgb(236, 236, 226), a, pt(0.07), w);
+    draw::line(s, rgb(70, 110, 200), a, pt(0.02), w);
+    draw::line(s, stick_d, pt(0.07), b, 1);
+}
 const VARIANTS: [&str; 3] = ["8ball", "9ball", "practice"];
 const VIEWS: [&str; 3] = ["2d", "3d", "free"];
 const DIFFS: [&str; 3] = ["easy", "medium", "hard"];
@@ -153,12 +194,27 @@ pub struct BilliardGame {
 /// Bande, Tuch, Kugel und Queue (Skin-Shop, skins.py "billiard").
 pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
     let rail = rect.inflate(-(4.max(rect.w / 12)), -(4.max(rect.h / 8)));
-    draw::rect_r(s, col(p, "rail", COL_RAIL), rail, 0, 3.max(rail.h / 8));
-    draw::rect_r(s, col(p, "rail_hi", COL_RAIL_HI), rail, 3, 3.max(rail.h / 8));
+    let (rcol, rhi) = (col(p, "rail", COL_RAIL), col(p, "rail_hi", COL_RAIL_HI));
+    draw::rect_r(s, rcol, rail, 0, 3.max(rail.h / 8));
+    draw::rect_r(s, rhi, rail, 3, 3.max(rail.h / 8));
     let e = 4.max(rail.h / 7);
     let bed = rail.inflate(-2 * e, -2 * e);
+    let cd = 2.max(e / 2);
+    draw::rect(s, ui::mix(rcol, rhi, 0.5), bed.inflate(cd, cd), 0);
     draw::rect(s, col(p, "cloth", COL_CLOTH), bed, 0);
+    for i in 0..18 {
+        draw::rect(s, col(p, "cloth_d", COL_CLOTH_D), (bed.x + 2 + (i * 73 + 17) % 1.max(bed.w - 4), bed.y + 2 + (i * 41 + 7) % 1.max(bed.h - 4), 1, 1), 0);
+    }
     draw::rect(s, col(p, "cloth_d", COL_CLOTH_D), bed, 2);
+    let dcol = ui::mix(rhi, rgb(255, 255, 255), 0.55);
+    let k = 1.max(e / 4);
+    for j in [1, 2, 3, 5, 6, 7] {
+        let x = bed.x + bed.w * j / 8;
+        for y in [rail.y + e / 2, rail.bottom() - 1 - e / 2] {
+            draw::polygon(s, dcol, &[(x, y - k), (x + k, y), (x, y + k), (x - k, y)], 0);
+        }
+    }
+    let rim = ui::mix(rcol, rgb(0, 0, 0), 0.5);
     for (px, py_) in [
         (bed.x, bed.y),
         (bed.right(), bed.y),
@@ -167,15 +223,16 @@ pub fn skin_preview(s: &mut Surface, rect: Rect, p: Skin, _anim: f64) {
         (bed.centerx(), bed.y),
         (bed.centerx(), bed.bottom()),
     ] {
+        draw::circle(s, rim, (px, py_), 2.max(e / 2 + 1) + 1, 0);
         draw::circle(s, COL_POCKET, (px, py_), 2.max(e / 2 + 1), 0);
     }
     let br = 3.max(bed.h / 7);
     let (bx, by) = (bed.centerx() + bed.w / 8, bed.centery());
     draw::circle(s, COL_CUE, (bx, by), br, 0);
+    draw::circle(s, rgb(255, 255, 255), (bx - br / 3, by - br / 3), 1.max(br / 3), 0);
     let (sx, sy) = (bx - br - 3, by + br / 2);
     let (ex, ey) = (bed.x + 2, bed.bottom() - 2);
-    draw::line(s, col(p, "stick", COL_STICK), (sx, sy), (ex, ey), 5);
-    draw::line(s, col(p, "stick_d", COL_STICK_D), (sx, sy), (ex, ey), 1);
+    draw_cue(s, (sx as f64, sy as f64), (ex as f64, ey as f64), p, 5);
 }
 
 impl BilliardGame {
@@ -1318,15 +1375,39 @@ impl BilliardGame {
             let p = self.project(x, y, 0.0);
             (p.0, p.1)
         }).collect();
+        let cush: Vec<(f64, f64)> = Self::corners(BR * 0.9).iter().map(|&(x, y)| {
+            let p = self.project(x, y, 0.0);
+            (p.0, p.1)
+        }).collect();
         let sk = self.b.skin(0);
-        draw::polygon(s, col(sk, "rail", COL_RAIL), &rail, 0);
-        draw::polygon(s, col(sk, "rail_hi", COL_RAIL_HI), &rail, 3);
+        let (rcol, rhi) = (col(sk, "rail", COL_RAIL), col(sk, "rail_hi", COL_RAIL_HI));
+        draw::polygon(s, rcol, &rail, 0);
+        draw::polygon(s, rhi, &rail, 3);
+        draw::polygon(s, ui::mix(rcol, rgb(0, 0, 0), 0.4), &rail, 1);
+        draw::polygon(s, ui::mix(rcol, rhi, 0.5), &cush, 0);
         draw::polygon(s, col(sk, "cloth", COL_CLOTH), &bed, 0);
+        // Filz-Struktur
+        let fc = col(sk, "cloth_d", COL_CLOTH_D);
+        for (fx, fy) in felt() {
+            let (sx, sy, _, _) = self.project(fx, fy, 0.0);
+            draw::rect(s, fc, (sx as i32, sy as i32, 1, 1), 0);
+        }
         // leichte Feld-Schattierung
         draw::polygon(s, col(sk, "cloth_d", COL_CLOTH_D), &bed, 2);
+        // Diamanten auf der Bande
+        let dcol = ui::mix(rhi, rgb(255, 255, 255), 0.55);
+        for (dx, dy) in diamonds() {
+            let (sx, sy, sc, _) = self.project(dx, dy, 0.0);
+            let k = 2.max((1.1 * sc) as i32);
+            let (x, y) = (sx as i32, sy as i32);
+            draw::polygon(s, dcol, &[(x, y - k), (x + k, y), (x, y + k), (x - k, y)], 0);
+        }
+        let rim = ui::mix(rcol, rgb(0, 0, 0), 0.5);
         for &(px, py_) in &POCKETS {
             let (sx, sy, sc, _) = self.project(px, py_, 0.0);
-            draw::circle(s, COL_POCKET, (sx as i32, sy as i32), 4.max((POCKET_R * sc) as i32), 0);
+            let pr = 4.max((POCKET_R * sc) as i32);
+            draw::circle(s, rim, (sx as i32, sy as i32), pr + 1.max(sc as i32), 0);
+            draw::circle(s, COL_POCKET, (sx as i32, sy as i32), pr, 0);
         }
     }
 
@@ -1460,8 +1541,7 @@ impl BilliardGame {
         let bs2 = self.project(bx, by, 0.0);
         let es2 = self.project(ex, ey, 0.0);
         let sk = self.b.skin(0);
-        draw::line(s, col(sk, "stick", COL_STICK), (bs2.0, bs2.1), (es2.0, es2.1), 5);
-        draw::line(s, col(sk, "stick_d", COL_STICK_D), (bs2.0, bs2.1), (es2.0, es2.1), 1);
+        draw_cue(s, (bs2.0, bs2.1), (es2.0, es2.1), sk, 5);
     }
 
     fn draw_hud(&self, s: &mut Surface) {

@@ -1255,7 +1255,7 @@ Zusatzpakete) und auf einen modernen Launcher-Look getrimmt:
   (Minigolf), Kegel (Bowling), Kreide (Billard), Bauern (Schach), Kronen (Dame), Kacheln (2048),
   Fahnen (Minesweeper), Ringe (Aim Trainer) und Ziegel (Breakout). Verdient wird nur im jeweiligen
   Spiel (z. B. 1 Apfel je Apfel, 1 Kristall je Zeile, 3/8/20 Fahnen je Minesweeper-Sieg), ausgegeben
-  im Shop desselben Spiels: Knopf **„Shop"** im Vorspiel-Screen, je **8 Skins** für 30 bis 450 (der
+  im Shop desselben Spiels: Knopf **„Shop"** im Vorspiel-Screen, je **12 Skins** für 30 bis 1000 (der
   bisherige Look bleibt gratis). Skins sind reine Optik; im Mehrspieler zeigen Snake, Tetris,
   Minigolf und Bowling jedem seinen eigenen, Replays den aufgenommenen. Bei Game Over zeigt ein Chip
   „+N Äpfel". Guthaben je Profil (Abschnitt `skins` in mem.json), dazu 4 Sammler-Erfolge.
@@ -1355,7 +1355,7 @@ matches.py           Match-Historie je Spiel und Profil (matches.pgzlamamatches)
 favorites.py         Favoriten je Profil (Abschnitt favorites in mem.json): Stern in der Spieleliste, Reihenfolge
 matchview.py         Matches-Screen: Letzte Matches (Kurve + letzte 10) und Alle Matches (Filter, Sortierung)
 dailyarchive.py      Tages-Archiv: letzte 30 Tage + gespielte Tage, kompakte Speicherung, Kalender-Fenster
-skins.py             Skin-Shops: Katalog (14 Spiele × 8 Skins), Währung und Skins je Spiel und Profil (Abschnitt skins in mem.json)
+skins.py             Skin-Shops: Katalog (14 Spiele × 12 Skins), Währung und Skins je Spiel und Profil (Abschnitt skins in mem.json)
 skinshop.py          Shop-Screen (Raster mit Vorschau, Kaufen/Auswählen) und die 14 Währungs-Symbole
 ugc.py               Eigene Inhalte (Minigolf-Bahnen, Geometry-Dash-Level): Speicher, Prüfung, Export/Import (ugc.json)
 swear.py             Wortfilter für Namen und ids (lang/swear/*.yml, alle 14 Sprachen)
@@ -2765,7 +2765,7 @@ packages) and styled like a modern game launcher:
   (Minigolf), pins (Bowling), chalk (Billiards), pawns (Chess), crowns (Draughts), tiles (2048),
   flags (Minesweeper), rings (Aim Trainer) and bricks (Breakout). You earn it only in that game
   (e.g. 1 apple per apple, 1 crystal per line, 3/8/20 flags per Minesweeper win) and spend it in the
-  same game's shop: the **"Shop"** button in the pre-game screen, **8 skins** each for 30 to 450
+  same game's shop: the **"Shop"** button in the pre-game screen, **12 skins** each for 30 to 1000
   (the old look stays free). Skins are purely cosmetic; in multiplayer Snake, Tetris, Minigolf and
   Bowling show everyone their own, replays the recorded one. On game over a chip shows "+N apples".
   Balance per profile (section `skins` in mem.json), plus 4 collector achievements.
@@ -2862,7 +2862,7 @@ matches.py           Match history per game and profile (matches.pgzlamamatches)
 favorites.py         Favorites per profile (section favorites in mem.json): star in the game list, ordering
 matchview.py         Matches screen: last matches (curve + last 10) and all matches (filter, sorting)
 dailyarchive.py      Daily archive: last 30 days + played days, compact storage, calendar window
-skins.py             Skin shops: catalogue (14 games × 8 skins), currency and skins per game and profile (section skins in mem.json)
+skins.py             Skin shops: catalogue (14 games × 12 skins), currency and skins per game and profile (section skins in mem.json)
 skinshop.py          Shop screen (grid with previews, buy/select) and the 14 currency icons
 ugc.py               Custom content (minigolf holes, Geometry Dash levels): storage, checks, export/import (ugc.json)
 swear.py             Word filter for names and ids (lang/swear/*.yml, all 14 languages)

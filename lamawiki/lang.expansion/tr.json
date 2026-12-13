@@ -406,7 +406,7 @@
         {
           "h": "Satın alma ve seçme",
           "body": [
-            "Oyun öncesi ekrandaki Mağaza düğmesi mağazayı açar: üstte önizlemeli 8 görünüm, altta bakiyen ve Satın al ya da Seç düğmesi.",
+            "Oyun öncesi ekrandaki Mağaza düğmesi mağazayı açar: üstte önizlemeli tüm görünümler, altta bakiyen ve Satın al ya da Seç düğmesi.",
             "- Oklar veya fare ile seç, [Enter] satın alır ya da seçer, [Esc] geri döner. Satın alınan görünüm hemen giyilir.",
             "- Fiyatlar: 30, 60, 100, 150, 225, 325 ve 450. İlk görünüm (eski görünüm) ücretsizdir; T-Rex Runner'da dört eski renk de öyle."
           ]
@@ -596,7 +596,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: elma - yenen her elma için 1, altın elma 5; çok oyunculuda herkes kendi için kazanır.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: yılanın rengi ve deseni (çizgili, gökkuşağı, altın), 3D modda da.",
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: yılanın rengi ve deseni (çizgili, gökkuşağı, altın, piton, lav, galaksi, şeker çubuğu), 3D modda da.",
             "İki kişide herkes kendi görünümünü kullanır. 2. oyuncu misafirse veya aynı görünümü kullanıyorsa yılanı kendine ait bir renk alır."
           ]
         }
@@ -755,7 +755,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: tuğla - her 10 kırılan tuğla için 1, altın tuğla +3, geçilen her seviye +5.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: raket (ahşap, metal, neon, lazer, lav, gökkuşağı, altın)."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: raket (ahşap, metal, neon, lazer, lav, gökkuşağı, altın, şeker çubuğu, buz, devre kartı, galaksi)."
           ]
         }
       ]
@@ -849,7 +849,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: kristal - satır başına 1, Tetris +4, T-spin +3; yapay zekâya karşı galibiyet 5 × (YZ seviyesi + 1).",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: yedi taşın renkleri ve blok stili (kabartma, cam, piksel, düz).",
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: yedi taşın renkleri ve blok stili (kabartma, cam, piksel, düz, jelibon, taş, okyanus, lav).",
             "İki kişide her oyuncu kendi görünümünü kullanır; misafir varsayılanla oynar."
           ]
         }
@@ -1005,7 +1005,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: tüy - geçilen her 3 boru için 1, toplanan her jeton +1, sonda madalya: Bronz 2, Gümüş 4, Altın 7, Platin 12.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: kuş (renkler, çizgiler, parlaklık, fiyonk, güneş gözlüğü, taç)."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: kuş (renkler, çizgiler, parlaklık, fiyonk, güneş gözlüğü, taç, baykuş, anka kuşu, robot, karga)."
           ]
         }
       ]
@@ -1134,7 +1134,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: karo - her 250 puan için 1 (geri alma iki kez saymaz), bir oyundaki ilk 2048 karosu +20.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: 2048'e kadar karo renkleri ve tahta."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: 2048'e kadar karo renkleri ve tahta."
           ]
         }
       ]
@@ -1177,7 +1177,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: bayrak - her galibiyet için: Acemi 3, Orta 8, Uzman 20.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: hücreler ve sayı renkleri (retro, çayır, buz, lav ...)."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: hücreler ve sayı renkleri (retro, çayır, buz, lav, şeker çubuğu, uzay, okyanus, taş ...)."
           ]
         }
       ]
@@ -1480,7 +1480,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: halka - her 10 isabet için 1; en az 20 atışta %80 veya daha yüksek isabetle tur sonunda +3.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: nişangâh (artı, nokta, daire, T şekli, açık, halka) ve rengi."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: nişangâh (artı, nokta, daire, T şekli, açık, halka, dürbün, yıldız, ok ucu, gökkuşağı) ve rengi."
           ]
         }
       ]
@@ -1989,7 +1989,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: kemik - bir koşudaki her 100 puan için 1.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: dinozorun rengi ve aksesuarları (fiyonk, şapka, iskelet, taç).",
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: dinozorun rengi ve aksesuarları (fiyonk, şapka, iskelet, taç, lav, ninja, astronot, korsan).",
             "Başlangıç ekranında [C] görünümlerin arasında geçiş yapar. Dört eski renk (gri, yeşil, turuncu, mavi) ücretsizdir; önceden seçtiğin renk korunur."
           ]
         }
@@ -2039,7 +2039,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: taç - yapay zekâya karşı galibiyet 5 × (seviye + 1); iki kişilik bir oyun iki oyuncuya da 2 verir.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: tahta ve taşlar."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: tahta ve taşlar."
           ]
         }
       ]
@@ -2177,7 +2177,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: piyon - yapay zekâya karşı galibiyet 5 × (seviye + 1), en az 30 yarım hamleden sonra yapay zekâyla beraberlik 2, yeni çözülen her bulmaca 3. İki kişilik oyunlar kazandırmaz.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: tahta ve taşlar."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: tahta ve taşlar."
           ]
         }
       ]
@@ -2310,7 +2310,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: tebeşir - 8 topta kendi grubundan sokulan, 9 topta sokulan her top için 1; yapay zekâya karşı galibiyet 5 × (seviye + 1), düello galibiyeti 3. Antrenman modunda kazanç yok.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: çuha, bantlar ve ıstaka."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: çuha, bantlar ve ıstaka."
           ]
         }
       ]
@@ -2669,7 +2669,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: tee - deliğe sokulan her kulvar için (par − vuruş + 1) × 2, tek vuruşta delik +10, tüm parkur +5; her oyuncu kendi için.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: top ve izi (futbol topu, parlak, gökkuşağı izi).",
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: top ve izi (futbol topu, parlak, gökkuşağı izi, basketbol, gezegen, disko topu, ay).",
             "İki kişide her oyuncu kendi görünümünü kullanır; misafir varsayılanla oynar."
           ]
         }
@@ -2836,7 +2836,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: lobut - strike 3, spare 2, oyun sonunda puan ÷ 30; her oyuncu kendi için.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: top (mermer, girdap, yıldızlar, lama benekleri).",
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: top (mermer, girdap, yıldızlar, lama benekleri, dünya, nane şekeri, neon, sedef).",
             "İki kişide her oyuncu kendi görünümünü kullanır; misafir varsayılanla oynar."
           ]
         }
@@ -3021,7 +3021,7 @@
           "h": "Mağaza ve görünümler",
           "body": [
             "Para birimi: kristal parçası - normal modda her yeni %10 eşiği için 2; bir bölümü ilk kez bitirince yıldız × 5 (Diğer sekmesindeki bölümler: 5), sonra 2; her yeni jeton 10. Antrenman modunda kazanç yok.",
-            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 8 görünüm var: küpün renkleri ve yüzü (tüm biçimler için)."
+            "Mağazada (oyun öncesi ekrandaki Mağaza düğmesi) 12 görünüm var: küpün renkleri ve yüzü (tüm biçimler için; örn. robot, kedi, neon, gökkuşağı)."
           ]
         }
       ]

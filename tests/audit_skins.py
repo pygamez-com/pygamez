@@ -3,8 +3,9 @@
 
 Geprüft wird:
 
-Katalog   (1) 14 Shop-Spiele in Sammlungs-Reihenfolge, je 8 Skins mit
-              eindeutigen Ids, Preisstufen PRICES (T-Rex: 4 Gratis-Altfarben),
+Katalog   (1) 14 Shop-Spiele in Sammlungs-Reihenfolge, je 8 oder 12 Skins
+              (Skin-Update 2) mit eindeutigen Ids, Preisstufen PRICES[:n]
+              (T-Rex: TREX_PRICES mit 4 Gratis-Altfarben),
               erster Skin gratis, 13 verschiedene Währungen; jede Spielklasse
               mit Shop hat skin_preview, kein anderes Spiel hat einen Shop.
 Daten     (2) _clean ist streng (bool/negativ/zu groß/unbekannte Ids/sel ohne
@@ -19,7 +20,7 @@ Spiel     (3) Game.earn puffert (Gast/Menü/Sitz 2 im Einzelspieler verdienen
               (10 Steine, Goldstein, Level) dynamisch.
 Erfolge   (5) skin_first / skin_10 / skin_full3 / skin_all schalten passend
               frei; 278 Erfolge insgesamt.
-Anzeige   (6) skin_preview aller 112 Skins in drei Größen (zeichnet etwas,
+Anzeige   (6) skin_preview aller Skins in drei Größen (zeichnet etwas,
               wirft nie); ShopScreen in 5 Auflösungen x 14 Sprachen,
               Kaufen/Auswählen/zu-wenig per Tastatur, Esc schließt;
               Vorspiel-Screen hat den Shop-Knopf genau bei den 14 Spielen.
@@ -133,11 +134,12 @@ for g in skins.GAMES:
     its = skins.items(g)
     ids = [it["id"] for it in its]
     prices = tuple(it["price"] for it in its)
-    want = (0, 0, 0, 0, 60, 150, 325, 450) if g == "trex" else skins.PRICES
-    ok = (len(its) == 8 and len(set(ids)) == 8 and prices == want
+    n = len(its)
+    want = (skins.TREX_PRICES if g == "trex" else skins.PRICES)[:n]
+    ok = (n in (8, 12) and len(set(ids)) == n and prices == want
           and all(re.fullmatch(r"[a-z0-9]+", s) for s in ids)
           and isinstance(its[0]["p"], dict))
-    check(ok, "Katalog %s: 8 Skins, Preise, Ids" % g, (ids, prices))
+    check(ok, "Katalog %s: %d Skins, Preise, Ids" % (g, n), (ids, prices))
     check(g in CLS and callable(getattr(CLS[g], "skin_preview", None)),
           "Spielklasse %s hat skin_preview" % g)
 others = [c.highscore_key for c in ALL_GAMES if skins.has_shop(c.highscore_key)]
@@ -342,7 +344,8 @@ for g in skins.GAMES:
     for it in skins.items(g):
         skins.buy(g, it["id"])
 check("skin_all" in achievements.unlocked(), "alle Shops komplett -> skin_all")
-check(skins.complete_count() == 14 and skins.bought_count() == 14 * 8 - 14 - 3,
+ALL_SKINS = sum(len(skins.items(g)) for g in skins.GAMES)
+check(skins.complete_count() == 14 and skins.bought_count() == ALL_SKINS - 14 - 3,
       "Zähler bought/complete", (skins.bought_count(), skins.complete_count()))
 
 # ===========================================================================
@@ -363,7 +366,7 @@ for g in skins.GAMES:
             changed = pygame.mask.from_threshold(s, (10, 200, 10), (1, 1, 1, 255)).count()
             if (w + 20) * (h + 20) - changed < 30:
                 bad.append("%s/%s %dx%d leer" % (g, it["id"], w, h))
-check(not bad, "skin_preview: 112 Skins x 3 Größen", bad[:6])
+check(not bad, "skin_preview: %d Skins x 3 Größen" % ALL_SKINS, bad[:6])
 
 fresh()
 bad = []

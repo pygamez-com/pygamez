@@ -17,60 +17,155 @@ use serde_json::Value;
 const EARN_HITS: i64 = 10;
 const EARN_ACC: i64 = 3;
 
+const OUTLINE: Rgb = (10, 10, 14);
+
+/// `rainbow_color(t)` - Regenbogen-Skin: Farbton wandert mit der Zeit.
+fn rainbow_color(t: f64) -> Rgb {
+    let h = py::fpmod(t * 0.25, 1.0) * 6.0;
+    let i = h as i32;
+    let f = h - i as f64;
+    let (q, u) = ((255.0 * (1.0 - f)) as i32, (255.0 * f) as i32);
+    let rgb = [(255, u, 0), (q, 255, 0), (0, 255, u), (0, q, 255), (u, 0, 255), (255, 0, q)][(i % 6) as usize];
+    let m = ui::mix(rgb, (255, 255, 255), 0.2);
+    (m.r as i32, m.g as i32, m.b as i32)
+}
+
+/// `crosshair_color(sk, accent, t)` - Skin-Farbe, Theme-Akzent oder Regenbogen.
+fn crosshair_color(sk: Skin, accent: Rgb, t: f64) -> Rgb {
+    if sk.text("fx", "") == "rainbow" {
+        return rainbow_color(t);
+    }
+    skin_col(sk, accent)
+}
+
+#[derive(Clone)]
+enum Prim {
+    Line((f64, f64), (f64, f64), i32),
+    Ring((i32, i32), i32, i32),
+    Disc((i32, i32), i32),
+    Poly(Vec<(f64, f64)>, i32),
+}
+
 /// `draw_crosshair(s, cx, cy, shape, col, kick, scale)` - Fadenkreuz eines
-/// Skins (skins.py "aim") um (cx, cy).
-///
-/// shape: cross (bisheriger Look) / dot / circle / tee / gap / ring; kick
-/// (0..1) spreizt die Arme beim Rueckstoss, scale vergroessert fuer die
-/// Shop-Vorschau.
+/// Skins (skins.py "aim") um (cx, cy): cross/dot/circle/tee/gap/ring/
+/// sniper/star/chevron, mit dunkler Kontur und Schein um den Mittelpunkt.
 fn draw_crosshair(s: &mut Surface, cx: i32, cy: i32, shape: &str, col: Rgb, kick: f64, scale: f64) {
     let ext = (4.0 * kick * scale) as i32;
     let w = 1.max(py::roundi(2.0 * scale));
     let dot = 1.max(py::roundi(2.0 * scale));
-    let arms = |s: &mut Surface, gap: i32, arm: i32, dirs: &[(i32, i32)]| {
+    let mut prims: Vec<Prim> = Vec::new();
+    let mut faint: Vec<(i32, i32)> = Vec::new();
+    let mut center = true;
+    const ALL: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+    let arms = |prims: &mut Vec<Prim>, gap: i32, arm: i32, dirs: &[(i32, i32)], lw: i32| {
         for &(dx, dy) in dirs {
-            draw::line(s, col, (cx + dx * gap, cy + dy * gap), (cx + dx * (gap + arm), cy + dy * (gap + arm)), w);
+            prims.push(Prim::Line(((cx + dx * gap) as f64, (cy + dy * gap) as f64), ((cx + dx * (gap + arm)) as f64, (cy + dy * (gap + arm)) as f64), lw));
         }
     };
-    let faint_ring = |s: &mut Surface, r: i32, alpha: i32| {
+    match shape {
+        "dot" => {
+            prims.push(Prim::Disc((cx, cy), 2.max(py::roundi(3.0 * scale)) + ext / 2));
+            center = false;
+        }
+        "circle" => prims.push(Prim::Ring((cx, cy), py::roundi(9.0 * scale) + ext, w)),
+        "tee" => arms(&mut prims, py::roundi(5.0 * scale), py::roundi(9.0 * scale) + ext, &[(1, 0), (-1, 0), (0, 1)], w),
+        "gap" => {
+            arms(&mut prims, py::roundi(8.0 * scale) + ext, py::roundi(7.0 * scale), &ALL, w);
+            center = false;
+        }
+        "ring" => {
+            let r = py::roundi(8.0 * scale) + ext;
+            prims.push(Prim::Ring((cx, cy), r, w));
+            faint.push((r + py::roundi(5.0 * scale), 150));
+        }
+        "sniper" => {
+            let lw = 1.max(py::roundi(scale));
+            let (gap, arm) = (py::roundi(3.0 * scale) + ext, py::roundi(11.0 * scale));
+            arms(&mut prims, gap, arm, &ALL, lw);
+            let md = 1.max(py::roundi(1.2 * scale));
+            for &(dx, dy) in &ALL {
+                for k in [1, 2] {
+                    let d = gap + arm * k / 3;
+                    prims.push(Prim::Disc((cx + dx * d, cy + dy * d), md));
+                }
+            }
+            prims.push(Prim::Ring((cx, cy), py::roundi(13.0 * scale) + ext, lw));
+        }
+        "star" => {
+            let rr = py::roundi(9.0 * scale) + ext;
+            let pts: Vec<(f64, f64)> = (0..8)
+                .map(|k| {
+                    let a = k as f64 * std::f64::consts::PI / 4.0 - std::f64::consts::PI / 2.0;
+                    let d = if k % 2 == 0 { rr as f64 } else { rr as f64 * 0.38 };
+                    (cx as f64 + a.cos() * d, cy as f64 + a.sin() * d)
+                })
+                .collect();
+            prims.push(Prim::Poly(pts, 1.max(w / 2 + 1)));
+        }
+        "chevron" => {
+            let (gap, a) = (py::roundi(4.0 * scale) + ext, py::roundi(8.0 * scale));
+            let f = |x: i32, y: i32| (x as f64, y as f64);
+            prims.push(Prim::Line(f(cx - a, cy + gap + a), f(cx, cy + gap), w));
+            prims.push(Prim::Line(f(cx, cy + gap), f(cx + a, cy + gap + a), w));
+            prims.push(Prim::Line(f(cx, cy - gap), f(cx, cy - gap - py::roundi(5.0 * scale)), w));
+        }
+        _ => {
+            // "cross" - bisheriger Look
+            arms(&mut prims, py::roundi(5.0 * scale), py::roundi(9.0 * scale) + ext, &ALL, w);
+            faint.push((py::roundi(14.0 * scale), 120));
+        }
+    }
+    if center {
+        prims.push(Prim::Disc((cx, cy), dot));
+    }
+    // 1) dunkle Kontur
+    for p in &prims {
+        match p {
+            Prim::Line(a, b, lw) => {
+                let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+                let ln = { let l = dx.hypot(dy); if l == 0.0 { 1.0 } else { l } };
+                let (ux, uy) = (dx / ln, dy / ln);
+                draw::line(s, OUTLINE, (a.0 - ux, a.1 - uy), (b.0 + ux, b.1 + uy), lw + 2);
+            }
+            Prim::Ring(c, r, lw) => {
+                draw::circle(s, OUTLINE, *c, r + 1, lw + 2);
+            }
+            Prim::Disc(c, r) => {
+                draw::circle(s, OUTLINE, *c, r + 1, 0);
+            }
+            Prim::Poly(pts, lw) => {
+                draw::polygon(s, OUTLINE, pts, lw + 2);
+            }
+        }
+    }
+    // 2) Schein um den Mittelpunkt und blasse Ringe
+    if center || shape == "dot" {
+        let gr = (if center { dot } else { 2.max(py::roundi(3.0 * scale)) }) * 2 + 1;
+        let mut glow = pg::surface_alpha(2 * gr + 2, 2 * gr + 2);
+        draw::circle(&mut glow, rgba(col.0, col.1, col.2, 45), (gr + 1, gr + 1), gr, 0);
+        s.bl(&glow, (cx - gr - 1, cy - gr - 1));
+    }
+    for &(r, alpha) in &faint {
         let size = 2 * r + 2;
         let mut ring = pg::surface_alpha(size, size);
         draw::circle(&mut ring, rgba(col.0, col.1, col.2, alpha), (r + 1, r + 1), r, 1.max(w / 2));
         s.bl(&ring, (cx - r - 1, cy - r - 1));
-    };
-    const ALL: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-    match shape {
-        "dot" => {
-            let r = 2.max(py::roundi(3.0 * scale)) + ext / 2;
-            draw::circle(s, (10, 10, 14), (cx, cy), r + 1.max(w / 2), 0);
-            draw::circle(s, col, (cx, cy), r, 0);
-        }
-        "circle" => {
-            let r = py::roundi(9.0 * scale) + ext;
-            draw::circle(s, col, (cx, cy), r, w);
-            draw::circle(s, col, (cx, cy), dot, 0);
-        }
-        "tee" => {
-            let (gap, arm) = (py::roundi(5.0 * scale), py::roundi(9.0 * scale) + ext);
-            arms(s, gap, arm, &[(1, 0), (-1, 0), (0, 1)]);
-            draw::circle(s, col, (cx, cy), dot, 0);
-        }
-        "gap" => {
-            let (gap, arm) = (py::roundi(8.0 * scale) + ext, py::roundi(7.0 * scale));
-            arms(s, gap, arm, &ALL);
-        }
-        "ring" => {
-            let r = py::roundi(8.0 * scale) + ext;
-            draw::circle(s, col, (cx, cy), r, w);
-            faint_ring(s, r + py::roundi(5.0 * scale), 150);
-            draw::circle(s, col, (cx, cy), dot, 0);
-        }
-        _ => {
-            // "cross" - bisheriger Look
-            let (gap, arm) = (py::roundi(5.0 * scale), py::roundi(9.0 * scale) + ext);
-            arms(s, gap, arm, &ALL);
-            draw::circle(s, col, (cx, cy), dot, 0);
-            faint_ring(s, py::roundi(14.0 * scale), 120);
+    }
+    // 3) Fadenkreuz in Farbe
+    for p in &prims {
+        match p {
+            Prim::Line(a, b, lw) => {
+                draw::line(s, col, *a, *b, *lw);
+            }
+            Prim::Ring(c, r, lw) => {
+                draw::circle(s, col, *c, *r, *lw);
+            }
+            Prim::Disc(c, r) => {
+                draw::circle(s, col, *c, *r, 0);
+            }
+            Prim::Poly(pts, lw) => {
+                draw::polygon(s, col, pts, *lw);
+            }
         }
     }
 }
@@ -93,7 +188,7 @@ pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, anim: f64) {
         let y = bx.y as i64 + rnd.randint(4, 5.max(side - 4) as i64);
         draw::circle(s, (150, 160, 200), (x as i32, y as i32), 1, 0);
     }
-    let col = skin_col(sk, th.accent);
+    let col = crosshair_color(sk, th.accent, anim);
     let kick = py::pow(0f64.max((anim * 2.2).sin()), 6.0);
     draw_crosshair(s, bx.centerx(), bx.centery(), sk.text("shape", "cross"), col, kick, 1f64.max(side as f64 / 34.0));
 }
@@ -1319,7 +1414,7 @@ impl AimTrainerGame {
     fn draw_crosshair(&self, s: &mut Surface) {
         let (cx, cy) = (self.scx as i32, self.scy as i32);
         let sk = self.b.skin(0);
-        let mut col = skin_col(sk, self.th().accent);
+        let mut col = crosshair_color(sk, self.th().accent, self.anim_t);
         if self.hitmark > 0.0 {
             col = if col != (255, 255, 255) { (255, 255, 255) } else { self.th().body };
         }

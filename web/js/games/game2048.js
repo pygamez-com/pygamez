@@ -242,6 +242,81 @@
     return 1 + (c1 + 1) * q ** 3 + c1 * q ** 2;
   }
   const shade = (c, f) => [Math.floor(c[0] * f), Math.floor(c[1] * f), Math.floor(c[2] * f)];
+  const W = [255, 255, 255];
+
+  /**
+   * Kachelkörper (ohne Ziffer) im Skin-Stil - wie game2048.draw_tile_face:
+   * soft/gloss/pixel/wood/ember/stars; die 2048 funkelt in jedem Stil.
+   */
+  function drawTileFace(g, x, y, cell, depth, col, v, style) {
+    const fl = Math.floor;
+    const rad = Math.max(3, fl(cell / 10));
+    const h = cell - depth;
+    if (style === "pixel") {
+      const b = Math.max(2, fl(cell / 16));
+      draw.rect(g, shade(col, 0.6), [x, y, cell, cell]);
+      draw.rect(g, col, [x + b, y + b, cell - 2 * b, h - 2 * b]);
+      const lt = ui.mix(col, W, 0.35), dk = shade(col, 0.8);
+      draw.rect(g, lt, [x + b, y + b, cell - 2 * b, b]);
+      draw.rect(g, lt, [x + b, y + b, b, h - 2 * b]);
+      draw.rect(g, dk, [x + b, y + h - 2 * b, cell - 2 * b, b]);
+      draw.rect(g, dk, [x + cell - 2 * b, y + b, b, h - 2 * b]);
+    } else if (style === "ember") {
+      const b = Math.max(2, fl(cell / 12));
+      draw.rect(g, ui.mix(col, [30, 10, 5], 0.65), [x, y, cell, cell], 0, rad);
+      draw.rect(g, col, [x + b, y + b, cell - 2 * b, h - 2 * b], 0, Math.max(2, rad - 1));
+      draw.rect(g, ui.mix(col, [255, 255, 200], 0.25), [x + 2 * b, y + 2 * b, cell - 4 * b, Math.max(1, h - 4 * b)], 0, Math.max(2, rad - 1));
+      for (const [a, e] of [[[x + fl(cell / 4), y], [x + fl(cell / 3), y + b]],
+        [[x + cell - 1, y + fl(h / 2)], [x + cell - b, y + fl(h / 2) + 2]],
+        [[x + fl(cell / 2), y + cell - 1], [x + fl(cell / 2) - 2, y + h - b]],
+        [[x, y + fl((h * 2) / 3)], [x + b, y + fl((h * 2) / 3) - 2]]]) draw.line(g, col, a, e, 1);
+    } else {
+      draw.rect(g, shade(col, 0.78), [x, y + depth, cell, h], 0, rad);
+      draw.rect(g, col, [x, y, cell, h], 0, rad);
+      if (style === "gloss") {
+        draw.rect(g, ui.mix(col, W, 0.22), [x + 2, y + 2, cell - 4, Math.max(1, fl(h / 2) - 2)], 0, Math.max(2, rad - 1));
+        draw.ellipse(g, ui.mix(col, W, 0.6), [x + fl(cell / 6), y + fl(cell / 10), fl(cell / 3), Math.max(2, fl(cell / 12))]);
+      } else if (style === "wood") {
+        const dk = shade(col, 0.86);
+        const ph = ((Math.floor(Math.log2(v)) + 1) % 5) * 0.9;
+        const x0 = x + fl(rad / 2), x1 = x + cell - fl(rad / 2);
+        for (const k of [1, 2, 3]) {
+          const yk = y + (h * k) / 4.0;
+          const pts = [];
+          for (let i = x0; i <= x1; i += 3) pts.push([i, yk + Math.sin(i * 0.12 + k * 1.7 + ph) * cell * 0.03]);
+          if (pts.length > 1) draw.lines(g, dk, false, pts, 1);
+        }
+        draw.rect(g, shade(col, 0.7), [x, y, cell, h], 1, rad);
+      } else if (style === "stars") {
+        const st = ui.mix(col, W, 0.7);
+        for (let i = 0; i < 5; i++) {
+          const sx = x + 3 + ((i * 37 + v * 7) % Math.max(1, cell - 6));
+          const sy = y + 3 + ((i * 53 + v * 3) % Math.max(1, h - 6));
+          draw.rect(g, st, [sx, sy, 1, 1]);
+          if (i % 2 === 0 && cell >= 40) {
+            draw.line(g, st, [sx - 2, sy], [sx + 2, sy], 1);
+            draw.line(g, st, [sx, sy - 2], [sx, sy + 2], 1);
+          }
+        }
+      }
+      if (style !== "wood") draw.line(g, ui.mix(col, W, 0.35), [x + rad, y + 1], [x + cell - rad - 1, y + 1], 1);
+    }
+    if (v === WIN_TILE) {
+      for (const [sx, sy, k] of [[x + fl((cell * 4) / 5), y + fl(cell / 5), Math.max(2, fl(cell / 12))],
+        [x + fl(cell / 5), y + fl((h * 4) / 5), Math.max(1, fl(cell / 18))]]) {
+        draw.line(g, [255, 255, 240], [sx - k, sy], [sx + k, sy], 1);
+        draw.line(g, [255, 255, 240], [sx, sy - k], [sx, sy + k], 1);
+      }
+    }
+  }
+
+  /** Leere Zelle mit Innenschatten oben (game2048.draw_empty_cell). */
+  function drawEmptyCell(g, x, y, cell, empty) {
+    const crad = Math.max(3, Math.floor(cell / 10));
+    const sd = Math.max(1, Math.floor(cell / 30));
+    draw.rect(g, shade(empty, 0.8), [x, y, cell, cell], 0, crad);
+    draw.rect(g, empty, [x, y + sd, cell, cell - sd], 0, crad);
+  }
 
   // ===========================================================================
   //  Das Spiel
@@ -261,11 +336,14 @@
       const w = 4 * c + 5 * gap;
       const bx = rect.centerx - Math.floor(w / 2), by = rect.centery - Math.floor((c + 2 * gap) / 2);
       draw.rect(ctx, sk.board, [bx, by, w, c + 2 * gap], 0, Math.max(3, Math.floor(c / 6)));
+      draw.rect(ctx, shade(sk.board, 0.7), [bx, by, w, c + 2 * gap], 1, Math.max(3, Math.floor(c / 6)));
       const fnt = ui.font(Math.max(8, Math.trunc(c * 0.34)), true);
+      const depth = Math.max(1, Math.floor(c / 28));
+      const style = sk.style || "soft";
       vals.forEach((v, i) => {
         const r = new PG.Rect(bx + gap + i * (c + gap), by + gap, c, c);
-        draw.rect(ctx, tileColor(v, sk), r, 0, Math.max(2, Math.floor(c / 10)));
-        ui.text(ctx, String(v), r.centerx, r.centery, fnt, tileTextColor(v, sk), "center");
+        drawTileFace(ctx, r.x, r.y, c, depth, tileColor(v, sk), v, style);
+        ui.text(ctx, String(v), r.centerx, r.y + Math.floor((c - depth) / 2), fnt, tileTextColor(v, sk), "center");
       });
     }
 
@@ -1116,8 +1194,7 @@
         c.restore();
       }
       const depth = Math.max(1, Math.floor(cell / 28));
-      draw.rect(c, shade(col, 0.78), [pad, pad + depth, cell, cell - depth], 0, rad);
-      draw.rect(c, col, [pad, pad, cell, cell - depth], 0, rad);
+      drawTileFace(c, pad, pad, cell, depth, col, v, this.sk48().style || "soft");
       if (!TILE_COLORS[v]) draw.rect(c, COL_TEXT_BEYOND, [pad, pad, cell, cell - depth], Math.max(1, Math.floor(cell / 30)), rad);
       const text = String(v);
       const px = Math.max(7, Math.floor(cell * (DIGIT_SCALE[text.length] || 0.2)));
@@ -1157,10 +1234,10 @@
           c.restore();
         }
         draw.rect(c, this.sk48().board, [pad, pad, br.w, br.h], 0, rad);
-        const crad = Math.max(3, Math.floor(this.cell / 10));
+        draw.rect(c, shade(this.sk48().board, 0.7), [pad, pad, br.w, br.h], 1, rad);
         for (let r = 0; r < this.size; r++) {
           for (let cc = 0; cc < this.size; cc++) {
-            draw.rect(c, this.sk48().empty, [pad + this.gap + cc * (this.cell + this.gap), pad + this.gap + r * (this.cell + this.gap), this.cell, this.cell], 0, crad);
+            drawEmptyCell(c, pad + this.gap + cc * (this.cell + this.gap), pad + this.gap + r * (this.cell + this.gap), this.cell, this.sk48().empty);
           }
         }
         this.boardCache = { cv, pad, size };

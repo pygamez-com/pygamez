@@ -361,8 +361,67 @@ pub struct DameGame {
     pr: i32,
 }
 
+const WEISS: Color = Color::rgb(255, 255, 255);
+const SCHWARZ: Color = Color::rgb(0, 0, 0);
+
+/// `draw_square(s, x, y, cell, dark, sk, r, c)` - ein Brettfeld mit der
+/// Textur des Skins (wood/marble/stone/ice/candy/neon).
+#[allow(clippy::too_many_arguments)]
+fn draw_square(s: &mut Surface, x: i32, y: i32, cell: i32, dark: bool, sk: Skin, r: i32, c: i32) {
+    let colr = if dark { col(sk, "dark", COL_DARK) } else { col(sk, "light", COL_LIGHT) };
+    draw::rect(s, colr, (x, y, cell, cell), 0);
+    let tex = sk.text("tex", "plain");
+    if cell < 12 {
+        return;
+    }
+    match tex {
+        "wood" => {
+            let gc = ui::mix(colr, rgb(60, 35, 20), 0.18);
+            let ph = ((r * 3 + c * 7) % 10) as f64;
+            for k in [1, 2] {
+                let y0 = y as f64 + (cell * k) as f64 / 3.0;
+                let pts: Vec<(f64, f64)> = (0..=cell)
+                    .step_by(4)
+                    .map(|i| ((x + i) as f64, y0 + ((x + i) as f64 * 0.08 + k as f64 * 1.3 + ph).sin() * cell as f64 * 0.04))
+                    .collect();
+                draw::lines(s, gc, false, &pts, 1);
+            }
+        }
+        "marble" => {
+            if (r * 5 + c * 3) % 3 != 2 {
+                let vc = ui::mix(colr, if dark { WEISS } else { rgb(110, 110, 120) }, 0.22);
+                let f = 0.3 + 0.1 * ((r + c) % 3) as f64;
+                let (xf, yf, cf) = (x as f64, y as f64, cell as f64);
+                draw::lines(s, vc, false, &[(xf, yf + cf * f), (xf + cf * 0.35, yf + cf * 0.45), (xf + cf * 0.6, yf + cf * 0.35), (xf + cf - 1.0, yf + cf * 0.6)], 1);
+            }
+        }
+        "stone" => {
+            let h = (r * 7 + c * 13) % 97;
+            let d = 1.max(cell / 24);
+            for i in 0..4 {
+                let sc = if i % 2 == 0 { ui::mix(colr, SCHWARZ, 0.18) } else { ui::mix(colr, WEISS, 0.2) };
+                draw::rect(s, sc, (x + 2 + (h * 5 + i * 11) % 1.max(cell - 4), y + 2 + (h * 3 + i * 17) % 1.max(cell - 4), d, d), 0);
+            }
+        }
+        "ice" => {
+            draw::line(s, ui::mix(colr, WEISS, 0.35), (x + 3, y + cell * 2 / 3), (x + cell * 2 / 3, y + 3), 1);
+        }
+        "candy" if dark => {
+            let w = 2.max(cell / 10);
+            let sc = ui::mix(colr, WEISS, 0.22);
+            draw::line(s, sc, (x, y + cell / 2), (x + cell / 2, y), w);
+            draw::line(s, sc, (x + cell / 2, y + cell - 1), (x + cell - 1, y + cell / 2), w);
+        }
+        "neon" if dark => {
+            draw::rect(s, ui::mix(colr, col(sk, "p0", COL_P0), 0.35), (x + 2, y + 2, cell - 4, cell - 4), 1);
+        }
+        _ => {}
+    }
+}
+
 /// `draw_stone(s, cx, cy, pr, o, king, sk)` - ein Spielstein (Besitzer o,
-/// Radius pr) in den Farben des Skins (skins.py "dame").
+/// Radius pr) in den Farben des Skins: Schatten, Rand, Rillenring,
+/// Glanzbogen, Glanzpunkt; die Dame mit Ring und Krone samt Edelstein.
 fn draw_stone(s: &mut Surface, cx: i32, cy: i32, pr: i32, o: usize, king: bool, sk: Skin) {
     let base = if o == 0 { col(sk, "p0", COL_P0) } else { col(sk, "p1", COL_P1) };
     let hi = if o == 0 { col(sk, "p0_hi", COL_P0_HI) } else { col(sk, "p1_hi", COL_P1_HI) };
@@ -371,10 +430,17 @@ fn draw_stone(s: &mut Surface, cx: i32, cy: i32, pr: i32, o: usize, king: bool, 
     draw::circle(s, rgb(10, 8, 6), (cx, cy + 2), pr, 0);
     draw::circle(s, dark, (cx, cy), pr, 0);
     draw::circle(s, base, (cx, cy), (pr as f64 * 0.86) as i32, 0);
+    if pr >= 10 {
+        draw::circle(s, ui::mix(base, dark, 0.45), (cx, cy), (pr as f64 * 0.64) as i32, 1);
+    }
+    if pr >= 8 {
+        let a = (pr as f64 * 0.78) as i32;
+        draw::arc(s, ui::mix(base, hi, 0.7), (cx - a, cy - a, 2 * a, 2 * a), 1.8, 2.9, 1.max(pr / 10));
+    }
     draw::circle(s, hi, (cx - pr / 3, cy - pr / 3), 2.max(pr / 5), 0);
     if king {
         draw::circle(s, kcol, (cx, cy), (pr as f64 * 0.5) as i32, 2);
-        // kleine Krone
+        // kleine Krone mit Edelstein
         let kr = (pr as f64 * 0.34) as i32;
         let pts = [
             (cx - kr, cy + kr / 2),
@@ -386,6 +452,10 @@ fn draw_stone(s: &mut Surface, cx: i32, cy: i32, pr: i32, o: usize, king: bool, 
             (cx + kr, cy + kr / 2),
         ];
         draw::polygon(s, kcol, &pts, 0);
+        if pr >= 10 {
+            draw::line(s, ui::mix(kcol, SCHWARZ, 0.35), (cx - kr, cy + kr / 2), (cx + kr, cy + kr / 2), 1);
+            draw::circle(s, rgb(240, 60, 80), (cx, cy + kr / 6), 1.max(pr / 12), 0);
+        }
     }
 }
 
@@ -396,8 +466,9 @@ pub fn skin_preview(s: &mut Surface, rect: Rect, sk: Skin, _anim: f64) {
     let x0 = rect.centerx() - c;
     let y0 = rect.centery() - py::fdiv32(c, 2);
     draw::rect_r(s, col(sk, "plate", COL_PLATE), (x0 - 3, y0 - 3, 2 * c + 6, c + 6), 0, 4);
-    draw::rect(s, col(sk, "dark", COL_DARK), (x0, y0, c, c), 0);
-    draw::rect(s, col(sk, "light", COL_LIGHT), (x0 + c, y0, c, c), 0);
+    draw_square(s, x0, y0, c, true, sk, 0, 1);
+    draw_square(s, x0 + c, y0, c, false, sk, 0, 2);
+    draw::rect(s, ui::mix(col(sk, "plate", COL_PLATE), SCHWARZ, 0.45), (x0 - 1, y0 - 1, 2 * c + 2, c + 2), 1);
     let pr = 3.max((c as f64 * 0.38) as i32);
     draw_stone(s, x0 + py::fdiv32(c, 2), y0 + py::fdiv32(c, 2), pr, 0, false, sk);
     draw_stone(s, x0 + c + py::fdiv32(c, 2), y0 + py::fdiv32(c, 2), pr, 1, true, sk);
@@ -834,10 +905,10 @@ impl DameGame {
         draw::rect_r(s, ui::mix(col(sk, "plate", COL_PLATE), self.b.accent, 0.45), plate, 1, 10);
         for r in 0..n {
             for c in 0..n {
-                let dark = (r + c) % 2 == 1;
-                draw::rect(s, if dark { col(sk, "dark", COL_DARK) } else { col(sk, "light", COL_LIGHT) }, (self.bx + c * cell, self.by + r * cell, cell, cell), 0);
+                draw_square(s, self.bx + c as i32 * cell, self.by + r as i32 * cell, cell, (r + c) % 2 == 1, sk, r as i32, c as i32);
             }
         }
+        draw::rect(s, ui::mix(col(sk, "plate", COL_PLATE), SCHWARZ, 0.45), (self.bx - 2, self.by - 2, self.bw + 4, self.bh + 4), 2);
         let human_turn = self.state == State::Play && (self.b.multiplayer || self.player == 0);
         if let Some(lm) = &self.last_move {
             for &(cr, cc) in &lm.caps {

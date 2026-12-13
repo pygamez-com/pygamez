@@ -407,7 +407,7 @@
         {
           "h": "Kupnja i odabir",
           "body": [
-            "Gumb Trgovina na zaslonu prije igre otvara trgovinu: gore svih 8 izgleda s pregledom, dolje tvoje stanje i gumb Kupi ili Odaberi.",
+            "Gumb Trgovina na zaslonu prije igre otvara trgovinu: gore svi izgledi s pregledom, dolje tvoje stanje i gumb Kupi ili Odaberi.",
             "- Strelice ili miš biraju, [Enter] kupuje ili odabire, [Esc] vraća natrag. Kupljeni izgled odmah se oblači.",
             "- Cijene: 30, 60, 100, 150, 225, 325 i 450. Prvi izgled (dosadašnji) je besplatan, a u T-Rex Runner i četiri stare boje."
           ]
@@ -597,7 +597,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: jabuke - 1 za svaku pojedenu jabuku, zlatna jabuka 5; u igri za više igrača svatko zarađuje za sebe.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boja i uzorak zmije (pruge, duga, zlato), i u 3D načinu.",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: boja i uzorak zmije (pruge, duga, zlato, piton, lava, galaksija, šećerni štapić), i u 3D načinu.",
             "U dvoje svatko ima svoj izgled. Ako je igrač 2 gost ili ima isti izgled, njegova zmija dobiva vlastitu boju."
           ]
         }
@@ -756,7 +756,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: cigle - 1 za svakih 10 razbijenih cigli, zlatna cigla +3, svaka prijeđena razina +5.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: reket (drvo, metal, neon, laser, lava, duga, zlato)."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: reket (drvo, metal, neon, laser, lava, duga, zlato, šećerni štapić, led, tiskana pločica, galaksija)."
           ]
         }
       ]
@@ -850,7 +850,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: kristali - 1 po retku, Tetris +4, T-spin +3; pobjeda protiv UI-ja 5 × (razina UI-ja + 1).",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boje sedam komada i stil blokova (reljef, staklo, piksel, ravno).",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: boje sedam komada i stil blokova (reljef, staklo, piksel, ravno, gumeni bombon, kamen, ocean, lava).",
             "U dvoje svaki igrač ima svoj izgled; gost igra sa zadanim."
           ]
         }
@@ -1006,7 +1006,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: pera - 1 za svake 3 preletjele cijevi, svaki skupljeni novčić +1, medalja na kraju: Bronca 2, Srebro 4, Zlato 7, Platina 12.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: ptica (boje, pruge, sjaj, mašna, sunčane naočale, kruna)."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: ptica (boje, pruge, sjaj, mašna, sunčane naočale, kruna, sova, feniks, robot, gavran)."
           ]
         }
       ]
@@ -1135,7 +1135,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: pločice - 1 za svakih 250 bodova (poništavanje se ne broji dvaput), prva pločica 2048 u partiji +20.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boje pločica do 2048 i ploča."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: boje pločica do 2048 i ploča."
           ]
         }
       ]
@@ -1178,7 +1178,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: zastavice - za svaku pobjedu: Početnik 3, Srednje 8, Stručnjak 20.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: polja i boje brojeva (retro, livada, led, lava ...)."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: polja i boje brojeva (retro, livada, led, lava, šećerni štapić, svemir, ocean, kamen ...)."
           ]
         }
       ]
@@ -1481,7 +1481,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: prstenovi - 1 za svakih 10 pogodaka; +3 na kraju runde uz preciznost od barem 80 % na 20 ili više hitaca.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: nišan (križ, točka, krug, oblik T, otvoreni, prsten) i njegova boja."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: nišan (križ, točka, krug, oblik T, otvoreni, prsten, optički nišan, zvijezda, strelica, duga) i njegova boja."
           ]
         }
       ]
@@ -1990,7 +1990,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: kosti - 1 za svakih 100 bodova u trčanju.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boja i dodaci dinosaura (mašna, kapa, kostur, kruna).",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: boja i dodaci dinosaura (mašna, kapa, kostur, kruna, lava, ninja, astronaut, gusar).",
             "[C] na početnom zaslonu mijenja tvoje izglede. Četiri stare boje (siva, zelena, narančasta, plava) su besplatne, a prije odabrana boja ostaje."
           ]
         }
@@ -2040,7 +2040,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: krune - pobjeda protiv UI-ja 5 × (razina + 1); partija u dvoje donosi obojici po 2.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: ploča i figure."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: ploča i figure."
           ]
         }
       ]
@@ -2178,7 +2178,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: pješaci - pobjeda protiv UI-ja 5 × (razina + 1), remi protiv UI-ja nakon najmanje 30 polupoteza 2, svaki novi riješeni zadatak 3. Partije u dvoje ne donose ništa.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: ploča i figure."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: ploča i figure."
           ]
         }
       ]
@@ -2311,7 +2311,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: kreda - 1 za svaku vlastitu ubačenu kuglu (8-ball) odnosno svaku ubačenu kuglu (9-ball); pobjeda protiv UI-ja 5 × (razina + 1), pobjeda u dvoboju 3. Način vježbe ne donosi ništa.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: suknu, rubove i štap."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: suknu, rubove i štap."
           ]
         }
       ]
@@ -2670,7 +2670,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: tiji - za svaku pogođenu rupu (par − udarci + 1) × 2, hole-in-one +10, cijela staza +5 - svaki igrač za sebe.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: loptica i njezin trag (nogometna lopta, sjaj, dugin trag).",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: loptica i njezin trag (nogometna lopta, sjaj, dugin trag, košarka, planet, disko kugla, mjesec).",
             "U dvoje svaki igrač ima svoj izgled; gost igra sa zadanim."
           ]
         }
@@ -2837,7 +2837,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: čunjevi - strike 3, spare 2, na kraju bodovi ÷ 30 - svaki igrač za sebe.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: kugla (mramor, vrtlog, zvijezde, lamine mrlje).",
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: kugla (mramor, vrtlog, zvijezde, lamine mrlje, zemlja, paprena metvica, neon, sedef).",
             "U dvoje svaki igrač ima svoj izgled; gost igra sa zadanim."
           ]
         }
@@ -3022,7 +3022,7 @@
           "h": "Trgovina i izgledi",
           "body": [
             "Valuta: krhotine - 2 za svaku novu oznaku od 10 % u običnom načinu; prvi prelazak razine: zvjezdice × 5 (razine iz Više: 5), poslije 2; svaki novi novčić 10. Način vježbe ne donosi ništa.",
-            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 8 izgleda: boje i lice kocke (za sve oblike)."
+            "Trgovina (gumb Trgovina na zaslonu prije igre) nudi 12 izgleda: boje i lice kocke (za sve oblike; npr. robot, mačka, neon, duga)."
           ]
         }
       ]

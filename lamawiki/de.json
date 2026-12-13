@@ -409,7 +409,7 @@
         {
           "h": "Kaufen & Auswählen",
           "body": [
-            "Der Knopf Shop im Vorspiel-Screen öffnet den Shop: oben alle 8 Skins mit Vorschau, unten dein Guthaben und der Knopf Kaufen bzw. Auswählen.",
+            "Der Knopf Shop im Vorspiel-Screen öffnet den Shop: oben alle Skins mit Vorschau, unten dein Guthaben und der Knopf Kaufen bzw. Auswählen.",
             "- Pfeile oder Maus wählen, [Enter] kauft bzw. wählt aus, [Esc] geht zurück. Ein gekaufter Skin ist sofort angezogen.",
             "- Preise: 30, 60, 100, 150, 225, 325 und 450. Der erste Skin (der bisherige Look) ist gratis, im T-Rex Runner auch die vier alten Farben."
           ]
@@ -599,7 +599,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Äpfel - 1 je gefressenem Apfel, Goldapfel 5; im Mehrspieler sammelt jeder für sich.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Farbe und Muster der Schlange (Streifen, Regenbogen, Gold), auch im 3D-Modus.",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Farbe und Muster der Schlange (Streifen, Regenbogen, Gold, Python, Lava, Galaxie, Zuckerstange), auch im 3D-Modus.",
             "Zu zweit trägt jeder seinen eigenen Skin. Spielt Spieler 2 als Gast oder mit demselben Skin, bekommt seine Schlange eine eigene Farbe."
           ]
         }
@@ -758,7 +758,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Ziegel - 1 je 10 zerstörte Steine, Goldstein +3, jedes geschaffte Level +5.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für den Schläger (Holz, Metall, Neon, Laser, Lava, Regenbogen, Gold)."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für den Schläger (Holz, Metall, Neon, Laser, Lava, Regenbogen, Gold, Zuckerstange, Eis, Platine, Galaxie)."
           ]
         }
       ]
@@ -852,7 +852,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Kristalle - 1 je Zeile, Tetris +4, T-Spin +3; Sieg gegen die KI 5 × (KI-Stufe + 1).",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für die Farben der sieben Steine und den Blockstil (Relief, Glas, Pixel, flach).",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für die Farben der sieben Steine und den Blockstil (Relief, Glas, Pixel, flach, Fruchtgummi, Stein, Ozean, Lava).",
             "Zu zweit zeigt jeder Spieler seinen eigenen Skin; der Gast spielt mit dem Standard."
           ]
         }
@@ -1008,7 +1008,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Federn - 1 je 3 durchflogene Röhren, jede eingesammelte Münze +1, Medaille am Ende: Bronze 2, Silber 4, Gold 7, Platin 12.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für den Vogel (Farben, Streifen, Glanz, Schleife, Sonnenbrille, Krone)."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für den Vogel (Farben, Streifen, Glanz, Schleife, Sonnenbrille, Krone, Eule, Phönix, Roboter, Rabe)."
           ]
         }
       ]
@@ -1137,7 +1137,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Kacheln - 1 je 250 Punkte (Rückgängig zählt nicht doppelt), die erste 2048-Kachel einer Partie +20.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für die Kachelfarben bis 2048 und das Brett."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für die Kachelfarben bis 2048 und das Brett."
           ]
         }
       ]
@@ -1180,7 +1180,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Fahnen - für jeden Sieg: Einsteiger 3, Fortgeschritten 8, Experte 20.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Zellen und Zahlenfarben (Retro, Wiese, Eis, Lava ...)."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Zellen und Zahlenfarben (Retro, Wiese, Eis, Lava, Zuckerstange, Weltraum, Ozean, Stein ...)."
           ]
         }
       ]
@@ -1483,7 +1483,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Ringe - 1 je 10 Treffer; am Rundenende +3 bei mindestens 80 % Genauigkeit und 20 oder mehr Schüssen.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für das Fadenkreuz (Kreuz, Punkt, Kreis, T-Form, offen, Ring) und seine Farbe."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für das Fadenkreuz (Kreuz, Punkt, Kreis, T-Form, offen, Ring, Zielfernrohr, Stern, Winkel, Regenbogen) und seine Farbe."
           ]
         }
       ]
@@ -1992,7 +1992,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Knochen - 1 je 100 Punkte eines Laufs.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Farbe und Zubehör des Dinos (Schleife, Mütze, Skelett, Krone).",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Farbe und Zubehör des Dinos (Schleife, Mütze, Skelett, Krone, Lava, Ninja, Astronaut, Pirat).",
             "[C] im Startbildschirm wechselt zwischen deinen Skins. Die vier alten Farben (Grau, Grün, Orange, Blau) sind gratis, eine früher gewählte Farbe bleibt erhalten."
           ]
         }
@@ -2042,7 +2042,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Kronen - Sieg gegen die KI 5 × (Stufe + 1); eine Partie zu zweit bringt beiden 2.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Brett und Steine."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Brett und Steine."
           ]
         }
       ]
@@ -2180,7 +2180,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Bauern - Sieg gegen die KI 5 × (Stufe + 1), Remis gegen die KI nach mindestens 30 Halbzügen 2, jedes neu gelöste Rätsel 3. Partien zu zweit bringen nichts.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Brett und Figuren."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Brett und Figuren."
           ]
         }
       ]
@@ -2313,7 +2313,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Kreide - 1 je eigener versenkter Kugel (8-Ball) bzw. je versenkter Kugel (9-Ball); Sieg gegen die KI 5 × (Stufe + 1), Duell-Sieg 3. Der Übungsmodus bringt nichts.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Tuch, Bande und Queue."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Tuch, Bande und Queue."
           ]
         }
       ]
@@ -2673,7 +2673,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Tees - je eingelochter Bahn (Par − Schläge + 1) × 2, Hole-in-One +10, ganzer Kurs +5 - jeder Spieler für sich.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Ball und Spur (Fußball, Glanz, Regenbogenspur).",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Ball und Spur (Fußball, Glanz, Regenbogenspur, Basketball, Planet, Discokugel, Mond).",
             "Zu zweit zeigt jeder Spieler seinen eigenen Skin; der Gast spielt mit dem Standard."
           ]
         }
@@ -2840,7 +2840,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Kegel - Strike 3, Spare 2, am Spielende Punkte ÷ 30 - jeder Spieler für sich.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für die Kugel (Marmor, Wirbel, Sterne, Lama-Flecken).",
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für die Kugel (Marmor, Wirbel, Sterne, Lama-Flecken, Erde, Pfefferminz, Neon, Perlmutt).",
             "Zu zweit zeigt jeder Spieler seinen eigenen Skin; der Gast spielt mit dem Standard."
           ]
         }
@@ -3025,7 +3025,7 @@
           "h": "Shop & Skins",
           "body": [
             "Währung: Splitter - 2 je neuer 10-%-Marke im Normalmodus; ein Level zum ersten Mal geschafft: Sterne × 5 (Level aus Weitere: 5), danach 2; jede neue Münze 10. Der Übungsmodus bringt nichts.",
-            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 8 Skins für Farben und Gesicht des Würfels (gilt für alle Formen)."
+            "Im Shop (Knopf Shop im Vorspiel-Screen) gibt es 12 Skins für Farben und Gesicht des Würfels (gilt für alle Formen; z. B. Roboter, Katze, Neon, Regenbogen)."
           ]
         }
       ]

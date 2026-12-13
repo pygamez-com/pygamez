@@ -64,24 +64,146 @@ fn number_color(n: i32, sk: Skin) -> Color {
     }
 }
 
-/// `draw_open_cell(s, rect, sk, boom)` - aufgedeckte Zelle (Grund + Gitterlinie).
-fn draw_open_cell(s: &mut Surface, rect: Rect, sk: Skin, boom: bool) {
-    let grund = if boom { COL_BOOM } else { sk.rgb("open").map(|c| c.c()).unwrap_or(COL_OPEN) };
-    draw::rect(s, grund, rect, 0);
-    draw::rect(s, sk.rgb("line").map(|c| c.c()).unwrap_or(COL_OPEN_LINE), rect, 1);
+const WEISS: Color = Color::rgb(255, 255, 255);
+
+/// `_cell_hash(rx, ry)` - fester Zufall je Zellposition.
+fn cell_hash(rx: i32, ry: i32) -> i32 {
+    (rx * 7 + ry * 13).rem_euclid(97)
 }
 
-/// `draw_closed_cell(s, rect, sk, hover)` - verdeckte Zelle mit 3D-Kanten.
+/// `draw_open_cell(s, rect, sk, boom)` - aufgedeckte Zelle (Grund +
+/// Gitterlinie, bei Gras/Sand/Stein/Holz mit zwei Kruemeln).
+fn draw_open_cell(s: &mut Surface, rect: Rect, sk: Skin, boom: bool) {
+    let grund = if boom { COL_BOOM } else { sk.rgb("open").map(|c| c.c()).unwrap_or(COL_OPEN) };
+    let line = sk.rgb("line").map(|c| c.c()).unwrap_or(COL_OPEN_LINE);
+    draw::rect(s, grund, rect, 0);
+    if !boom && rect.w >= 12 && matches!(sk.text("tex", "plain"), "grass" | "sand" | "stone" | "wood") {
+        let (rx, ry, c) = (rect.x, rect.y, rect.w);
+        let h = cell_hash(rx, ry);
+        let dot = ui::mix(grund, line, 0.6);
+        for i in 0..2 {
+            draw::rect(s, dot, Rect::new(rx + 3 + (h * 7 + i * 13) % 1.max(c - 6), ry + 3 + (h * 11 + i * 19) % 1.max(c - 6), 1, 1), 0);
+        }
+    }
+    draw::rect(s, line, rect, 1);
+}
+
+/// `_closed_texture(...)` - Oberflaeche einer verdeckten Zelle je Textur.
+#[allow(clippy::too_many_arguments)]
+fn closed_texture(s: &mut Surface, rx: i32, ry: i32, c: i32, base: Color, bl: Color, bd: Color, tex: &str) {
+    let h = cell_hash(rx, ry);
+    match tex {
+        "soft" => {
+            draw::rect(s, ui::mix(base, bl, 0.12), Rect::new(rx + 2, ry + 2, c - 4, (c - 4) / 2), 0);
+        }
+        "grass" => {
+            for i in 0..3 {
+                let px = rx + 4 + (h * 5 + i * 11) % 1.max(c - 8);
+                let py_ = ry + c / 2 + 2 + (h * 3 + i * 7) % 1.max(c / 2 - 5);
+                let col = if i % 2 == 0 { ui::mix(base, bl, 0.55) } else { ui::mix(base, bd, 0.4) };
+                for (ex, ey) in [(px - 2, py_ - 3), (px, py_ - 4), (px + 2, py_ - 3)] {
+                    draw::line(s, col, (px, py_), (ex, ey), 1);
+                }
+            }
+        }
+        "ice" => {
+            draw::line(s, ui::mix(base, WEISS, 0.45), (rx + 3, ry + c * 3 / 5), (rx + c * 3 / 5, ry + 3), if c >= 16 { 2 } else { 1 });
+            draw::line(s, ui::mix(base, WEISS, 0.3), (rx + c / 3, ry + c - 4), (rx + c - 4, ry + c / 3), 1);
+            let (k, sx, sy) = (1.max(c / 10), rx + c * 3 / 4, ry + c / 4);
+            draw::line(s, ui::mix(base, WEISS, 0.7), (sx - k, sy), (sx + k, sy), 1);
+            draw::line(s, ui::mix(base, WEISS, 0.7), (sx, sy - k), (sx, sy + k), 1);
+        }
+        "sand" | "stone" => {
+            let d = if c >= 24 { 2 } else { 1 };
+            let f = if tex == "sand" { 0.45 } else { 0.35 };
+            let n = if tex == "sand" { 5 } else { 4 };
+            for i in 0..n {
+                let col = if i % 2 == 0 { ui::mix(base, bd, f) } else { ui::mix(base, bl, f + 0.05) };
+                draw::rect(s, col, Rect::new(rx + 3 + (h * 5 + i * 11) % 1.max(c - 6), ry + 3 + (h * 3 + i * 17) % 1.max(c - 6), d, d), 0);
+            }
+            if tex == "stone" && c >= 16 && h % 3 == 0 {
+                draw::lines(s, ui::mix(base, bd, 0.6), false, &[(rx + c * 2 / 3, ry + 2), (rx + c / 2, ry + c / 3), (rx + c * 3 / 5, ry + c / 2)], 1);
+            }
+        }
+        "lava" => {
+            let pts = if h % 2 == 0 {
+                [(rx + c / 5, ry + c / 3), (rx + c / 2, ry + c / 2), (rx + c * 2 / 5, ry + c * 3 / 4)]
+            } else {
+                [(rx + c * 3 / 4, ry + c / 4), (rx + c / 2, ry + c / 2), (rx + c * 3 / 5, ry + c * 4 / 5)]
+            };
+            draw::lines(s, ui::mix(base, rgb(255, 120, 40), 0.45), false, &pts, 2);
+            if c >= 16 {
+                draw::lines(s, rgb(255, 190, 90), false, &pts, 1);
+            }
+        }
+        "neon" => {
+            let q = c / 5;
+            draw::rect(s, ui::mix(base, bl, 0.35), Rect::new(rx + q, ry + q, c - 2 * q, c - 2 * q), 1);
+        }
+        "wood" | "wave" => {
+            let col = if tex == "wood" { ui::mix(base, bd, 0.35) } else { ui::mix(base, bl, 0.5) };
+            for k in [1, 2] {
+                let y0 = ry as f64 + (c * k) as f64 / 3.0;
+                let pts: Vec<(f64, f64)> = (0..(c - 3).max(0))
+                    .step_by(2)
+                    .map(|i| {
+                        let y = if tex == "wood" {
+                            y0 + ((rx + i) as f64 * 0.25 + k as f64 * 2.1).sin() * c as f64 * 0.06
+                        } else {
+                            y0 + (i as f64 * 0.5 + k as f64).sin() * c as f64 * 0.05
+                        };
+                        ((rx + 2 + i) as f64, y)
+                    })
+                    .collect();
+                if pts.len() > 1 {
+                    draw::lines(s, col, false, &pts, 1);
+                }
+            }
+        }
+        "candy" => {
+            let w = 2.max(c / 7);
+            let col = ui::mix(base, WEISS, 0.4);
+            draw::line(s, col, (rx + 2, ry + c * 2 / 3), (rx + c * 2 / 3, ry + 2), w);
+            draw::line(s, col, (rx + c / 3, ry + c - 3), (rx + c - 3, ry + c / 3), w);
+        }
+        "stars" => {
+            let col = ui::mix(base, WEISS, 0.7);
+            for i in 0..3 {
+                let px = rx + 3 + (h * 5 + i * 11) % 1.max(c - 6);
+                let py_ = ry + 3 + (h * 3 + i * 17) % 1.max(c - 6);
+                draw::rect(s, col, Rect::new(px, py_, 1, 1), 0);
+                if i == 0 && c >= 20 {
+                    draw::line(s, col, (px - 2, py_), (px + 2, py_), 1);
+                    draw::line(s, col, (px, py_ - 2), (px, py_ + 2), 1);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
+/// `draw_closed_cell(s, rect, sk, hover)` - verdeckte Zelle mit 3D-Kanten
+/// und Skin-Textur.
 fn draw_closed_cell(s: &mut Surface, rect: Rect, sk: Skin, hover: bool) {
     let (rx, ry, c) = (rect.x, rect.y, rect.w);
     let grund = if hover { sk.rgb("hover").map(|c| c.c()).unwrap_or(COL_TILE_HOVER) } else { sk.rgb("tile").map(|c| c.c()).unwrap_or(COL_TILE) };
     draw::rect(s, grund, rect, 0);
     let bl = sk.rgb("bev_l").map(|c| c.c()).unwrap_or(COL_BEVEL_L);
     let bd = sk.rgb("bev_d").map(|c| c.c()).unwrap_or(COL_BEVEL_D);
+    let tex = sk.text("tex", "plain");
+    if c >= 10 {
+        closed_texture(s, rx, ry, c, grund, bl, bd, tex);
+    }
     draw::line(s, bl, (rx, ry), (rx + c - 1, ry), 2);
     draw::line(s, bl, (rx, ry), (rx, ry + c - 1), 2);
     draw::line(s, bd, (rx + 1, ry + c - 1), (rx + c - 1, ry + c - 1), 2);
     draw::line(s, bd, (rx + c - 1, ry + 1), (rx + c - 1, ry + c - 1), 2);
+    if tex == "retro" && c >= 16 {
+        draw::line(s, bl, (rx + 2, ry + 2), (rx + c - 3, ry + 2), 1);
+        draw::line(s, bl, (rx + 2, ry + 2), (rx + 2, ry + c - 3), 1);
+        draw::line(s, bd, (rx + 3, ry + c - 3), (rx + c - 3, ry + c - 3), 1);
+        draw::line(s, bd, (rx + c - 3, ry + 3), (rx + c - 3, ry + c - 3), 1);
+    }
 }
 
 /// `draw_flag(s, rect, cell)` - Fahne mittig in eine Zelle der Kantenlaenge cell.

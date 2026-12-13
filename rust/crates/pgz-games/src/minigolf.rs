@@ -43,21 +43,112 @@ fn draw_skin_ball(s: &mut Surface, px: f64, py_: f64, r: i32, sk: Skin, trail_pt
         draw::circle(s, col, (*tpx as i32, *tpy as i32), 1.max((rf * 0.6) as i32), 0);
     }
     draw::circle(s, (18, 46, 28), ((px + 2.0) as i32, (py_ + 2.0) as i32), r, 0);
-    draw::circle(s, ball, (px as i32, py_ as i32), r, 0);
+    let (ix, iy) = (px as i32, py_ as i32);
+    let (ixf, iyf) = (ix as f64, iy as f64);
     let pat = sk.text("pat", "plain");
-    if pat == "soccer" && r >= 5 {
-        let pr = 1.max(r / 5);
-        for k in 0..5 {
-            let ang = py::radians((k * 72 - 90) as f64);
-            draw::circle(s, rim, ((px + ang.cos() * rf * 0.72) as i32, (py_ + ang.sin() * rf * 0.72) as i32), pr, 0);
-        }
-        draw::circle(s, rim, (px as i32, py_ as i32), 1.max(r / 3), 0);
+    let ring = (ix - (rf * 1.6) as i32, iy - (rf * 0.4) as i32, (rf * 3.2) as i32, (rf * 0.8) as i32);
+    if pat == "planet" && r >= 5 {
+        // hinterer Teil des Rings
+        draw::arc(s, rim, ring, 0.0, PI, 1.max(r / 4));
     }
-    draw::circle(s, rim, (px as i32, py_ as i32), r, 1);
+    if r >= 5 {
+        // Schattierung: Licht oben links
+        draw::circle(s, ui::mix(ball, rim, 0.4), (ix, iy), r, 0);
+        draw::circle(s, ball, (ix - r / 8, iy - r / 8), r - 1.max(r / 7), 0);
+    } else {
+        draw::circle(s, ball, (ix, iy), r, 0);
+    }
+    if pat == "plain" && r >= 7 {
+        // Dellen
+        let dc = ui::mix(ball, rim, 0.35);
+        for k in 0..6 {
+            let a = py::radians((k * 60 + 30) as f64);
+            draw::rect(s, dc, ((ixf + a.cos() * rf * 0.55) as i32, (iyf + a.sin() * rf * 0.55) as i32, 1, 1), 0);
+        }
+    } else if pat == "soccer" && r >= 5 {
+        if r >= 8 {
+            // echte Fuenfecke
+            let pc = rf * 0.34;
+            let cen: Vec<(f64, f64)> = (0..5)
+                .map(|k| {
+                    let a = py::radians((k * 72 - 90) as f64);
+                    (ixf + a.cos() * pc, iyf + a.sin() * pc)
+                })
+                .collect();
+            draw::polygon(s, rim, &cen, 0);
+            let q = rf * 0.2;
+            for k in 0..5 {
+                let a = py::radians((k * 72 - 90) as f64);
+                let (ox, oy) = (ixf + a.cos() * rf * 0.74, iyf + a.sin() * rf * 0.74);
+                let pent: Vec<(f64, f64)> = (0..5)
+                    .map(|j| {
+                        let b = a + py::radians((j * 72) as f64);
+                        (ox + b.cos() * q, oy + b.sin() * q)
+                    })
+                    .collect();
+                draw::polygon(s, rim, &pent, 0);
+                draw::line(s, rim, cen[k as usize], (ixf + a.cos() * rf * 0.56, iyf + a.sin() * rf * 0.56), 1);
+            }
+        } else {
+            let pr = 1.max(r / 5);
+            for k in 0..5 {
+                let ang = py::radians((k * 72 - 90) as f64);
+                draw::circle(s, rim, ((px + ang.cos() * rf * 0.72) as i32, (py_ + ang.sin() * rf * 0.72) as i32), pr, 0);
+            }
+            draw::circle(s, rim, (ix, iy), 1.max(r / 3), 0);
+        }
+    } else if pat == "basket" && r >= 5 {
+        draw::line(s, rim, (ix, iy - r + 1), (ix, iy + r - 1), 1);
+        draw::line(s, rim, (ix - r + 1, iy), (ix + r - 1, iy), 1);
+        if r >= 7 {
+            // seitliche Naehte ")" und "("
+            for sg in [-1.0, 1.0] {
+                let pts: Vec<(f64, f64)> = [-1.0f64, -0.6, -0.3, 0.0, 0.3, 0.6, 1.0]
+                    .iter()
+                    .map(|&t| (ixf + sg * (rf * 1.05 - t.cos() * rf * 0.6), iyf + t.sin() * rf * 0.85))
+                    .collect();
+                draw::lines(s, rim, false, &pts, 1);
+            }
+        }
+    } else if pat == "disco" && r >= 5 {
+        let st = 2.max(r / 3);
+        let (lt, dk) = (ui::mix(ball, (255, 255, 255), 0.5), ui::mix(ball, rim, 0.3));
+        let mut j = -r;
+        while j <= r {
+            let mut i = -r;
+            while i <= r {
+                if (i + st / 2).pow(2) + (j + st / 2).pow(2) < (r - 1).pow(2) {
+                    let c = if (i.div_euclid(st) + j.div_euclid(st)).rem_euclid(2) == 0 { lt } else { dk };
+                    draw::rect(s, c, (ix + i, iy + j, st - 1, st - 1), 0);
+                }
+                i += st;
+            }
+            j += st;
+        }
+    } else if pat == "moon" && r >= 5 {
+        let (cc, ce) = (ui::mix(ball, rim, 0.45), ui::mix(ball, rim, 0.65));
+        for (fx, fy, fr) in [(-0.35, 0.1, 0.28), (0.3, -0.3, 0.2), (0.25, 0.4, 0.16)] {
+            let cr = 1.max((rf * fr) as i32);
+            let (cx, cy) = ((ixf + fx * rf) as i32, (iyf + fy * rf) as i32);
+            draw::circle(s, cc, (cx, cy), cr, 0);
+            if cr >= 3 {
+                draw::circle(s, ce, (cx, cy), cr, 1);
+            }
+        }
+    }
+    draw::circle(s, rim, (ix, iy), r, 1);
+    if pat == "planet" && r >= 5 {
+        // vorderer Teil des Rings
+        draw::arc(s, rim, ring, PI, 2.0 * PI, 1.max(r / 4));
+    }
     if r >= 5 {
         draw::circle(s, (255, 255, 255), ((px - (r / 3) as f64) as i32, (py_ - (r / 3) as f64) as i32), 1.max(r / 3), 0);
         if pat == "shine" {
             draw::circle(s, ui::mix(ball, (255, 255, 255), 0.6), ((px + (r / 3) as f64) as i32, (py_ + (r / 4) as f64) as i32), 1.max(r / 5), 0);
+        } else if pat == "disco" {
+            let (k, sx, sy) = (2.max(r / 3), (ixf + rf * 0.7) as i32, (iyf - rf * 0.7) as i32);
+            draw::line(s, (255, 255, 255), (sx - k, sy), (sx + k, sy), 1);
+            draw::line(s, (255, 255, 255), (sx, sy - k), (sx, sy + k), 1);
         }
     }
 }

@@ -171,20 +171,84 @@
       draw.circle(ctx, col, [tpx, tpy], Math.max(1, Math.trunc(r * 0.6)));
     });
     draw.circle(ctx, [18, 46, 28], [px + 2, py + 2], r);
-    draw.circle(ctx, ball, [px, py], r);
+    const ix = Math.trunc(px), iy = Math.trunc(py);
     const pat = sk.pat || "plain";
-    if (pat === "soccer" && r >= 5) {
-      const pr = Math.max(1, fl(r / 5));
-      for (let k = 0; k < 5; k++) {
-        const ang = PG.radians(k * 72 - 90);
-        draw.circle(ctx, rim, [Math.trunc(px + Math.cos(ang) * r * 0.72), Math.trunc(py + Math.sin(ang) * r * 0.72)], pr);
+    const ring = [ix - Math.trunc(r * 1.6), iy - Math.trunc(r * 0.4), Math.trunc(r * 3.2), Math.trunc(r * 0.8)];
+    if (pat === "planet" && r >= 5) draw.arc(ctx, rim, ring, 0, Math.PI, Math.max(1, fl(r / 4)));
+    if (r >= 5) {
+      // Schattierung: Licht oben links
+      draw.circle(ctx, ui.mix(ball, rim, 0.4), [ix, iy], r);
+      draw.circle(ctx, ball, [ix - fl(r / 8), iy - fl(r / 8)], r - Math.max(1, fl(r / 7)));
+    } else draw.circle(ctx, ball, [ix, iy], r);
+    if (pat === "plain" && r >= 7) {
+      const dc = ui.mix(ball, rim, 0.35);
+      for (let k = 0; k < 6; k++) {
+        const a = PG.radians(k * 60 + 30);
+        draw.rect(ctx, dc, [Math.trunc(ix + Math.cos(a) * r * 0.55), Math.trunc(iy + Math.sin(a) * r * 0.55), 1, 1]);
       }
-      draw.circle(ctx, rim, [px, py], Math.max(1, fl(r / 3)));
+    } else if (pat === "soccer" && r >= 5) {
+      if (r >= 8) {
+        const pc = r * 0.34;
+        const cen = [];
+        for (let k = 0; k < 5; k++) cen.push([ix + Math.cos(PG.radians(k * 72 - 90)) * pc, iy + Math.sin(PG.radians(k * 72 - 90)) * pc]);
+        draw.polygon(ctx, rim, cen);
+        const q = r * 0.2;
+        for (let k = 0; k < 5; k++) {
+          const a = PG.radians(k * 72 - 90);
+          const ox = ix + Math.cos(a) * r * 0.74, oy = iy + Math.sin(a) * r * 0.74;
+          const pent = [];
+          for (let j = 0; j < 5; j++) pent.push([ox + Math.cos(a + PG.radians(j * 72)) * q, oy + Math.sin(a + PG.radians(j * 72)) * q]);
+          draw.polygon(ctx, rim, pent);
+          draw.line(ctx, rim, cen[k], [ix + Math.cos(a) * r * 0.56, iy + Math.sin(a) * r * 0.56], 1);
+        }
+      } else {
+        const pr = Math.max(1, fl(r / 5));
+        for (let k = 0; k < 5; k++) {
+          const ang = PG.radians(k * 72 - 90);
+          draw.circle(ctx, rim, [Math.trunc(px + Math.cos(ang) * r * 0.72), Math.trunc(py + Math.sin(ang) * r * 0.72)], pr);
+        }
+        draw.circle(ctx, rim, [ix, iy], Math.max(1, fl(r / 3)));
+      }
+    } else if (pat === "basket" && r >= 5) {
+      draw.line(ctx, rim, [ix, iy - r + 1], [ix, iy + r - 1], 1);
+      draw.line(ctx, rim, [ix - r + 1, iy], [ix + r - 1, iy], 1);
+      if (r >= 7) {
+        // seitliche Nähte ")" und "("
+        for (const sg of [-1, 1]) {
+          const pts = [-1.0, -0.6, -0.3, 0.0, 0.3, 0.6, 1.0].map((t) => [ix + sg * (r * 1.05 - Math.cos(t) * r * 0.6), iy + Math.sin(t) * r * 0.85]);
+          draw.lines(ctx, rim, false, pts, 1);
+        }
+      }
+    } else if (pat === "disco" && r >= 5) {
+      const st = Math.max(2, fl(r / 3));
+      const lt = ui.mix(ball, [255, 255, 255], 0.5), dk = ui.mix(ball, rim, 0.3);
+      for (let j = -r; j <= r; j += st) {
+        for (let i = -r; i <= r; i += st) {
+          if ((i + fl(st / 2)) ** 2 + (j + fl(st / 2)) ** 2 < (r - 1) ** 2) {
+            const col = PG.mod(fl(i / st) + fl(j / st), 2) === 0 ? lt : dk;
+            draw.rect(ctx, col, [ix + i, iy + j, st - 1, st - 1]);
+          }
+        }
+      }
+    } else if (pat === "moon" && r >= 5) {
+      const cc = ui.mix(ball, rim, 0.45), ce = ui.mix(ball, rim, 0.65);
+      for (const [fx, fy, fr] of [[-0.35, 0.1, 0.28], [0.3, -0.3, 0.2], [0.25, 0.4, 0.16]]) {
+        const cr = Math.max(1, Math.trunc(r * fr));
+        const cx = Math.trunc(ix + fx * r), cy = Math.trunc(iy + fy * r);
+        draw.circle(ctx, cc, [cx, cy], cr);
+        if (cr >= 3) draw.circle(ctx, ce, [cx, cy], cr, 1);
+      }
     }
-    draw.circle(ctx, rim, [px, py], r, 1);
+    draw.circle(ctx, rim, [ix, iy], r, 1);
+    if (pat === "planet" && r >= 5) draw.arc(ctx, rim, ring, Math.PI, 2 * Math.PI, Math.max(1, fl(r / 4)));
     if (r >= 5) {
       draw.circle(ctx, [255, 255, 255], [px - fl(r / 3), py - fl(r / 3)], Math.max(1, fl(r / 3)));
       if (pat === "shine") draw.circle(ctx, ui.mix(ball, [255, 255, 255], 0.6), [px + fl(r / 3), py + fl(r / 4)], Math.max(1, fl(r / 5)));
+      else if (pat === "disco") {
+        const k = Math.max(2, fl(r / 3)), sx = Math.trunc(ix + r * 0.7), sy = Math.trunc(iy - r * 0.7);
+        draw.line(ctx, [255, 255, 255], [sx - k, sy], [sx + k, sy], 1);
+        draw.line(ctx, [255, 255, 255], [sx, sy - k], [sx, sy + k], 1);
+      }
     }
   }
 

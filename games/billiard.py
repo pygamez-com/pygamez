@@ -74,6 +74,31 @@ MAX_SHOT_TIME = 12.0
 
 POCKETS = [(-HW, -HH), (0, -HH), (HW, -HH),
            (-HW, HH), (0, HH), (HW, HH)]
+# Skin-Look: feste Filz-Punkte und Diamant-Markierungen (Tisch-Koordinaten)
+FELT = [((i * 73 + 17) % 241 - 120, (i * 41 + 7) % 121 - 60) for i in range(48)]
+_DM = BR * 1.2
+DIAMONDS = ([(-HW + k * HW / 4, -HH - _DM) for k in (1, 2, 3, 5, 6, 7)]
+            + [(-HW + k * HW / 4, HH + _DM) for k in (1, 2, 3, 5, 6, 7)]
+            + [(-HW - _DM, -HH + k * HH / 2) for k in (1, 2, 3)]
+            + [(HW + _DM, -HH + k * HH / 2) for k in (1, 2, 3)])
+
+
+def draw_cue(s, a, b, sk, w=5):
+    """Queue von der Spitze a zum Griff b: blaue Kreidespitze, weiße Zwinge,
+    Ringe und dunkle Wicklung am Griff."""
+    stick, stick_d = tuple(sk["stick"]), tuple(sk["stick_d"])
+
+    def pt(t):
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+    pygame.draw.line(s, stick, a, b, w)
+    pygame.draw.line(s, ui.mix(stick_d, (0, 0, 0), 0.35), pt(0.62), pt(0.8), w + 1)
+    ring = ui.mix(stick, (255, 255, 255), 0.5)
+    for t in (0.6, 0.82):
+        pygame.draw.line(s, ring, pt(t), pt(t + 0.02), w + 1)
+    pygame.draw.line(s, (236, 236, 226), a, pt(0.07), w)
+    pygame.draw.line(s, (70, 110, 200), a, pt(0.02), w)
+    pygame.draw.line(s, stick_d, pt(0.07), b, 1)
 
 SETUP, PLAY, OVER = "setup", "play", "over"
 VARIANTS = ["8ball", "9ball", "practice"]
@@ -1108,36 +1133,68 @@ class BilliardGame(Game):
     def skin_preview(cls, s, rect, p, anim):
         """Shop-Vorschau: ein Stück Tisch mit Bande, Tuch, Kugel und Queue."""
         rail = rect.inflate(-max(4, rect.w // 12), -max(4, rect.h // 8))
-        pygame.draw.rect(s, tuple(p["rail"]), rail, border_radius=max(3, rail.h // 8))
-        pygame.draw.rect(s, tuple(p["rail_hi"]), rail, 3, border_radius=max(3, rail.h // 8))
+        rcol, rhi = tuple(p["rail"]), tuple(p["rail_hi"])
+        pygame.draw.rect(s, rcol, rail, border_radius=max(3, rail.h // 8))
+        pygame.draw.rect(s, rhi, rail, 3, border_radius=max(3, rail.h // 8))
         e = max(4, rail.h // 7)
         bed = rail.inflate(-2 * e, -2 * e)
+        cd = max(2, e // 2)
+        pygame.draw.rect(s, ui.mix(rcol, rhi, 0.5), bed.inflate(cd, cd))
         pygame.draw.rect(s, tuple(p["cloth"]), bed)
+        for i in range(18):
+            pygame.draw.rect(s, tuple(p["cloth_d"]), (bed.x + 2 + (i * 73 + 17) % max(1, bed.w - 4),
+                                                      bed.y + 2 + (i * 41 + 7) % max(1, bed.h - 4), 1, 1))
         pygame.draw.rect(s, tuple(p["cloth_d"]), bed, 2)
+        dcol = ui.mix(rhi, (255, 255, 255), 0.55)
+        k = max(1, e // 4)
+        for j in (1, 2, 3, 5, 6, 7):
+            x = bed.x + bed.w * j // 8
+            for y in (rail.y + e // 2, rail.bottom - 1 - e // 2):
+                pygame.draw.polygon(s, dcol, [(x, y - k), (x + k, y), (x, y + k), (x - k, y)])
+        rim = ui.mix(rcol, (0, 0, 0), 0.5)
         for (px, py) in ((bed.x, bed.y), (bed.right, bed.y), (bed.x, bed.bottom),
                          (bed.right, bed.bottom), (bed.centerx, bed.y), (bed.centerx, bed.bottom)):
+            pygame.draw.circle(s, rim, (px, py), max(2, e // 2 + 1) + 1)
             pygame.draw.circle(s, COL_POCKET, (px, py), max(2, e // 2 + 1))
         br = max(3, bed.h // 7)
         bx, by = bed.centerx + bed.w // 8, bed.centery
         pygame.draw.circle(s, COL_CUE, (bx, by), br)
+        pygame.draw.circle(s, (255, 255, 255), (bx - br // 3, by - br // 3), max(1, br // 3))
         sx, sy = bx - br - 3, by + br // 2
         ex, ey = bed.x + 2, bed.bottom - 2
-        pygame.draw.line(s, tuple(p["stick"]), (sx, sy), (ex, ey), 5)
-        pygame.draw.line(s, tuple(p["stick_d"]), (sx, sy), (ex, ey), 1)
+        draw_cue(s, (sx, sy), (ex, ey), p)
 
     def _draw_table(self, s):
         rail = [self._project(x, y)[:2] for (x, y) in self._corners(BR * 2.4)]
         bed = [self._project(x, y)[:2] for (x, y) in self._corners(0)]
+        cush = [self._project(x, y)[:2] for (x, y) in self._corners(BR * 0.9)]
         sk = self.skin() or _TABLE_FALLBACK
-        pygame.draw.polygon(s, tuple(sk["rail"]), rail)
-        pygame.draw.polygon(s, tuple(sk["rail_hi"]), rail, 3)
+        rcol, rhi = tuple(sk["rail"]), tuple(sk["rail_hi"])
+        pygame.draw.polygon(s, rcol, rail)
+        pygame.draw.polygon(s, rhi, rail, 3)
+        pygame.draw.polygon(s, ui.mix(rcol, (0, 0, 0), 0.4), rail, 1)
+        pygame.draw.polygon(s, ui.mix(rcol, rhi, 0.5), cush)
         pygame.draw.polygon(s, tuple(sk["cloth"]), bed)
+        # Filz-Struktur
+        fc = tuple(sk["cloth_d"])
+        for fx, fy in FELT:
+            sx, sy, _, _ = self._project(fx, fy)
+            pygame.draw.rect(s, fc, (int(sx), int(sy), 1, 1))
         # leichte Feld-Schattierung
         pygame.draw.polygon(s, tuple(sk["cloth_d"]), bed, 2)
+        # Diamanten auf der Bande
+        dcol = ui.mix(rhi, (255, 255, 255), 0.55)
+        for dx, dy in DIAMONDS:
+            sx, sy, sc, _ = self._project(dx, dy)
+            k = max(2, int(1.1 * sc))
+            x, y = int(sx), int(sy)
+            pygame.draw.polygon(s, dcol, [(x, y - k), (x + k, y), (x, y + k), (x - k, y)])
+        rim = ui.mix(rcol, (0, 0, 0), 0.5)
         for (px, py) in POCKETS:
             sx, sy, sc, _ = self._project(px, py)
-            pygame.draw.circle(s, COL_POCKET, (int(sx), int(sy)),
-                               max(4, int(POCKET_R * sc)))
+            pr = max(4, int(POCKET_R * sc))
+            pygame.draw.circle(s, rim, (int(sx), int(sy)), pr + max(1, int(sc)))
+            pygame.draw.circle(s, COL_POCKET, (int(sx), int(sy)), pr)
 
     def _draw_balls(self, s):
         order = sorted([b for b in self.balls if not b.potted],
@@ -1251,8 +1308,7 @@ class BilliardGame(Game):
         bs2 = self._project(bx, by, 0)
         es2 = self._project(ex, ey, 0)
         sk = self.skin() or _TABLE_FALLBACK
-        pygame.draw.line(s, tuple(sk["stick"]), (bs2[0], bs2[1]), (es2[0], es2[1]), 5)
-        pygame.draw.line(s, tuple(sk["stick_d"]), (bs2[0], bs2[1]), (es2[0], es2[1]), 1)
+        draw_cue(s, (bs2[0], bs2[1]), (es2[0], es2[1]), sk)
 
     def _draw_hud(self, s):
         pygame.draw.rect(s, ui.PANEL, (0, 0, self.width, self.hud_h))

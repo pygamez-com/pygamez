@@ -406,7 +406,7 @@
         {
           "h": "Comprar e escolher",
           "body": [
-            "O botão Loja no ecrã pré-jogo abre a loja: em cima as 8 skins com pré-visualização, em baixo o teu saldo e o botão Comprar ou Escolher.",
+            "O botão Loja no ecrã pré-jogo abre a loja: em cima todas as skins com pré-visualização, em baixo o teu saldo e o botão Comprar ou Escolher.",
             "- Setas ou rato para escolher, [Enter] compra ou seleciona, [Esc] volta. Uma skin comprada fica logo equipada.",
             "- Preços: 30, 60, 100, 150, 225, 325 e 450. A primeira skin (o visual de sempre) é grátis, e no T-Rex Runner também as quatro cores antigas."
           ]
@@ -596,7 +596,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: maçãs - 1 por cada maçã comida, maçã dourada 5; no multijogador cada um ganha para si.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a cor e o padrão da cobra (riscas, arco-íris, ouro), também no modo 3D.",
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para a cor e o padrão da cobra (riscas, arco-íris, ouro, píton, lava, galáxia, bengala doce), também no modo 3D.",
             "A dois, cada um usa a sua própria skin. Se o jogador 2 for convidado ou usar a mesma skin, a sua cobra recebe uma cor própria."
           ]
         }
@@ -755,7 +755,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: tijolos - 1 por cada 10 tijolos destruídos, tijolo dourado +3, cada nível concluído +5.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a raquete (madeira, metal, néon, laser, lava, arco-íris, ouro)."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para a raquete (madeira, metal, néon, laser, lava, arco-íris, ouro, bengala doce, gelo, placa de circuito, galáxia)."
           ]
         }
       ]
@@ -849,7 +849,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: cristais - 1 por linha, Tetris +4, T-spin +3; vitória contra a IA 5 × (nível da IA + 1).",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as cores das sete peças e o estilo dos blocos (relevo, vidro, píxel, plano).",
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para as cores das sete peças e o estilo dos blocos (relevo, vidro, píxel, plano, goma, pedra, oceano, lava).",
             "A dois, cada jogador mostra a sua própria skin; o convidado joga com a padrão."
           ]
         }
@@ -1005,7 +1005,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: penas - 1 por cada 3 canos ultrapassados, cada moeda apanhada +1, medalha no fim: Bronze 2, Prata 4, Ouro 7, Platina 12.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o pássaro (cores, riscas, brilho, laço, óculos de sol, coroa)."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para o pássaro (cores, riscas, brilho, laço, óculos de sol, coroa, coruja, fénix, robô, corvo)."
           ]
         }
       ]
@@ -1134,7 +1134,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: peças - 1 por cada 250 pontos (desfazer não conta duas vezes), a primeira peça 2048 de uma partida +20.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as cores das peças até 2048 e o tabuleiro."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para as cores das peças até 2048 e o tabuleiro."
           ]
         }
       ]
@@ -1177,7 +1177,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: bandeiras - por vitória: Principiante 3, Avançado 8, Perito 20.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as células e a cor dos números (retro, prado, gelo, lava ...)."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para as células e a cor dos números (retro, prado, gelo, lava, bengala doce, espaço, oceano, pedra ...)."
           ]
         }
       ]
@@ -1480,7 +1480,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: anéis - 1 por cada 10 acertos; +3 no fim da ronda com pelo menos 80 % de precisão em 20 ou mais tiros.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a mira (cruz, ponto, círculo, forma de T, aberta, anel) e a sua cor."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para a mira (cruz, ponto, círculo, forma de T, aberta, anel, mira telescópica, estrela, divisa, arco-íris) e a sua cor."
           ]
         }
       ]
@@ -1988,7 +1988,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: ossos - 1 por cada 100 pontos de uma corrida.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a cor e os acessórios do dino (laço, boné, esqueleto, coroa).",
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para a cor e os acessórios do dino (laço, boné, esqueleto, coroa, lava, ninja, astronauta, pirata).",
             "[C] no ecrã inicial alterna entre as tuas skins. As quatro cores antigas (cinza, verde, laranja, azul) são grátis e a cor escolhida antes mantém-se."
           ]
         }
@@ -2037,7 +2037,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: coroas - vitória contra a IA 5 × (nível + 1); uma partida a dois dá 2 a cada um.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o tabuleiro e as peças."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para o tabuleiro e as peças."
           ]
         }
       ]
@@ -2175,7 +2175,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: peões - vitória contra a IA 5 × (nível + 1), empate contra a IA após pelo menos 30 meios-lances 2, cada novo problema resolvido 3. Partidas a dois não dão nada.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o tabuleiro e as peças."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para o tabuleiro e as peças."
           ]
         }
       ]
@@ -2308,7 +2308,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: cubos de giz - 1 por bola própria encaçapada (bola 8) ou por bola encaçapada (bola 9); vitória contra a IA 5 × (nível + 1), vitória em duelo 3. O modo treino não dá nada.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para o pano, as tabelas e o taco."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para o pano, as tabelas e o taco."
           ]
         }
       ]
@@ -2667,7 +2667,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: tees - por buraco embocado (par − tacadas + 1) × 2, hole-in-one +10, percurso completo +5; cada jogador para si.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a bola e o rasto (bola de futebol, brilho, rasto arco-íris).",
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para a bola e o rasto (bola de futebol, brilho, rasto arco-íris, basquete, planeta, globo de discoteca, lua).",
             "A dois, cada jogador mostra a sua própria skin; o convidado joga com a padrão."
           ]
         }
@@ -2834,7 +2834,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: pinos - strike 3, spare 2, no fim pontos ÷ 30; cada jogador para si.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para a bola (mármore, remoinho, estrelas, manchas de lhama).",
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para a bola (mármore, remoinho, estrelas, manchas de lhama, terra, bala de hortelã, neon, madrepérola).",
             "A dois, cada jogador mostra a sua própria skin; o convidado joga com a padrão."
           ]
         }
@@ -3019,7 +3019,7 @@
           "h": "Loja e skins",
           "body": [
             "Moeda: fragmentos - 2 por cada nova marca de 10 % no modo normal; primeira vez que completas um nível: estrelas × 5 (níveis de Mais: 5), depois 2; cada moeda nova 10. O modo treino não dá nada.",
-            "A loja (botão Loja no ecrã pré-jogo) tem 8 skins para as cores e a cara do cubo (para todas as formas)."
+            "A loja (botão Loja no ecrã pré-jogo) tem 12 skins para as cores e a cara do cubo (para todas as formas; p. ex. robô, gato, neon, arco-íris)."
           ]
         }
       ]

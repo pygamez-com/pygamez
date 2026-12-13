@@ -152,40 +152,99 @@ _BOWL_FALLBACK = {"ball": COL_BALL, "hi": COL_BALL_HI, "hole": (18, 22, 60),
 
 
 def draw_skin_bowl(s, px, py, r, sk, roll):
-    """Bowlingkugel (Radius r) mit Muster; Muster und Löcher drehen mit 'roll'."""
-    pygame.draw.circle(s, tuple(sk["ball"]), (int(px), int(py)), r)
+    """Bowlingkugel (Radius r) mit Muster; Muster und Löcher drehen mit 'roll'.
+    Ab r >= 6 mit dunklem Rand (Licht oben links), Kontur, weichem Glanz und
+    Fingerlöchern mit Tiefe."""
+    ball, hi, hole = tuple(sk["ball"]), tuple(sk["hi"]), tuple(sk["hole"])
+    ix, iy = int(px), int(py)
+    if r >= 6:
+        pygame.draw.circle(s, ui.mix(ball, (0, 0, 0), 0.35), (ix, iy), r)
+        pygame.draw.circle(s, ball, (ix - r // 10, iy - r // 10), r - max(1, r // 8))
+    else:
+        pygame.draw.circle(s, ball, (ix, iy), r)
     pat = sk.get("pat", "plain")
     pc = tuple(sk.get("pc", sk["ball"]))
     if r >= 6 and pat != "plain":
         if pat == "marble":
+            thin = ui.mix(pc, ball, 0.5)
             for k in range(3):
                 a = roll + k * 2.1 + 0.9
                 p1 = (int(px + math.cos(a) * r * 0.2), int(py + math.sin(a) * r * 0.12))
+                pm = (int(px + math.cos(a + 0.5) * r * 0.5), int(py + math.sin(a + 0.5) * r * 0.32))
                 p2 = (int(px + math.cos(a + 0.8) * r * 0.8), int(py + math.sin(a + 0.8) * r * 0.5))
-                pygame.draw.line(s, pc, p1, p2, max(1, r // 6))
+                pygame.draw.lines(s, pc, False, [p1, pm, p2], max(1, r // 8))
+                p3 = (int(px + math.cos(a + 0.2) * r * 0.66), int(py + math.sin(a + 0.2) * r * 0.42))
+                pygame.draw.line(s, thin, pm, p3, 1)
         elif pat == "swirl":
             c = (int(px + math.cos(roll) * r * 0.15), int(py + math.sin(roll) * r * 0.1))
             pygame.draw.circle(s, pc, c, int(r * 0.55), max(1, r // 7))
+            pygame.draw.circle(s, ui.mix(pc, ball, 0.4), c, max(1, int(r * 0.3)), 1)
         elif pat == "stars":
             for k in range(5):
                 a = roll + k * 1.26
                 pygame.draw.circle(s, pc, (int(px + math.cos(a) * r * 0.6),
                                            int(py + math.sin(a) * r * 0.36)), max(1, r // 8))
+            if r >= 12:
+                q = max(2, r // 7)
+                for k in range(4):
+                    a = roll + k * 1.57 + 0.6
+                    x, y = int(px + math.cos(a) * r * 0.3), int(py + math.sin(a) * r * 0.5)
+                    pygame.draw.line(s, pc, (x - q, y), (x + q, y), 1)
+                    pygame.draw.line(s, pc, (x, y - q), (x, y + q), 1)
         elif pat == "spots":
             for k in range(3):
                 a = roll + k * 2.1 + 1.0
                 pygame.draw.circle(s, pc, (int(px + math.cos(a) * r * 0.55),
                                            int(py + math.sin(a) * r * 0.33)), max(1, r // 4))
-    pygame.draw.circle(s, tuple(sk["hi"]), (int(px - r * 0.35), int(py - r * 0.35)),
-                       max(1, int(r * 0.32)))
-    # Fingerlöcher rotieren mit dem Ball
+                pygame.draw.circle(s, pc, (int(px + math.cos(a + 0.9) * r * 0.7),
+                                           int(py + math.sin(a + 0.9) * r * 0.42)), max(1, r // 9))
+        elif pat == "earth":
+            for k in range(3):
+                a = roll + k * 2.1 + 0.4
+                cx, cy = px + math.cos(a) * r * 0.45, py + math.sin(a) * r * 0.3
+                pygame.draw.circle(s, pc, (int(cx), int(cy)), max(1, int(r * 0.26)))
+                pygame.draw.circle(s, pc, (int(cx + r * 0.16), int(cy + r * 0.1)), max(1, int(r * 0.16)))
+            pygame.draw.ellipse(s, ui.mix(ball, (255, 255, 255), 0.7),
+                                (ix - r // 3, iy - r + max(1, r // 8), 2 * (r // 3), max(2, r // 6)))
+        elif pat == "candy":
+            rr = r - max(1, r // 8)
+            for k in range(0, 8, 2):
+                b0 = roll + k * math.pi / 4
+                pts = [(px, py)] + [(px + math.cos(b0 + d) * rr, py + math.sin(b0 + d) * rr)
+                                    for d in (0.0, math.pi / 8, math.pi / 4)]
+                pygame.draw.polygon(s, pc, pts)
+            pygame.draw.circle(s, ball, (ix, iy), max(1, r // 5))
+        elif pat == "neon":
+            pygame.draw.circle(s, pc, (ix, iy), int(r * 0.7), max(1, r // 8))
+            pygame.draw.circle(s, ui.mix(pc, (255, 255, 255), 0.5), (ix, iy), int(r * 0.7), 1)
+            pygame.draw.circle(s, ui.mix(pc, ball, 0.5), (ix, iy), int(r * 0.4), 1)
+        elif pat == "pearl":
+            pygame.draw.circle(s, ui.mix(ball, pc, 0.6), (int(px + r * 0.15), int(py + r * 0.2)), int(r * 0.6))
+            pygame.draw.circle(s, ui.mix(ball, (190, 225, 255), 0.6), (int(px - r * 0.2), int(py + r * 0.25)),
+                               int(r * 0.42))
+            pygame.draw.circle(s, ui.mix(ball, (220, 255, 210), 0.5), (int(px + r * 0.3), int(py - r * 0.1)),
+                               int(r * 0.28))
     if r >= 6:
+        pygame.draw.circle(s, ui.mix(ball, (0, 0, 0), 0.55), (ix, iy), r, 1)
+        pygame.draw.circle(s, ui.mix(ball, hi, 0.5), (int(px - r * 0.32), int(py - r * 0.32)),
+                           max(1, int(r * 0.42)))
+    pygame.draw.circle(s, hi, (int(px - r * 0.35), int(py - r * 0.35)),
+                       max(1, int(r * 0.32 if r < 6 else r * 0.24)))
+    if r >= 10:
+        pygame.draw.circle(s, (255, 255, 255), (int(px - r * 0.42), int(py - r * 0.42)), max(1, r // 12))
+    # Fingerlöcher rotieren mit dem Ball (mit Tiefe: heller Lochrand unten,
+    # dunkle Innenwand oben)
+    if r >= 6:
+        lip, deep = ui.mix(ball, hi, 0.5), ui.mix(hole, (0, 0, 0), 0.5)
         for k in range(3):
             a = roll + k * 2.1
-            hx = px + math.cos(a) * r * 0.45
-            hy = py + math.sin(a) * r * 0.45 * 0.6
-            pygame.draw.circle(s, tuple(sk["hole"]), (int(hx), int(hy)),
-                               max(1, int(r * 0.14)))
+            hx = int(px + math.cos(a) * r * 0.45)
+            hy = int(py + math.sin(a) * r * 0.45 * 0.6)
+            hr = max(1, int(r * 0.14))
+            pygame.draw.circle(s, lip, (hx, hy + 1), hr)
+            pygame.draw.circle(s, hole, (hx, hy), hr)
+            if hr >= 3:
+                pygame.draw.circle(s, deep, (hx, hy - hr // 3), max(1, hr * 2 // 3))
 
 
 class BowlingGame(Game):

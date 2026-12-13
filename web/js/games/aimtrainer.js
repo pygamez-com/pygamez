@@ -105,45 +105,106 @@
   const EARN_HITS = 10;
   const EARN_ACC = 3;
 
+  const OUTLINE = [10, 10, 14];
+
+  /** Regenbogen-Skin: Farbton wandert mit der Zeit (aimtrainer.rainbow_color). */
+  function rainbowColor(t) {
+    const h = (((t * 0.25) % 1.0) + 1.0) % 1.0 * 6.0;
+    const i = Math.trunc(h);
+    const f = h - i;
+    const q = Math.trunc(255 * (1.0 - f)), u = Math.trunc(255 * f);
+    const rgb = [[255, u, 0], [q, 255, 0], [0, 255, u], [0, q, 255], [u, 0, 255], [255, 0, q]][i % 6];
+    return ui.mix(rgb, [255, 255, 255], 0.2);
+  }
+
+  /** Farbe des Fadenkreuzes: Skin-Farbe, Theme-Akzent oder Regenbogen. */
+  function crosshairColor(sk, accent, t) {
+    if (sk.fx === "rainbow") return rainbowColor(t);
+    return sk.col || accent;
+  }
+
   /**
    * Zeichnet das Fadenkreuz eines Skins (skins.py "aim") um (cx, cy) - wie
-   * aimtrainer.draw_crosshair. shape: cross (bisheriger Look) / dot / circle /
-   * tee / gap / ring; kick (0..1) spreizt die Arme, scale vergrößert für die
-   * Shop-Vorschau.
+   * aimtrainer.draw_crosshair: cross/dot/circle/tee/gap/ring/sniper/star/
+   * chevron, mit dunkler Kontur und Schein um den Mittelpunkt.
    */
   function drawCrosshair(ctx, cx, cy, shape, col, kick = 0, scale = 1) {
+    const R = Math.round;
     const ext = Math.trunc(4 * kick * scale);
-    const w = Math.max(1, Math.round(2 * scale));
-    const dot = Math.max(1, Math.round(2 * scale));
-    const arms = (gap, arm, dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]) => {
-      for (const [dx, dy] of dirs) {
-        draw.line(ctx, col, [cx + dx * gap, cy + dy * gap], [cx + dx * (gap + arm), cy + dy * (gap + arm)], w);
-      }
+    const w = Math.max(1, R(2 * scale));
+    const dot = Math.max(1, R(2 * scale));
+    const prims = [];
+    const faint = [];
+    let center = true;
+    const ALL = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const arms = (gap, arm, dirs = ALL, lw = w) => {
+      for (const [dx, dy] of dirs) prims.push(["line", [cx + dx * gap, cy + dy * gap], [cx + dx * (gap + arm), cy + dy * (gap + arm)], lw]);
     };
-    const faintRing = (r, alpha = 120) => draw.circle(ctx, [col[0], col[1], col[2], alpha], [cx, cy], r, Math.max(1, Math.floor(w / 2)));
     if (shape === "dot") {
-      const r = Math.max(2, Math.round(3 * scale)) + Math.floor(ext / 2);
-      draw.circle(ctx, [10, 10, 14], [cx, cy], r + Math.max(1, Math.floor(w / 2)));
-      draw.circle(ctx, col, [cx, cy], r);
+      prims.push(["disc", [cx, cy], Math.max(2, R(3 * scale)) + Math.floor(ext / 2), 0]);
+      center = false;
     } else if (shape === "circle") {
-      const r = Math.round(9 * scale) + ext;
-      draw.circle(ctx, col, [cx, cy], r, w);
-      draw.circle(ctx, col, [cx, cy], dot);
+      prims.push(["ring", [cx, cy], R(9 * scale) + ext, w]);
     } else if (shape === "tee") {
-      arms(Math.round(5 * scale), Math.round(9 * scale) + ext, [[1, 0], [-1, 0], [0, 1]]);
-      draw.circle(ctx, col, [cx, cy], dot);
+      arms(R(5 * scale), R(9 * scale) + ext, [[1, 0], [-1, 0], [0, 1]]);
     } else if (shape === "gap") {
-      arms(Math.round(8 * scale) + ext, Math.round(7 * scale));
+      arms(R(8 * scale) + ext, R(7 * scale));
+      center = false;
     } else if (shape === "ring") {
-      const r = Math.round(8 * scale) + ext;
-      draw.circle(ctx, col, [cx, cy], r, w);
-      faintRing(r + Math.round(5 * scale), 150);
-      draw.circle(ctx, col, [cx, cy], dot);
+      const r = R(8 * scale) + ext;
+      prims.push(["ring", [cx, cy], r, w]);
+      faint.push([r + R(5 * scale), 150]);
+    } else if (shape === "sniper") {
+      const lw = Math.max(1, R(scale));
+      const gap = R(3 * scale) + ext, arm = R(11 * scale);
+      arms(gap, arm, ALL, lw);
+      const md = Math.max(1, R(1.2 * scale));
+      for (const [dx, dy] of ALL) {
+        for (const k of [1, 2]) {
+          const d = gap + Math.floor((arm * k) / 3);
+          prims.push(["disc", [cx + dx * d, cy + dy * d], md, 0]);
+        }
+      }
+      prims.push(["ring", [cx, cy], R(13 * scale) + ext, lw]);
+    } else if (shape === "star") {
+      const rr = R(9 * scale) + ext;
+      const pts = [];
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4 - Math.PI / 2;
+        const d = k % 2 === 0 ? rr : rr * 0.38;
+        pts.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d]);
+      }
+      prims.push(["poly", pts, null, Math.max(1, Math.floor(w / 2) + 1)]);
+    } else if (shape === "chevron") {
+      const gap = R(4 * scale) + ext, a = R(8 * scale);
+      prims.push(["line", [cx - a, cy + gap + a], [cx, cy + gap], w]);
+      prims.push(["line", [cx, cy + gap], [cx + a, cy + gap + a], w]);
+      prims.push(["line", [cx, cy - gap], [cx, cy - gap - R(5 * scale)], w]);
     } else {
-      // "cross" - bisheriger Look
-      arms(Math.round(5 * scale), Math.round(9 * scale) + ext);
-      draw.circle(ctx, col, [cx, cy], dot);
-      faintRing(Math.round(14 * scale));
+      arms(R(5 * scale), R(9 * scale) + ext);
+      faint.push([R(14 * scale), 120]);
+    }
+    if (center) prims.push(["disc", [cx, cy], dot, 0]);
+    for (const [kind, a, b, lw] of prims) {
+      if (kind === "line") {
+        const dx = b[0] - a[0], dy = b[1] - a[1];
+        const ln = Math.hypot(dx, dy) || 1.0;
+        const ux = dx / ln, uy = dy / ln;
+        draw.line(ctx, OUTLINE, [a[0] - ux, a[1] - uy], [b[0] + ux, b[1] + uy], lw + 2);
+      } else if (kind === "ring") draw.circle(ctx, OUTLINE, a, b + 1, lw + 2);
+      else if (kind === "disc") draw.circle(ctx, OUTLINE, a, b + 1);
+      else draw.polygon(ctx, OUTLINE, a, lw + 2);
+    }
+    if (center || shape === "dot") {
+      const gr = (center ? dot : Math.max(2, R(3 * scale))) * 2 + 1;
+      draw.circle(ctx, [col[0], col[1], col[2], 45], [cx, cy], gr);
+    }
+    for (const [r, alpha] of faint) draw.circle(ctx, [col[0], col[1], col[2], alpha], [cx, cy], r, Math.max(1, Math.floor(w / 2)));
+    for (const [kind, a, b, lw] of prims) {
+      if (kind === "line") draw.line(ctx, col, a, b, lw);
+      else if (kind === "ring") draw.circle(ctx, col, a, b, lw);
+      else if (kind === "disc") draw.circle(ctx, col, a, b);
+      else draw.polygon(ctx, col, a, lw);
     }
   }
 
@@ -160,7 +221,7 @@
         const y = box.y + r.randint(4, Math.max(5, side - 4));
         draw.circle(ctx, [150, 160, 200], [x, y], 1);
       }
-      const col = sk.col || th.accent;
+      const col = crosshairColor(sk, th.accent, anim);
       const kick = Math.pow(Math.max(0, Math.sin(anim * 2.2)), 6);
       drawCrosshair(ctx, Math.round(box.centerx), Math.round(box.centery), sk.shape || "cross", col, kick, Math.max(1, side / 34));
     }
@@ -1118,7 +1179,7 @@
     drawCrosshair(ctx) {
       const cx = Math.trunc(this._scx), cy = Math.trunc(this._scy);
       const sk = this.skin();
-      let col = sk.col || this.theme().accent;
+      let col = crosshairColor(sk, this.theme().accent, this.animT);
       if (this._hitmark > 0) {
         const white = col[0] === 255 && col[1] === 255 && col[2] === 255;
         col = white ? this.theme().body : [255, 255, 255];

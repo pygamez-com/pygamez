@@ -35,10 +35,13 @@ const COLOR_ORDER: [char; 7] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
 const SKIN_KINDS: [char; 7] = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
 
 /// `skin_block(surf, base, c, look)` - ein Block (Zellgroesse c) im Stil
-/// eines Skins: "bevel" = bisheriger 3D-Block, "flat" = flache Kachel (auch
-/// UI v1), "glass" = Glas mit Lichtkante, "pixel" = eckiger Pixel-Block.
+/// eines Skins: "bevel" (3D mit Licht oben/links, Schatten unten/rechts),
+/// "flat", "glass" (mit Spiegelstreifen), "pixel" (8-Bit) sowie seit dem
+/// Skin-Update 2 "metal", "wood", "jelly", "stone", "bubble" und "ember".
 fn skin_block(surf: &mut Surface, base: Rgb, c: i32, look: &str) {
     let s = c - 1;
+    const W: Rgb = (255, 255, 255);
+    const K: Rgb = (0, 0, 0);
     match look {
         "flat" => {
             draw::rect_r(surf, base, Rect::new(0, 0, s, s), 0, 0.max(c / 9));
@@ -48,6 +51,7 @@ fn skin_block(surf: &mut Surface, base: Rgb, c: i32, look: &str) {
             let rad = 1.max(c / 8);
             draw::rect_r(surf, rgba_of(ui::mix(base, (0, 0, 0), 0.2), 230.0), Rect::new(0, 0, s, s), 0, rad);
             draw::rect_r(surf, rgba_of(ui::mix(base, (255, 255, 255), 0.3), 235.0), Rect::new(1, 1, s - 2, s / 2), 0, rad);
+            draw::polygon(surf, rgba_of(ui::mix(base, W, 0.55), 240.0), &[(s * 6 / 10, 1), (s * 8 / 10, 1), (s * 4 / 10, s - 2), (s * 2 / 10, s - 2)], 0);
             draw::rect_r(surf, rgba_of(ui::mix(base, (255, 255, 255), 0.6), 255.0), Rect::new(0, 0, s, s), 1, rad);
             draw::line(surf, rgba(255, 255, 255, 170), (rad + 1, 2), (s - rad - 2, 2), 1);
         }
@@ -55,21 +59,113 @@ fn skin_block(surf: &mut Surface, base: Rgb, c: i32, look: &str) {
             let dark = ((base.0 as f64 * 0.5) as i32, (base.1 as f64 * 0.5) as i32, (base.2 as f64 * 0.5) as i32);
             draw::rect(surf, dark, Rect::new(0, 0, s, s), 0);
             draw::rect(surf, base, Rect::new(1, 1, s - 2, s - 2), 0);
+            let lt = ui::mix(base, W, 0.25);
+            draw::line(surf, lt, (2, 1), (s - 3, 1), 1);
+            draw::line(surf, lt, (1, 2), (1, s - 3), 1);
             let q = 2.max(c / 4);
             draw::rect(surf, ui::mix(base, (255, 255, 255), 0.45), Rect::new(2, 2, q, q), 0);
             draw::rect(surf, ui::mix(base, (0, 0, 0), 0.25), Rect::new(s - 1 - q, s - 1 - q, q - 1, q - 1), 0);
+            if c >= 12 {
+                draw::rect(surf, ui::mix(base, K, 0.15), Rect::new(s / 2 - 1, s / 2 - 1, 2, 2), 0);
+            }
+        }
+        "metal" => {
+            let rad = 1.max(c / 10);
+            let (top, bot) = (ui::mix(base, W, 0.35), ui::mix(base, K, 0.3));
+            for y in 0..s {
+                draw::line(surf, ui::mix(top, bot, y as f64 / 1.max(s - 1) as f64), (0, y), (s - 1, y), 1);
+            }
+            draw::rect_r(surf, ui::mix(base, K, 0.45), Rect::new(0, 0, s, s), 1, rad);
+            draw::line(surf, ui::mix(base, W, 0.6), (1, 1), (s - 2, 1), 1);
+            let r = 1.max(c / 12);
+            let e = 3.max(c / 5);
+            for (x, y) in [(e, e), (s - 1 - e, e), (e, s - 1 - e), (s - 1 - e, s - 1 - e)] {
+                draw::circle(surf, ui::mix(base, K, 0.4), (x, y), r, 0);
+                draw::rect(surf, ui::mix(base, W, 0.7), Rect::new(x - 1, y - 1, 1, 1), 0);
+            }
+        }
+        "wood" => {
+            let dark = ui::mix(base, (60, 35, 20), 0.35);
+            draw::rect_r(surf, base, Rect::new(0, 0, s, s), 0, 1.max(c / 9));
+            let ph = ((base.0 * 3 + base.1) % 10) as f64 * 0.6;
+            for k in [1, 2, 3] {
+                let y0 = (s * k) as f64 / 4.0;
+                let pts: Vec<(f64, f64)> = (0..s + 2)
+                    .step_by(2)
+                    .map(|x| (x as f64, y0 + (x as f64 * 0.3 + k as f64 * 1.9 + ph).sin() * c as f64 * 0.05))
+                    .collect();
+                draw::lines(surf, dark, false, &pts, 1);
+            }
+            if c >= 14 {
+                draw::ellipse(surf, dark, Rect::new(s * 6 / 10, s * 3 / 10, 3.max(c / 5), 2.max(c / 7)), 1);
+            }
+            draw::rect_r(surf, ui::mix(base, K, 0.4), Rect::new(0, 0, s, s), 1, 1.max(c / 9));
+            draw::line(surf, ui::mix(base, W, 0.3), (2, 1), (s - 3, 1), 1);
+        }
+        "jelly" => {
+            let rad = 2.max(c / 3);
+            draw::rect_r(surf, ui::mix(base, K, 0.25), Rect::new(0, 0, s, s), 0, rad);
+            draw::rect_r(surf, base, Rect::new(0, 0, s, s - 1.max(c / 8)), 0, rad);
+            draw::ellipse(surf, ui::mix(base, W, 0.55), Rect::new(s / 5, 1.max(c / 10), s * 3 / 5, 2.max(s / 3)), 0);
+            draw::circle(surf, W, (s / 4 + 1, s / 4 + 1), 1.max(c / 12), 0);
+        }
+        "stone" => {
+            let g = ui::mix(base, (128, 128, 128), 0.45);
+            draw::rect_r(surf, ui::mix(g, K, 0.45), Rect::new(0, 0, s, s), 0, 1.max(c / 12));
+            draw::rect(surf, g, Rect::new(1, 1, s - 2, s - 2), 0);
+            let lt = ui::mix(g, W, 0.35);
+            draw::line(surf, lt, (1, 1), (s - 2, 1), 1);
+            draw::line(surf, lt, (1, 1), (1, s - 2), 1);
+            let span = 1.max(s - 4);
+            let d = 1.max(c / 12);
+            for i in 0..5 {
+                let x = 2 + (i * 7 + base.0) % span;
+                let y = 2 + (i * 11 + base.1) % span;
+                draw::rect(surf, if i % 2 == 1 { ui::mix(g, K, 0.3) } else { ui::mix(g, W, 0.3) }, Rect::new(x, y, d, d), 0);
+            }
+            if c >= 14 {
+                draw::lines(surf, ui::mix(g, K, 0.5), false, &[(s * 2 / 3, 1), (s / 2, s / 3), (s * 3 / 5, s / 2)], 1);
+            }
+        }
+        "bubble" => {
+            let rad = 2.max(c / 4);
+            draw::rect_r(surf, ui::mix(base, (0, 30, 60), 0.35), Rect::new(0, 0, s, s), 0, rad);
+            draw::rect_r(surf, base, Rect::new(1, 1, s - 2, s - 2), 0, rad);
+            draw::rect_r(surf, ui::mix(base, W, 0.2), Rect::new(2, 2, s - 4, 1.max(s / 3)), 0, rad);
+            draw::circle(surf, ui::mix(base, W, 0.7), (s * 7 / 10, s * 13 / 20), 2.max(c / 6), 1);
+            draw::circle(surf, ui::mix(base, W, 0.75), (s * 3 / 10, s * 3 / 10), 1.max(c / 8), 0);
+            draw::circle(surf, ui::mix(base, W, 0.6), (s * 62 / 100, s * 28 / 100), 1, 0);
+        }
+        "ember" => {
+            let crust = ui::mix(base, (30, 10, 5), 0.7);
+            let bev = 2.max(c / 6);
+            draw::rect_r(surf, crust, Rect::new(0, 0, s, s), 0, 1.max(c / 10));
+            let r2 = 1.max(c / 8);
+            draw::rect_r(surf, base, Rect::new(bev, bev, s - 2 * bev, s - 2 * bev), 0, r2);
+            draw::rect_r(surf, ui::mix(base, (255, 255, 200), 0.5), Rect::new(bev + r2, bev + r2, s - 2 * bev - 2 * r2, s - 2 * bev - 2 * r2), 0, r2);
+            for (a, b) in [((s / 4, 0), (s / 3, bev)), ((s - 1, s / 2), (s - bev, s / 2 + 1)), ((s / 2, s - 1), (s / 2 - 1, s - bev)), ((0, s * 2 / 3), (bev, s * 2 / 3 - 1))] {
+                draw::line(surf, base, a, b, 1);
+            }
         }
         _ => {
             let bev = 2.max(c / 6);
             let light = ui::mix(base, (255, 255, 255), 0.42);
+            let side = ui::mix(base, W, 0.2);
             let dark = ((base.0 as f64 * 0.58) as i32, (base.1 as f64 * 0.58) as i32, (base.2 as f64 * 0.58) as i32);
+            let darker = ((base.0 as f64 * 0.45) as i32, (base.1 as f64 * 0.45) as i32, (base.2 as f64 * 0.45) as i32);
             let face = ui::mix(base, (255, 255, 255), 0.06);
             draw::rect_r(surf, dark, Rect::new(0, 0, s, s), 0, 1.max(c / 10));
-            draw::polygon(surf, light, &[(0, 0), (s - 1, 0), (s - bev, bev), (bev, bev), (bev, s - bev), (0, s - 1)], 0);
+            draw::polygon(surf, darker, &[(0, s - 1), (bev, s - bev), (s - bev, s - bev), (s - 1, s - 1)], 0);
+            draw::polygon(surf, side, &[(0, 0), (bev, bev), (bev, s - bev), (0, s - 1)], 0);
+            draw::polygon(surf, light, &[(0, 0), (s - 1, 0), (s - bev, bev), (bev, bev)], 0);
             draw::rect(surf, face, Rect::new(bev, bev, s - 2 * bev, s - 2 * bev), 0);
             let mut hl = pg::surface_alpha(1.max((s - 2 * bev) / 2), 1.max(bev / 2 + 1));
             hl.fill_c(rgba(255, 255, 255, 80));
             surf.bl(&hl, (bev + 1, bev + 1));
+            if c >= 14 {
+                let d = 1.max(c / 10);
+                draw::rect(surf, ui::mix(base, W, 0.75), Rect::new(bev + 1, bev + 1, d, d), 0);
+            }
         }
     }
 }

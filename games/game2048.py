@@ -326,6 +326,79 @@ def tile_text_color(v, sk=None):
     return COL_TEXT_LIGHT if v in TILE_COLORS else COL_TEXT_BEYOND
 
 
+_W = (255, 255, 255)
+
+
+def draw_tile_face(s, x, y, cell, depth, col, v, style):
+    """Kachelkörper (ohne Ziffer) im Skin-Stil: "soft" (Relief mit Lichtkante),
+    "gloss" (glänzende obere Hälfte), "pixel" (eckig mit 8-Bit-Kanten), "wood"
+    (Maserung), "ember" (Glutkern in dunkler Kruste), "stars" (Sternenstaub).
+    Die 2048 funkelt in jedem Stil."""
+    rad = max(3, cell // 10)
+    h = cell - depth
+    if style == "pixel":
+        b = max(2, cell // 16)
+        pygame.draw.rect(s, _shade(col, 0.6), (x, y, cell, cell))
+        pygame.draw.rect(s, col, (x + b, y + b, cell - 2 * b, h - 2 * b))
+        lt, dk = ui.mix(col, _W, 0.35), _shade(col, 0.8)
+        pygame.draw.rect(s, lt, (x + b, y + b, cell - 2 * b, b))
+        pygame.draw.rect(s, lt, (x + b, y + b, b, h - 2 * b))
+        pygame.draw.rect(s, dk, (x + b, y + h - 2 * b, cell - 2 * b, b))
+        pygame.draw.rect(s, dk, (x + cell - 2 * b, y + b, b, h - 2 * b))
+    elif style == "ember":
+        b = max(2, cell // 12)
+        pygame.draw.rect(s, ui.mix(col, (30, 10, 5), 0.65), (x, y, cell, cell), border_radius=rad)
+        pygame.draw.rect(s, col, (x + b, y + b, cell - 2 * b, h - 2 * b), border_radius=max(2, rad - 1))
+        pygame.draw.rect(s, ui.mix(col, (255, 255, 200), 0.25),
+                         (x + 2 * b, y + 2 * b, cell - 4 * b, max(1, h - 4 * b)), border_radius=max(2, rad - 1))
+        for (ax, ay), (ex, ey) in (((x + cell // 4, y), (x + cell // 3, y + b)),
+                                   ((x + cell - 1, y + h // 2), (x + cell - b, y + h // 2 + 2)),
+                                   ((x + cell // 2, y + cell - 1), (x + cell // 2 - 2, y + h - b)),
+                                   ((x, y + h * 2 // 3), (x + b, y + h * 2 // 3 - 2))):
+            pygame.draw.line(s, col, (ax, ay), (ex, ey), 1)
+    else:
+        pygame.draw.rect(s, _shade(col, 0.78), (x, y + depth, cell, h), border_radius=rad)
+        pygame.draw.rect(s, col, (x, y, cell, h), border_radius=rad)
+        if style == "gloss":
+            pygame.draw.rect(s, ui.mix(col, _W, 0.22), (x + 2, y + 2, cell - 4, max(1, h // 2 - 2)),
+                             border_radius=max(2, rad - 1))
+            pygame.draw.ellipse(s, ui.mix(col, _W, 0.6), (x + cell // 6, y + cell // 10, cell // 3, max(2, cell // 12)))
+        elif style == "wood":
+            dk = _shade(col, 0.86)
+            ph = (v.bit_length() % 5) * 0.9
+            x0, x1 = x + rad // 2, x + cell - rad // 2
+            for k in (1, 2, 3):
+                yk = y + h * k / 4.0
+                pts = [(i, yk + math.sin(i * 0.12 + k * 1.7 + ph) * cell * 0.03) for i in range(x0, x1 + 1, 3)]
+                if len(pts) > 1:
+                    pygame.draw.lines(s, dk, False, pts, 1)
+            pygame.draw.rect(s, _shade(col, 0.7), (x, y, cell, h), 1, border_radius=rad)
+        elif style == "stars":
+            st = ui.mix(col, _W, 0.7)
+            for i in range(5):
+                sx = x + 3 + (i * 37 + v * 7) % max(1, cell - 6)
+                sy = y + 3 + (i * 53 + v * 3) % max(1, h - 6)
+                pygame.draw.rect(s, st, (sx, sy, 1, 1))
+                if i % 2 == 0 and cell >= 40:
+                    pygame.draw.line(s, st, (sx - 2, sy), (sx + 2, sy), 1)
+                    pygame.draw.line(s, st, (sx, sy - 2), (sx, sy + 2), 1)
+        if style != "wood":
+            pygame.draw.line(s, ui.mix(col, _W, 0.35), (x + rad, y + 1), (x + cell - rad - 1, y + 1), 1)
+    if v == WIN_TILE:
+        for (sx, sy), k in (((x + cell * 4 // 5, y + cell // 5), max(2, cell // 12)),
+                            ((x + cell // 5, y + h * 4 // 5), max(1, cell // 18))):
+            pygame.draw.line(s, (255, 255, 240), (sx - k, sy), (sx + k, sy), 1)
+            pygame.draw.line(s, (255, 255, 240), (sx, sy - k), (sx, sy + k), 1)
+
+
+def draw_empty_cell(s, x, y, cell, empty):
+    """Leere Zelle mit Innenschatten oben."""
+    crad = max(3, cell // 10)
+    sd = max(1, cell // 30)
+    pygame.draw.rect(s, _shade(empty, 0.8), (x, y, cell, cell), border_radius=crad)
+    pygame.draw.rect(s, empty, (x, y + sd, cell, cell - sd), border_radius=crad)
+
+
 def fmt_time(sec):
     sec = max(0, int(math.ceil(sec - 1e-6)))
     return "%d:%02d" % (sec // 60, sec % 60)
@@ -406,12 +479,16 @@ class Game2048(Game):
         bx, by = rect.centerx - w // 2, rect.centery - (c + 2 * gap) // 2
         pygame.draw.rect(s, tuple(sk["board"]), (bx, by, w, c + 2 * gap),
                          border_radius=max(3, c // 6))
+        pygame.draw.rect(s, _shade(tuple(sk["board"]), 0.7), (bx, by, w, c + 2 * gap), 1,
+                         border_radius=max(3, c // 6))
         fnt = ui.font(max(8, int(c * 0.34)), bold=True)
+        depth = max(1, c // 28)
+        style = sk.get("style", "soft")
         for i, v in enumerate(vals):
             r = pygame.Rect(bx + gap + i * (c + gap), by + gap, c, c)
-            pygame.draw.rect(s, tile_color(v, sk), r, border_radius=max(2, c // 10))
+            draw_tile_face(s, r.x, r.y, c, depth, tile_color(v, sk), v, style)
             img = fnt.render(str(v), True, tile_text_color(v, sk))
-            s.blit(img, img.get_rect(center=r.center))
+            s.blit(img, img.get_rect(center=(r.centerx, r.y + (c - depth) // 2)))
 
     def _blank_game(self):
         """Grundzustand einer Partie (damit draw()/update() nie scheitern)."""
@@ -1315,9 +1392,7 @@ class Game2048(Game):
                                                      max(1, size // 5)))
             surf.blit(pygame.transform.smoothscale(small, (size, size)), (0, 0))
         depth = max(1, cell // 28)
-        pygame.draw.rect(surf, _shade(col, 0.78), (pad, pad + depth, cell, cell - depth),
-                         border_radius=rad)
-        pygame.draw.rect(surf, col, (pad, pad, cell, cell - depth), border_radius=rad)
+        draw_tile_face(surf, pad, pad, cell, depth, col, v, self._sk48().get("style", "soft"))
         if v not in TILE_COLORS:
             pygame.draw.rect(surf, COL_TEXT_BEYOND, (pad, pad, cell, cell - depth),
                              max(1, cell // 30), border_radius=rad)
@@ -1358,14 +1433,14 @@ class Game2048(Game):
                 sw, shh = sh.get_size()
                 small = pygame.transform.smoothscale(sh, (max(1, sw // 6), max(1, shh // 6)))
                 surf.blit(pygame.transform.smoothscale(small, (sw, shh)), (0, 0))
-            pygame.draw.rect(surf, self._sk48()["board"], (pad, pad, br.w, br.h), border_radius=rad)
-            crad = max(3, self.cell // 10)
+            board = tuple(self._sk48()["board"])
+            pygame.draw.rect(surf, board, (pad, pad, br.w, br.h), border_radius=rad)
+            pygame.draw.rect(surf, _shade(board, 0.7), (pad, pad, br.w, br.h), 1, border_radius=rad)
             for r in range(self.size):
                 for c in range(self.size):
-                    pygame.draw.rect(surf, self._sk48()["empty"],
-                                     (pad + self.gap + c * (self.cell + self.gap),
-                                      pad + self.gap + r * (self.cell + self.gap),
-                                      self.cell, self.cell), border_radius=crad)
+                    draw_empty_cell(surf, pad + self.gap + c * (self.cell + self.gap),
+                                    pad + self.gap + r * (self.cell + self.gap),
+                                    self.cell, tuple(self._sk48()["empty"]))
             self._board_cache = (surf, pad)
             self._board_key = key
         return self._board_cache
