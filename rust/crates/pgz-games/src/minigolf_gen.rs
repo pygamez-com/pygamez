@@ -101,28 +101,90 @@ impl Hole {
         let Some(o) = v.as_object() else {
             return make_hole(3, (CW / 2.0, CH - 18.0), (CW / 2.0, 22.0));
         };
-        let num = |v: Option<&Value>| v.and_then(|x| x.as_f64().or_else(|| x.as_bool().map(|b| b as i64 as f64)));
+        // Wie minigolf_gen.py normalize: geteilte Bahnen und Replays kommen von aussen - was nicht
+        // passt, wird ersetzt bzw. faellt weg (sonst Index-Panik beim Zeichnen).
         let pt = |v: Option<&Value>, def: (f64, f64)| -> (f64, f64) {
             match v.and_then(|x| x.as_array()) {
-                Some(a) if a.len() >= 2 => (num(a.first()).unwrap_or(def.0), num(a.get(1)).unwrap_or(def.1)),
+                Some(a) if a.len() >= 2 => match (num_ok(&a[0]), num_ok(&a[1])) {
+                    (Some(x), Some(y)) => (x, y),
+                    _ => def,
+                },
+                _ => def,
+            }
+        };
+        let size = |v: Option<&Value>, def: f64| -> f64 {
+            // Python float(): Zahl, bool oder Zahl als Text
+            let f = match v {
+                Some(Value::Number(n)) => n.as_f64(),
+                Some(Value::Bool(b)) => Some(*b as i64 as f64),
+                Some(Value::String(s)) => s.trim().parse::<f64>().ok(),
+                _ => None,
+            };
+            match f {
+                Some(x) if x.is_finite() && (SIZE_MIN..=SIZE_MAX).contains(&x) => x,
                 _ => def,
             }
         };
         let mut lists = Vec::new();
         for key in HOLE_LISTS {
-            let items = o.get(key).and_then(|x| x.as_array()).map(|a| a.iter().map(|it| it.as_array().map(|r| r.iter().map(|z| num(Some(z)).unwrap_or(0.0)).collect()).unwrap_or_default()).collect()).unwrap_or_default();
+            let want = item_len(key);
+            let items: Vec<Vec<f64>> = o
+                .get(key)
+                .and_then(|x| x.as_array())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|it| {
+                            let r = it.as_array()?;
+                            if r.len() != want {
+                                return None;
+                            }
+                            let vals: Option<Vec<f64>> = r.iter().map(num_ok).collect();
+                            let vals = vals?;
+                            if key == "mills" && !(MILL_ARMS.0..=MILL_ARMS.1).contains(&(vals[3] as i64)) {
+                                return None;
+                            }
+                            Some(vals)
+                        })
+                        .collect()
+                })
+                .unwrap_or_default();
             lists.push(items);
         }
         Hole {
-            par: o.get("par").and_then(|p| p.as_f64()).map(|p| p as i64).unwrap_or(3),
+            par: o.get("par").map(|p| num_ok(p).map(|p| p as i64).unwrap_or(3)).unwrap_or(3),
             tee: pt(o.get("tee"), (CW / 2.0, CH - 18.0)),
             cup: pt(o.get("cup"), (CW / 2.0, 22.0)),
-            w: num(o.get("w")).unwrap_or(CW),
-            h: num(o.get("h")).unwrap_or(CH),
+            w: size(o.get("w"), CW),
+            h: size(o.get("h"), CH),
             lists,
             family: o.get("family").and_then(|f| f.as_str()).map(|s| s.to_string()),
         }
     }
+}
+
+/// Laenge eines Hindernis-Eintrags je Typ (wie `ITEM_LEN` in minigolf_gen.py).
+pub fn item_len(key: &str) -> usize {
+    match key {
+        "walls" | "sand" | "water" | "ice" | "magnets" | "sticky" | "spinners" => 4,
+        "slopes" | "gates" => 6,
+        "bumpers" => 3,
+        "movers" | "boosters" | "jumps" => 7,
+        "mills" | "tunnels" => 5,
+        _ => 0,
+    }
+}
+/// Betrag jeder Zahl einer Bahn (Platz 100 x 160).
+const NUM_LIMIT: f64 = 1e5;
+/// Erlaubte Bahngroesse w/h.
+const SIZE_MIN: f64 = 10.0;
+const SIZE_MAX: f64 = 1000.0;
+/// Windmuehle: `arme as i64` teilt den Vollkreis.
+const MILL_ARMS: (i64, i64) = (1, 12);
+
+/// Endliche Zahl in vernuenftiger Groesse (bool zaehlt nicht, wie `_num_ok`).
+fn num_ok(v: &Value) -> Option<f64> {
+    let x = v.as_f64()?;
+    (x.is_finite() && x.abs() <= NUM_LIMIT).then_some(x)
 }
 
 /// `make_hole(par, tee, cup)` - leere Listen; mit [`Hole::get_mut`] fuellen.

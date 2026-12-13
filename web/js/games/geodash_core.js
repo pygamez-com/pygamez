@@ -148,7 +148,7 @@
     const objs = [];
     let coins = 0;
     const seen = new Set();
-    for (const o of d.objects || []) {
+    for (const o of Array.isArray(d.objects) ? d.objects : []) {
       const n = normalizeObject(o);
       if (!n) continue;
       if (n[0] === "coin") {

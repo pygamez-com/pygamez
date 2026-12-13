@@ -485,7 +485,8 @@ def import_from(path, game="minigolf"):
     k = kind(found)
     m = dict(m)
     m["id"] = slug(m.get("id") or m.get("name") or "")
-    m["name"] = (m.get("name") or m["id"] or "").strip()[:MAX_NAME]
+    name = m.get("name") if isinstance(m.get("name"), str) else ""
+    m["name"] = (name or m["id"] or "").strip()[:MAX_NAME]
     if isinstance(m.get("author"), str):
         m["author"] = m["author"].strip()[:MAX_AUTHOR]
     m = k["normalize"](m) or m

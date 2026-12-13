@@ -52,6 +52,14 @@
   const HOLE_LISTS = ["walls", "sand", "water", "slopes", "bumpers", "movers", "mills",
     "tunnels", "ice", "boosters", "magnets", "gates", "sticky", "spinners", "jumps"];
 
+  // Länge eines Hindernis-Eintrags je Typ (siehe makeHole) - Spiel und Zeichnen
+  // entpacken genau so viele Werte.
+  const ITEM_LEN = { walls: 4, sand: 4, water: 4, slopes: 6, bumpers: 3, movers: 7, mills: 5, tunnels: 5,
+                     ice: 4, boosters: 7, magnets: 4, gates: 6, sticky: 4, spinners: 4, jumps: 7 };
+  const NUM_LIMIT = 1e5;            // Betrag jeder Zahl einer Bahn (Platz 100 x 160)
+  const SIZE_MIN = 10, SIZE_MAX = 1000;
+  const MILL_ARMS = [1, 12];        // Windmühle: Math.trunc(arme) teilt den Vollkreis
+
   /**
    * Baut einen Bahn-Datensatz (gleiche Struktur wie die handgebauten Bahnen).
    *
@@ -96,18 +104,40 @@
     if (!hole || typeof hole !== "object" || Array.isArray(hole)) {
       return makeHole(3, [CW / 2, CH - 18], [CW / 2, 22]);
     }
-    if (hole.par == null) hole.par = 3;
-    if (!Array.isArray(hole.tee)) hole.tee = [CW / 2, CH - 18];
-    if (!Array.isArray(hole.cup)) hole.cup = [CW / 2, 22];
+    // Geteilte Bahnen und Replays kommen von außen: was nicht passt, wird
+    // ersetzt bzw. fällt weg (wie minigolf_gen.py normalize).
+    if (hole.par == null || !numOk(hole.par)) hole.par = 3;
+    // Nur kürzen, wenn nötig - der Editor hält Verweise auf tee/cup
+    if (!pointOk(hole.tee)) hole.tee = [CW / 2, CH - 18];
+    else if (hole.tee.length > 2) hole.tee = hole.tee.slice(0, 2);
+    if (!pointOk(hole.cup)) hole.cup = [CW / 2, 22];
+    else if (hole.cup.length > 2) hole.cup = hole.cup.slice(0, 2);
     for (const key of ["w", "h"]) {
       const v = parseFloat(hole[key]);
-      hole[key] = isFinite(v) ? v : key === "w" ? CW : CH;
+      hole[key] = isFinite(v) && v >= SIZE_MIN && v <= SIZE_MAX ? v : key === "w" ? CW : CH;
     }
     for (const key of HOLE_LISTS) {
       const items = hole[key];
-      hole[key] = Array.isArray(items) ? items.filter(Array.isArray).map((it) => it.slice()) : [];
+      hole[key] = Array.isArray(items) ? items.filter((it) => itemOk(key, it)).map((it) => it.slice()) : [];
     }
     return hole;
+  }
+
+  function numOk(v) {
+    return typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= NUM_LIMIT;
+  }
+
+  function pointOk(p) {
+    return Array.isArray(p) && p.length >= 2 && numOk(p[0]) && numOk(p[1]);
+  }
+
+  function itemOk(key, it) {
+    if (!(Array.isArray(it) && it.length === ITEM_LEN[key] && it.every(numOk))) return false;
+    if (key === "mills") {
+      const arms = Math.trunc(it[3]);
+      if (arms < MILL_ARMS[0] || arms > MILL_ARMS[1]) return false;
+    }
+    return true;
   }
 
   /** Tiefe Kopie einer Bahn (Python: dict(h) + Listen-Kopien). */

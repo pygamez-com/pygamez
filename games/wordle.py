@@ -248,7 +248,8 @@ def _migrate_daily(data):
         except (IndexError, ValueError):
             continue
         answer = prog.get("answer")
-        guesses = [g for g in (prog.get("guesses") or []) if isinstance(g, str)
+        raw = prog.get("guesses")       # nur Listen (wie Web Array.isArray) - eine Zahl stürzte ab
+        guesses = [g for g in (raw if isinstance(raw, list) else []) if isinstance(g, str)
                    and len(g) == length and g.isalpha()]
         if day < 0 or not (isinstance(answer, str) and len(answer) == length):
             continue

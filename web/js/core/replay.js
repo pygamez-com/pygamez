@@ -83,9 +83,19 @@
     return d && typeof d === "object" && !Array.isArray(d) ? d : {};
   }
 
+  // Wie replay.py _valid: alles, was die Archiv-Liste ohne Spielinstanz
+  // anfasst (Szenen als Objekt, Texte, Bildrate) - Dateien sind zwischen
+  // den Fassungen austauschbar, daher dieselbe Annahme-Regel.
+  const TEXT_KEYS = ["title", "sub", "date", "by", "src"];
+
   function valid(rep) {
-    return !!(rep && typeof rep === "object" && Array.isArray(rep.scenes) && rep.scenes.length &&
-              typeof rep.id === "string" && GAMES.includes(rep.game));
+    if (!(rep && typeof rep === "object" && Array.isArray(rep.scenes) && rep.scenes.length &&
+          typeof rep.id === "string" && GAMES.includes(rep.game))) return false;
+    if (!rep.scenes.every((sc) => sc && typeof sc === "object" && !Array.isArray(sc))) return false;
+    if (TEXT_KEYS.some((k) => rep[k] != null && typeof rep[k] !== "string")) return false;
+    const rate = rep.rate;
+    if (rate != null && !(typeof rate === "number" && rate >= 0 && rate < 1000)) return false;
+    return true;
   }
 
   function writeRaw(data) {

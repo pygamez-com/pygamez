@@ -112,18 +112,58 @@ def normalize(hole):
     """
     if not isinstance(hole, dict):
         return make_hole(3, (CW / 2, CH - 18), (CW / 2, 22))
+    # Geteilte Bahnen (.lamapgzmap) und Replays kommen von außen: was nicht
+    # passt, wird ersetzt bzw. fällt weg - sonst stürzt erst das Zeichnen ab.
+    if not _num_ok(hole.get("par", 3)):
+        hole["par"] = 3
     hole.setdefault("par", 3)
-    hole.setdefault("tee", (CW / 2, CH - 18))
-    hole.setdefault("cup", (CW / 2, 22))
+    for key, default in (("tee", (CW / 2, CH - 18)), ("cup", (CW / 2, 22))):
+        if key not in hole or not _point_ok(hole[key]):
+            hole[key] = default
+        elif len(hole[key]) > 2:                 # tx, ty = hole["tee"]
+            hole[key] = hole[key][:2]
     for key in ("w", "h"):
         try:
             hole[key] = float(hole[key])
         except (KeyError, TypeError, ValueError):
             hole[key] = CW if key == "w" else CH
+        if not (math.isfinite(hole[key]) and SIZE_MIN <= hole[key] <= SIZE_MAX):
+            hole[key] = CW if key == "w" else CH
     for key in HOLE_LISTS:
         items = hole.get(key)
-        hole[key] = list(items) if isinstance(items, (list, tuple)) else []
+        hole[key] = ([it for it in items if _item_ok(key, it)]
+                     if isinstance(items, (list, tuple)) else [])
     return hole
+
+
+# Länge eines Hindernis-Eintrags je Typ (siehe make_hole). Die Spiel- und
+# Zeichenroutinen entpacken genau so viele Werte.
+ITEM_LEN = {"walls": 4, "sand": 4, "water": 4, "slopes": 6, "bumpers": 3,
+            "movers": 7, "mills": 5, "tunnels": 5, "ice": 4, "boosters": 7,
+            "magnets": 4, "gates": 6, "sticky": 4, "spinners": 4, "jumps": 7}
+NUM_LIMIT = 1e5              # Betrag jeder Zahl in einer Bahn (Platz ist 100 x 160)
+SIZE_MIN, SIZE_MAX = 10.0, 1000.0   # erlaubte Bahngröße w/h
+MILL_ARMS = (1, 12)          # Windmühle: int(arme) teilt den Vollkreis
+
+
+def _num_ok(v):
+    """Endliche Zahl in vernünftiger Größe (bool zählt nicht als Zahl)."""
+    return (isinstance(v, (int, float)) and not isinstance(v, bool)
+            and math.isfinite(v) and abs(v) <= NUM_LIMIT)
+
+
+def _point_ok(p):
+    return isinstance(p, (list, tuple)) and len(p) >= 2 and _num_ok(p[0]) and _num_ok(p[1])
+
+
+def _item_ok(key, it):
+    """Ein Hindernis-Eintrag mit genau der richtigen Länge und nur Zahlen."""
+    if not (isinstance(it, (list, tuple)) and len(it) == ITEM_LEN[key]
+            and all(_num_ok(v) for v in it)):
+        return False
+    if key == "mills" and not MILL_ARMS[0] <= int(it[3]) <= MILL_ARMS[1]:
+        return False
+    return True
 
 
 # ---------------------------------------------------------------- Helfer

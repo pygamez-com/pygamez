@@ -164,6 +164,15 @@ def _os_user_name():
     return name[:14]
 
 
+def plain_text(value):
+    """Text aus einer Datei ohne Null-Zeichen und einzelne UTF-16-Hälften -
+    beides lässt pygame beim Zeichnen mit ValueError abstürzen."""
+    value = str(value)
+    if "\x00" not in value and not any("\ud800" <= c <= "\udfff" for c in value):
+        return value
+    return "".join(c for c in value if c != "\x00" and not "\ud800" <= c <= "\udfff")
+
+
 def _blank_meta(name=""):
     stamp = time.strftime("%Y-%m-%d %H:%M")
     return {"name": name, "icon": "llama", "color": 0,
@@ -176,17 +185,17 @@ def _clean_meta(raw, fallback_name=""):
     if isinstance(raw, dict):
         name = raw.get("name")
         if isinstance(name, str):
-            meta["name"] = name.strip()[:14]
+            meta["name"] = plain_text(name).strip()[:14]
         icon = raw.get("icon")
         if isinstance(icon, str) and icon:
-            meta["icon"] = icon[:24]
+            meta["icon"] = plain_text(icon)[:24]
         color = raw.get("color")
         if isinstance(color, int) and not isinstance(color, bool):
             meta["color"] = max(0, min(11, color))
         for key in ("created", "seen"):
             value = raw.get(key)
             if isinstance(value, str) and value:
-                meta[key] = value[:19]
+                meta[key] = plain_text(value)[:19]
     return meta
 
 
@@ -246,7 +255,10 @@ def _normalize(data):
     if not plist:
         plist = {FIRST_ID: _blank_meta(_os_user_name())}
         changed = True
-    order = [str(p) for p in profiles.get("order", []) if str(p) in plist]
+    raw_order = profiles.get("order")
+    if not isinstance(raw_order, list):         # beschädigt: Reihenfolge neu aufbauen
+        raw_order = []
+    order = [str(p) for p in raw_order if str(p) in plist]
     for pid in plist:
         if pid not in order:
             order.append(pid)

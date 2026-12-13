@@ -217,11 +217,32 @@ def _write_raw(data):
         return False
 
 
+_TEXT_KEYS = ("title", "sub", "date", "by", "src")
+
+
 def _valid(rep):
-    """Grobprüfung eines geladenen Replays (beschädigte werden übersprungen)."""
-    return (isinstance(rep, dict) and isinstance(rep.get("scenes"), list)
+    """Grobprüfung eines geladenen Replays (beschädigte werden übersprungen).
+
+    Geprüft wird alles, was die Archiv-Liste ohne Spielinstanz anfasst
+    (Szenen als dict, Texte, Bildrate) - eine verbogene Datei darf die Liste
+    nicht bei jedem Öffnen abstürzen lassen. Was die Spiele selbst lesen,
+    fängt der Replay-Screen beim Abspielen ab ("nicht abspielbar").
+    """
+    if not (isinstance(rep, dict) and isinstance(rep.get("scenes"), list)
             and rep["scenes"] and isinstance(rep.get("id"), str)
-            and rep.get("game") in GAMES)
+            and rep.get("game") in GAMES):
+        return False
+    if not all(isinstance(sc, dict) for sc in rep["scenes"]):
+        return False
+    if any(rep.get(k) is not None and not isinstance(rep.get(k), str)
+           for k in _TEXT_KEYS):
+        return False
+    rate = rep.get("rate")
+    if rate is not None and (isinstance(rate, bool)
+                             or not isinstance(rate, (int, float))
+                             or not 0 <= rate < 1000):
+        return False
+    return True
 
 
 def load_game(game):

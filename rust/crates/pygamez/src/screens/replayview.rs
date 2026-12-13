@@ -249,7 +249,7 @@ impl ReplayScreen {
                 let mut inst = (info.make)(base);
                 // aufgenommene Skins zeigen (replay_use_skins)
                 inst.base_mut().replay_use_skins(&rep);
-                if inst.replay_begin(&rep) {
+                if guarded(|| inst.replay_begin(&rep)).unwrap_or(false) {
                     self.inst = Some(inst);
                 }
             }
@@ -258,6 +258,7 @@ impl ReplayScreen {
         if self.inst.is_none() {
             self.error = Some(t("replay.broken"));
             self.mode = "list";
+            self.toast_msg(t("replay.broken")); // auch bei voller Liste sichtbar
             return;
         }
         let (pre, post, post_end) = pad(&game);
@@ -327,9 +328,24 @@ impl ReplayScreen {
         }
         let (frame, _, _) = self.phase();
         let si = self.si;
-        if let Some(inst) = self.inst.as_mut() {
-            inst.replay_seek(si, frame);
+        let ok = match self.inst.as_mut() {
+            Some(inst) => guarded(|| inst.replay_seek(si, frame)).is_some(),
+            None => true,
+        };
+        if !ok {
+            self.broken();
         }
+    }
+
+    /// `_broken()` - defekte Aufnahme mitten in der Wiedergabe: Hinweis statt Absturz.
+    /// Die Spiele lesen ihre Szenen ohne eigene Pruefung - eine Datei, die erst in Szene 10
+    /// verbogen ist, faellt erst dort auf. Zurueck in die Liste.
+    fn broken(&mut self) {
+        self.inst = None;
+        self.playing = false;
+        self.error = Some(t("replay.broken"));
+        self.mode = "list";
+        self.toast_msg(t("replay.broken"));
     }
 
     fn elapsed(&self) -> usize {
@@ -710,10 +726,16 @@ impl ReplayScreen {
         self.inst.as_ref().map(|i| i.replay_hud_h()).unwrap_or(40) + 8
     }
 
-    fn draw_play(&mut self, s: &mut pg::Surface) {
+    /// false = Aufnahme beim Zeichnen kaputtgegangen (dann zeichnet `draw` die Liste).
+    fn draw_play(&mut self, s: &mut pg::Surface) -> bool {
         let (_, aiming, banner) = self.phase();
-        if let Some(inst) = self.inst.as_mut() {
-            inst.replay_draw(aiming, banner);
+        let ok = match self.inst.as_mut() {
+            Some(inst) => guarded(|| inst.replay_draw(aiming, banner)).is_some(),
+            None => true,
+        };
+        if !ok {
+            self.broken();
+            return false;
         }
         self.draw_chip(s);
         if self.pending.is_some() && (!self.saved || self.toast_t > 0.0) {
@@ -722,6 +744,7 @@ impl ReplayScreen {
         if self.bar_t > 0.0 || !self.playing {
             self.draw_bar(s);
         }
+        true
     }
 
     fn draw_chip(&self, s: &mut pg::Surface) {
@@ -975,11 +998,17 @@ impl Game for ReplayScreen {
 
     fn draw(&mut self) {
         let mut s = self.b.sf();
-        if self.mode == "play" && self.inst.is_some() {
-            self.draw_play(&mut s);
-        } else {
+        let played = self.mode == "play" && self.inst.is_some() && self.draw_play(&mut s);
+        if !played {
             self.draw_list(&mut s);
         }
         self.draw_toast(&mut s);
     }
+}
+
+/// Spiel-Aufruf mit Panik-Schutz: eine verbogene Aufnahme beendet nur sich selbst, nicht die
+/// ganze App (Python: try/except in replayview.py). Die globalen Mutexe sind gift-fest
+/// (`unwrap_or_else(into_inner)`), RefCell-Ausleihen enden beim Abwickeln.
+fn guarded<R>(f: impl FnOnce() -> R) -> Option<R> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).ok()
 }

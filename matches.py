@@ -129,6 +129,10 @@ def _clamp_int(v, lo=-_MAX_INT, hi=_MAX_INT, default=0):
     return max(lo, min(hi, v))
 
 
+# Info-Felder, die die Anzeige als Ganzzahl formatiert (matchview.info_parts)
+_INFO_INT = ("day", "bet", "win", "cr", "x", "c", "tm")
+
+
 def _clean_info(raw):
     """Nur flache Werte (int, str bis 40 Zeichen, bool) - sonst None."""
     if not isinstance(raw, dict):
@@ -137,12 +141,14 @@ def _clean_info(raw):
     for key, value in raw.items():
         if not isinstance(key, str) or len(key) > 8:
             continue
+        if key in _INFO_INT and not _is_int(value):
+            continue                      # Text statt Zahl: int() in der Anzeige
         if isinstance(value, bool):
             out[key] = value
         elif _is_int(value):
             out[key] = _clamp_int(value)
         elif isinstance(value, str):
-            out[key] = value[:40]
+            out[key] = store.plain_text(value)[:40]
     return out or None
 
 
@@ -155,7 +161,7 @@ def _clean_entry(raw):
         return None
     if result not in (WIN, LOSS, DRAW) or isinstance(result, bool):
         result = None
-    return [stamp[:16], str(mode)[:24] if isinstance(mode, str) else "",
+    return [store.plain_text(stamp)[:16], store.plain_text(mode)[:24] if isinstance(mode, str) else "",
             _clamp_int(score), result, _clamp_int(dur, 0),
             _clamp_int(flags, 0, 255), _clean_info(info)]
 

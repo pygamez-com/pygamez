@@ -125,8 +125,11 @@ class CrossyRoadGame(Game):
         raw = store.load_section("crossy")
         coins = raw.get("coins", 0)
         coins = coins if isinstance(coins, int) and not isinstance(coins, bool) else 0
-        unlocked = [c for c in cw.CHAR_IDS
-                    if c == "chicken" or c in (raw.get("unlocked") or [])]
+        # nur eine Liste zählt (wie Web Array.isArray / Rust Value::Array): eine
+        # Zahl stürzte ab, ein Text schaltete per Teilstring Figuren frei
+        had = raw.get("unlocked")
+        had = had if isinstance(had, list) else []
+        unlocked = [c for c in cw.CHAR_IDS if c == "chicken" or c in had]
         selected = raw.get("selected")
         if selected not in unlocked:
             selected = "chicken"

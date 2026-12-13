@@ -193,6 +193,7 @@
       if (!this.inst) {
         this.error = t("replay.broken");
         this.mode = "list";
+        this.say(this.error);      // auch bei voller Liste sichtbar
         return;
       }
       [this.pre, this.post, this.postEnd] = PAD[rep.game] || PAD.minigolf;
@@ -247,7 +248,22 @@
     seekNow() {
       if (!this.inst || !this.scenes.length) return;
       const [frame] = this.phase();
-      this.inst.replaySeek(this.si, frame);
+      try {
+        this.inst.replaySeek(this.si, frame);
+      } catch (err) {               // erst eine spätere Szene ist defekt
+        console.error(err);
+        this.broken();
+      }
+    }
+
+    // Defekte Aufnahme mitten in der Wiedergabe: Hinweis statt Fehlerbild
+    // (wie replayview.py _broken) - zurück in die Liste.
+    broken() {
+      this.inst = null;
+      this.playing = false;
+      this.error = t("replay.broken");
+      this.mode = "list";
+      this.say(this.error);
     }
 
     elapsed() {
@@ -557,9 +573,13 @@
 
     drawPlay(ctx) {
       const [, aiming, banner] = this.phase();
+      let ok = true;
       ctx.save();
       try {
         this.inst.replayDraw(ctx, aiming, banner);
+      } catch (err) {               // verbogene Bahn/Szene im Bild
+        console.error(err);
+        ok = false;
       } finally {
         ctx.restore();
         this.app.resetTransform(ctx);
@@ -567,6 +587,11 @@
         ctx.globalCompositeOperation = "source-over";
         ctx.filter = "none";
         ctx.shadowBlur = 0;
+      }
+      if (!ok) {
+        this.broken();
+        this.drawList(ctx);
+        return;
       }
       this.drawChip(ctx);
       if (this.pending && (!this.saved || this.toastT > 0)) this.drawSaveChip(ctx);

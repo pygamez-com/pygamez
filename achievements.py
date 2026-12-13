@@ -362,7 +362,7 @@ def _load_unlocked():
     global _unlocked
     if _unlocked is None:
         raw = store.load_section(_SECTION)
-        _unlocked = {str(k): str(v) for k, v in raw.items()}
+        _unlocked = {str(k): store.plain_text(v) for k, v in raw.items()}
     return _unlocked
 
 

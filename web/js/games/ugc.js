@@ -295,7 +295,7 @@
     const k = KINDS[found];
     m = deepClone(m);
     m.id = slug(m.id || m.name || "");
-    m.name = String(m.name || m.id || "").trim().slice(0, MAX_NAME);
+    m.name = String((typeof m.name === "string" ? m.name : "") || m.id || "").trim().slice(0, MAX_NAME);
     if (typeof m.author === "string") m.author = m.author.trim().slice(0, MAX_AUTHOR);
     m = k.normalize(m) || m;
     if (!k.validate(m)) return [false, "format", null];

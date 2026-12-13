@@ -225,29 +225,36 @@ class GeometryDashGame(Game):
     # ===================================================== Fortschritt
     def _load_progress(self):
         data = store.load_section("geodash")
+
+        def section(key):
+            # nur Objekte (wie Web Object.entries / Rust Value::Object) - eine
+            # verbogene mem.json (Zahl/Text statt Objekt) darf nicht abstürzen
+            got = data.get(key)
+            return got if isinstance(got, dict) else {}
+
         self.best = {}
-        for k, v in (data.get("best") or {}).items():
+        for k, v in section("best").items():
             if isinstance(v, (list, tuple)) and len(v) >= 2:
                 try:
                     self.best[str(k)] = [max(0, min(100, int(v[0]))),
                                          max(0, min(100, int(v[1])))]
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     continue
         self.coins = {}
-        for k, v in (data.get("coins") or {}).items():
+        for k, v in section("coins").items():
             try:
                 self.coins[str(k)] = int(v) & 7
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 continue
         self.attempts = {}
-        for k, v in (data.get("attempts") or {}).items():
+        for k, v in section("attempts").items():
             try:
                 self.attempts[str(k)] = max(0, int(v))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 continue
         try:
             self.jumps = max(0, int(data.get("jumps", 0)))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             self.jumps = 0
         self._dirty = False
         self.score = self.total_stars()

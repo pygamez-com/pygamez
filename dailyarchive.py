@@ -247,6 +247,11 @@ class Picker:
         self.sel = sel if sel in self.days else self.today
         self.hover = None
         self.rect = None
+        # Erst layout() (beim ersten draw) füllt die Trefferflächen - eine
+        # Mausbewegung davor (gleiches Bild wie der Klick, der den Kalender
+        # öffnet) darf nicht abstürzen. Web und Rust starten ebenso leer.
+        self.cells = []
+        self.chips = []
 
     # ----- Layout -------------------------------------------------------
 

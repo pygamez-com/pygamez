@@ -128,12 +128,56 @@ fn blank_doc() -> Value {
     json!({"format": FORMAT, "v": VERSION, "app": "PyGameZ", "updated": now_str(), "profiles": {}})
 }
 
-/// `_num(value, default, lo)` - Zahl oder Standard, nach unten begrenzt.
+/// Groesster Zahlenwert aus einer Datei (wie `_NUM_MAX` in stats.py).
+const NUM_MAX: f64 = 1e12;
+
+/// `_num(value, default, lo)` - Zahl oder Standard, nach unten und oben begrenzt.
 fn num(v: Option<&Value>, default: f64, lo: f64) -> f64 {
     match v {
-        Some(Value::Number(n)) => n.as_f64().unwrap_or(default).max(lo),
+        Some(Value::Number(n)) => match n.as_f64() {
+            Some(x) if x.is_finite() => x.max(lo).min(NUM_MAX),
+            _ => default,
+        },
         _ => default,
     }
+}
+
+/// `_txt(value, limit)` - ohne Null-Zeichen (einzelne UTF-16-Haelften gibt es in Rust-Strings nicht).
+fn txt(s: &str, limit: usize) -> String {
+    s.chars().take(limit * 2).filter(|c| *c != '\0').take(limit).collect()
+}
+
+/// `_clean_event(item)` - Verlaufs-Eintrag aus einer Datei, `None` wenn unbrauchbar.
+fn clean_event(item: &Value) -> Option<Value> {
+    let Value::Object(o) = item else { return None };
+    if !matches!(o.get("t"), Some(Value::String(_))) || !matches!(o.get("k"), Some(Value::String(_))) {
+        return None;
+    }
+    let mut out = Map::new();
+    for (key, value) in o {
+        let limit = match key.as_str() {
+            "t" => Some(16),
+            "k" => Some(8),
+            "id" | "g" | "o" => Some(64),
+            _ => None,
+        };
+        if let Some(limit) = limit {
+            if let Value::String(v) = value {
+                out.insert(key.clone(), json!(txt(v, limit)));
+            }
+        } else if matches!(key.as_str(), "v" | "p" | "w") {
+            if let Value::Number(n) = value {
+                if let Some(x) = n.as_f64().filter(|x| x.is_finite()) {
+                    let v = match n.as_i64() {
+                        Some(i) if (i as f64).abs() <= NUM_MAX => i,
+                        _ => x.clamp(-NUM_MAX, NUM_MAX) as i64,
+                    };
+                    out.insert(key.clone(), json!(v));
+                }
+            }
+        }
+    }
+    Some(Value::Object(out))
 }
 
 fn as_f(v: Option<&Value>) -> f64 {
@@ -177,23 +221,45 @@ fn clean_game(raw: Option<&Value>) -> Value {
     for (f, d) in FIELDS {
         let value = raw.get(*f);
         let neu = match d {
-            Vorgabe::I(def) => match value {
-                Some(Value::Number(n)) => json!(n.as_i64().unwrap_or_else(|| n.as_f64().unwrap_or(0.0) as i64).max(0)),
-                Some(Value::Bool(b)) => json!(i64::from(*b)),
-                Some(Value::String(s)) => json!(s.trim().parse::<i64>().unwrap_or(*def).max(0)),
-                _ => json!(def),
-            },
-            Vorgabe::F(def) => match value {
-                Some(Value::Number(n)) => json!(n.as_f64().unwrap_or(*def).max(0.0)),
-                Some(Value::Bool(b)) => json!(if *b { 1.0 } else { 0.0 }),
-                Some(Value::String(s)) => json!(s.trim().parse::<f64>().unwrap_or(*def).max(0.0)),
-                _ => json!(def),
-            },
+            // Python: int(min(_NUM_MAX, max(0, float(value)))) - inf/nan/Unsinn -> Standard
+            Vorgabe::I(def) => {
+                let i: i64 = match value {
+                    Some(Value::Number(n)) => match n.as_i64() {
+                        Some(i) => i.clamp(0, NUM_MAX as i64),
+                        None => n.as_f64().unwrap_or(0.0).max(0.0).min(NUM_MAX) as i64,
+                    },
+                    Some(Value::Bool(b)) => i64::from(*b),
+                    Some(Value::String(s)) => match s.trim().parse::<f64>() {
+                        Ok(x) if !x.is_nan() => x.max(0.0).min(NUM_MAX) as i64,
+                        _ => *def,
+                    },
+                    _ => *def,
+                };
+                json!(i)
+            }
+            Vorgabe::F(def) => {
+                let f: f64 = match value {
+                    Some(Value::Number(n)) => n.as_f64().unwrap_or(*def).max(0.0).min(NUM_MAX),
+                    Some(Value::Bool(b)) => {
+                        if *b {
+                            1.0
+                        } else {
+                            0.0
+                        }
+                    }
+                    Some(Value::String(s)) => match s.trim().parse::<f64>() {
+                        Ok(x) if x.is_finite() => x.max(0.0).min(NUM_MAX),
+                        _ => *def,
+                    },
+                    _ => *def,
+                };
+                json!(f)
+            }
             Vorgabe::S => match value {
                 None => json!(""),
-                Some(Value::String(s)) => json!(s),
+                Some(Value::String(s)) => json!(txt(s, 32)),
                 Some(Value::Null) => json!("None"),
-                Some(other) => json!(other.to_string()),
+                Some(other) => json!(txt(&other.to_string(), 32)),
             },
         };
         m.insert((*f).into(), neu);
@@ -208,7 +274,7 @@ fn clean_profile(raw: &Value) -> Value {
     if let Some(Value::Object(games)) = raw.get("games") {
         let g = p["games"].as_object_mut().expect("games");
         for (key, entry) in games {
-            g.insert(key.clone(), clean_game(Some(entry)));
+            g.insert(txt(key, 64), clean_game(Some(entry)));
         }
     }
     if let Some(Value::Object(days)) = raw.get("days") {
@@ -221,10 +287,10 @@ fn clean_profile(raw: &Value) -> Value {
             if let Some(Value::Object(per)) = e.get("g") {
                 let g = clean["g"].as_object_mut().expect("g");
                 for (k, v) in per {
-                    g.insert(k.clone(), json!(num(Some(v), 0.0, 0.0)));
+                    g.insert(txt(k, 64), json!(num(Some(v), 0.0, 0.0)));
                 }
             }
-            dmap.insert(kurz(day, 10), clean);
+            dmap.insert(txt(day, 10), clean);
         }
     }
     if let Some(Value::Array(hours)) = raw.get("hours") {
@@ -243,26 +309,20 @@ fn clean_profile(raw: &Value) -> Value {
                     if it.len() >= 2 {
                         if let Value::String(stamp) = &it[0] {
                             let rec = it.len() > 2 && truthy(&it[2]);
-                            clean.push(json!([kurz(stamp, 16), num(Some(&it[1]), 0.0, 0.0) as i64, i64::from(rec)]));
+                            clean.push(json!([txt(stamp, 16), num(Some(&it[1]), 0.0, 0.0) as i64, i64::from(rec)]));
                         }
                     }
                 }
             }
             if !clean.is_empty() {
                 let start = clean.len().saturating_sub(MAX_SERIES);
-                s.insert(key.clone(), Value::Array(clean[start..].to_vec()));
+                s.insert(txt(key, 64), Value::Array(clean[start..].to_vec()));
             }
         }
     }
     if let Some(Value::Array(events)) = raw.get("events") {
         let ev = p["events"].as_array_mut().expect("events");
-        for item in events {
-            if let Value::Object(o) = item {
-                if matches!(o.get("t"), Some(Value::String(_))) && matches!(o.get("k"), Some(Value::String(_))) {
-                    ev.push(item.clone());
-                }
-            }
-        }
+        ev.extend(events.iter().filter_map(clean_event));
         let n = ev.len();
         if n > MAX_EVENTS {
             ev.drain(..n - MAX_EVENTS);
@@ -276,19 +336,19 @@ fn clean_profile(raw: &Value) -> Value {
             for (key, wl) in games {
                 if let Value::Object(wl) = wl {
                     slot.insert(
-                        key.clone(),
+                        txt(key, 64),
                         json!({"w": num(wl.get("w"), 0.0, 0.0) as i64, "l": num(wl.get("l"), 0.0, 0.0) as i64}),
                     );
                 }
             }
             if !slot.is_empty() {
-                d.insert(other.clone(), Value::Object(slot));
+                d.insert(txt(other, 64), Value::Object(slot));
             }
         }
     }
     if let Some(Value::Object(s)) = raw.get("streak") {
         let tag = |k: &str| match s.get(k) {
-            Some(Value::String(x)) => kurz(x, 10),
+            Some(Value::String(x)) => txt(x, 10),
             _ => String::new(),
         };
         p.insert(

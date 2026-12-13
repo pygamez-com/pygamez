@@ -90,7 +90,8 @@
     }
     if (raw.days && typeof raw.days === "object") {
       for (const day of Object.keys(raw.days)) {
-        const e = raw.days[day] || {};
+        const e = raw.days[day];
+        if (!e || typeof e !== "object") continue; // wie Python: nur Objekte
         const slot = { t: num(e.t), p: num(e.p), w: num(e.w), a: num(e.a), g: {} };
         if (e.g && typeof e.g === "object") {
           for (const k of Object.keys(e.g)) slot.g[k] = num(e.g[k]);
@@ -118,10 +119,12 @@
     }
     if (raw.duel && typeof raw.duel === "object") {
       for (const other of Object.keys(raw.duel)) {
-        const games = raw.duel[other] || {};
+        const games = raw.duel[other];
+        if (!games || typeof games !== "object") continue;
         const slot = {};
         for (const k of Object.keys(games)) {
-          slot[k] = { w: num(games[k].w), l: num(games[k].l) };
+          const wl = games[k];
+          if (wl && typeof wl === "object") slot[k] = { w: num(wl.w), l: num(wl.l) };
         }
         if (Object.keys(slot).length) p.duel[other] = slot;
       }

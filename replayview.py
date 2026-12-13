@@ -223,6 +223,7 @@ class ReplayScreen(_Screen):
         if self.inst is None:
             self.error = t("replay.broken")
             self.mode = "list"
+            self._toast(self.error)     # auch bei voller Liste sichtbar
             return
         self.pre, self.post, self.post_end = PAD.get(rep.get("game"),
                                                      PAD["minigolf"])
@@ -279,7 +280,21 @@ class ReplayScreen(_Screen):
         if self.inst is None or not self.scenes:
             return
         frame, _, _ = self._phase()
-        self.inst.replay_seek(self.si, frame)
+        try:
+            self.inst.replay_seek(self.si, frame)
+        except Exception:               # erst eine spätere Szene ist defekt
+            self._broken()
+
+    def _broken(self):
+        """Defekte Aufnahme mitten in der Wiedergabe: Hinweis statt Absturz.
+
+        Die Spiele lesen ihre Szenen ohne eigene Prüfung - eine Datei, die erst
+        in Szene 10 verbogen ist, fällt erst dort auf. Zurück in die Liste."""
+        self.inst = None
+        self.playing = False
+        self.error = t("replay.broken")
+        self.mode = "list"
+        self._toast(self.error)
 
     def _elapsed(self):
         """Abgespielte Bilder seit dem Anfang der Aufnahme."""
@@ -643,7 +658,12 @@ class ReplayScreen(_Screen):
 
     def _draw_play(self):
         _, aiming, banner = self._phase()
-        self.inst.replay_draw(aiming=aiming, banner=banner)
+        try:
+            self.inst.replay_draw(aiming=aiming, banner=banner)
+        except Exception:               # verbogene Bahn/Szene im Bild
+            self._broken()
+            self._draw_list()
+            return
         self._draw_chip()
         # Der Speichern-Hinweis bleibt, bis gespeichert wurde (danach kurz
         # noch als Bestätigung, solange die Rückmeldung sichtbar ist).

@@ -131,7 +131,9 @@
     reset() {
       this.score = 0;
       this.gameOver = false;
-      this.diff = Math.max(0, Math.min(2, parseInt(this.opts.difficulty, 10) || 0));
+      // Standard wie flappy.py fb.get("difficulty", 1): fehlt/verbogen -> 1
+      const d = parseInt(this.opts.difficulty, 10);
+      this.diff = Math.max(0, Math.min(2, Number.isNaN(d) ? 1 : d));
       this.best = this.highscore;
       this.animT = 0.0;
       this.skyCache = null;

@@ -93,10 +93,25 @@ fn write_raw(data: &Map<String, Value>) -> bool {
 /// Grobpruefung eines geladenen Replays.
 pub fn valid(rep: &Value) -> bool {
     let Some(o) = rep.as_object() else { return false };
-    matches!(o.get("scenes"), Some(Value::Array(s)) if !s.is_empty())
+    let base = matches!(o.get("scenes"), Some(Value::Array(s)) if !s.is_empty() && s.iter().all(Value::is_object))
         && o.get("id").is_some_and(|v| v.is_string())
-        && o.get("game").and_then(|v| v.as_str()).is_some_and(|g| GAMES.contains(&g))
+        && o.get("game").and_then(|v| v.as_str()).is_some_and(|g| GAMES.contains(&g));
+    if !base {
+        return false;
+    }
+    // Wie replay.py _valid: Texte der Liste muessen Texte sein, rate eine vernuenftige Zahl
+    // (sonst stuerzt die Replay-Liste bei jedem Oeffnen ab).
+    let text_ok = TEXT_KEYS.iter().all(|k| matches!(o.get(*k), None | Some(Value::Null) | Some(Value::String(_))));
+    let rate_ok = match o.get("rate") {
+        None | Some(Value::Null) => true,
+        Some(Value::Number(n)) => n.as_f64().is_some_and(|r| (0.0..1000.0).contains(&r)),
+        _ => false,
+    };
+    text_ok && rate_ok
 }
+
+/// Text-Felder eines Replays (wie `_TEXT_KEYS` in replay.py).
+const TEXT_KEYS: [&str; 5] = ["title", "sub", "date", "by", "src"];
 
 /// Alle gespeicherten Replays eines Spiels (neueste zuerst).
 pub fn load_game(game: &str) -> Vec<Value> {

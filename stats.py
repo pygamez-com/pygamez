@@ -47,6 +47,7 @@ weiter - die Statistik ist dann eben nur für die Sitzung.
 """
 
 import json
+import math
 import os
 import time
 
@@ -114,10 +115,47 @@ def _blank_doc():
             "updated": _now_str(), "profiles": {}}
 
 
+# Größter Zahlenwert aus einer Datei (gut 30 000 Jahre in Sekunden) - alles
+# darüber ist kaputt und würde z.B. int(inf) in format_time() sprengen.
+_NUM_MAX = 1e12
+
+
 def _num(value, default=0.0, lo=0.0):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return default
-    return max(lo, float(value))
+    value = float(value)
+    if not math.isfinite(value):
+        return default
+    return min(_NUM_MAX, max(lo, value))
+
+
+def _txt(value, limit):
+    """Text aus einer Datei: ohne Null-Zeichen und einzelne UTF-16-Hälften
+    (beides lässt pygame beim Zeichnen abstürzen), gekürzt."""
+    return "".join(c for c in str(value)[:limit * 2]
+                   if c != "\x00" and not "\ud800" <= c <= "\udfff")[:limit]
+
+
+# Felder eines Verlaufs-Eintrags: Text bzw. Zahl (siehe _add_event & Co.).
+_EVENT_TEXT = {"t": 16, "k": 8, "id": 64, "g": 64, "o": 64}
+_EVENT_NUM = ("v", "p", "w")
+
+
+def _clean_event(item):
+    """Ein Verlaufs-Eintrag aus einer Datei - None, wenn unbrauchbar."""
+    if not (isinstance(item, dict) and isinstance(item.get("t"), str)
+            and isinstance(item.get("k"), str)):
+        return None
+    out = {}
+    for key, value in item.items():
+        if key in _EVENT_TEXT:
+            if isinstance(value, str):
+                out[key] = _txt(value, _EVENT_TEXT[key])
+        elif key in _EVENT_NUM:
+            if not isinstance(value, bool) and isinstance(value, (int, float)) \
+                    and math.isfinite(value):
+                out[key] = int(max(-_NUM_MAX, min(_NUM_MAX, value)))
+    return out
 
 
 def _clean_game(raw):
@@ -130,12 +168,13 @@ def _clean_game(raw):
             if isinstance(default, bool):
                 value = bool(value)
             elif isinstance(default, int):
-                value = max(0, int(value))
+                value = int(min(_NUM_MAX, max(0, float(value))))
             elif isinstance(default, float):
-                value = max(0.0, float(value))
+                value = float(value)
+                value = min(_NUM_MAX, max(0.0, value)) if math.isfinite(value) else default
             else:
-                value = str(value)
-        except (TypeError, ValueError):
+                value = _txt(value, 32)
+        except (TypeError, ValueError, OverflowError):
             value = default
         entry[field] = value
     return entry
@@ -149,7 +188,7 @@ def _clean_profile(raw):
     games = raw.get("games")
     if isinstance(games, dict):
         for key, entry in games.items():
-            prof["games"][str(key)] = _clean_game(entry)
+            prof["games"][_txt(key, 64)] = _clean_game(entry)
     days = raw.get("days")
     if isinstance(days, dict):
         for day, entry in days.items():
@@ -161,8 +200,8 @@ def _clean_profile(raw):
             per_game = entry.get("g")
             if isinstance(per_game, dict):
                 for key, value in per_game.items():
-                    clean["g"][str(key)] = _num(value)
-            prof["days"][str(day)[:10]] = clean
+                    clean["g"][_txt(key, 64)] = _num(value)
+            prof["days"][_txt(day, 10)] = clean
     hours = raw.get("hours")
     if isinstance(hours, list):
         for i, value in enumerate(hours[:24]):
@@ -176,15 +215,15 @@ def _clean_profile(raw):
             for item in points:
                 if (isinstance(item, list) and len(item) >= 2
                         and isinstance(item[0], str)):
-                    clean.append([item[0][:16], int(_num(item[1])),
+                    clean.append([_txt(item[0], 16), int(_num(item[1])),
                                   1 if len(item) > 2 and item[2] else 0])
             if clean:
-                prof["series"][str(key)] = clean[-MAX_SERIES:]
+                prof["series"][_txt(key, 64)] = clean[-MAX_SERIES:]
     events = raw.get("events")
     if isinstance(events, list):
         for item in events:
-            if isinstance(item, dict) and isinstance(item.get("t"), str) \
-                    and isinstance(item.get("k"), str):
+            item = _clean_event(item)
+            if item is not None:
                 prof["events"].append(item)
         prof["events"] = prof["events"][-MAX_EVENTS:]
     duel = raw.get("duel")
@@ -195,16 +234,16 @@ def _clean_profile(raw):
             slot = {}
             for key, wl in games_.items():
                 if isinstance(wl, dict):
-                    slot[str(key)] = {"w": int(_num(wl.get("w"))),
-                                      "l": int(_num(wl.get("l")))}
+                    slot[_txt(key, 64)] = {"w": int(_num(wl.get("w"))),
+                                           "l": int(_num(wl.get("l")))}
             if slot:
-                prof["duel"][str(other)] = slot
+                prof["duel"][_txt(other, 64)] = slot
     streak = raw.get("streak")
     if isinstance(streak, dict):
         prof["streak"] = {"cur": int(_num(streak.get("cur"))),
                           "best": int(_num(streak.get("best"))),
-                          "first_day": str(streak.get("first_day") or "")[:10],
-                          "last_day": str(streak.get("last_day") or "")[:10]}
+                          "first_day": _txt(streak.get("first_day") or "", 10),
+                          "last_day": _txt(streak.get("last_day") or "", 10)}
     prof["points"] = int(_num(raw.get("points")))
     prof["level"] = max(1, int(_num(raw.get("level"), 1.0)))
     prof["longest"] = _num(raw.get("longest"))

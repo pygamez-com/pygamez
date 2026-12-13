@@ -189,7 +189,7 @@ def _int(v, lo, hi, default):
         if isinstance(v, bool):
             return default
         n = int(v)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):   # OverflowError: int(inf)
         return default
     return max(lo, min(hi, n))
 
@@ -242,7 +242,8 @@ def normalize_level(d):
     objs = []
     coins = 0
     seen = set()
-    for o in d.get("objects") or ():
+    raw = d.get("objects")
+    for o in raw if isinstance(raw, (list, tuple)) else ():
         n = normalize_object(o)
         if n is None:
             continue
