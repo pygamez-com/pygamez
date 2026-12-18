@@ -775,7 +775,8 @@
         "ultra",
         "marathon",
         "versus",
-        "déchets"
+        "déchets",
+        "annuler"
       ],
       "sections": [
         {
@@ -795,7 +796,8 @@
             "- [C] ou [Shift] met la pièce en réserve (une fois par pièce), [Z] ou [Y] tourne à gauche, [X] à droite.",
             "- 2 joueurs : le joueur 1 met en réserve avec [Q] et tourne à gauche avec [E], le joueur 2 met en réserve avec [Shift] droite et tourne à gauche avec [Ctrl] droite.",
             "- Ces touches fixes ne fonctionnent que si tu ne les as pas attribuées toi-même à une action.",
-            "En Sprint et en Ultra, [R] relance aussitôt. Après la partie : [R] = rejouer, [S] = réglages - les touches de chute directe ne relancent volontairement rien.",
+            "En Solo, [R] annule la dernière pièce posée : le terrain, les points, les lignes, la réserve et l'aperçu reviennent à l'état d'avant cette pièce, et tu la reposes simplement. On ne recule que d'une pièce à la fois et le chrono continue. La partie compte normalement ; les cristaux gagnés par la pièce annulée sont retirés. Pas d'annulation en versus.",
+            "En Sprint et en Ultra, [Backspace] relance aussitôt. Après la partie : [R] = rejouer, [S] = réglages - les touches de chute directe ne relancent volontairement rien.",
             "Dans les réglages, tu ajustes le DAS (délai avant le déplacement continu), l'ARR (vitesse ensuite, 0 ms = directement au bord) et la pièce fantôme."
           ]
         },

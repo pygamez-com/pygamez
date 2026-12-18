@@ -18,7 +18,10 @@ Spiel     (7) DAS/ARR: Wiederhol-Events des Systems werden ignoriert, Takt
           (8) Sprint/Ultra/Versus füllen keinen Highscore, Bestwerte landen in
               mem.json, Erfolge, Neustart nicht über die Hard-Drop-Tasten,
           (9) KI: räumt auf mittlerer Stärke > 100 Zeilen ohne Top Out, spielt
-              im Versus in Echtzeit, Müll wandert zum Gegner.
+              im Versus in Echtzeit, Müll wandert zum Gegner,
+          (9b) Rückgängig (Solo, R): genau ein Stein zurück, ganzer Zug samt
+              Halten/Vorschau/Wertung, Kristalle und tetris_b2b-Merker zurück,
+              Sofort-Neustart jetzt auf der Rücktaste, nicht im Versus.
 Optik    (10) Layout aller Auflösungen x 14 Sprachen (Setup, Solo-HUD, Versus,
               Ergebnis) - alles im Bild, nichts überlappt, Texte passen,
          (11) alle Zustände zeichnen fehlerfrei (auch nach Auflösungswechsel),
@@ -831,6 +834,159 @@ def audit_ai():
           "Tetris des Spielers schickt 4 Müllzeilen zur KI (mit Flug-Effekt)")
 
 
+# ---------------------------------------------------- (9b) Rückgängig
+
+def _key(g, key):
+    g.handle_event(InputEvent(InputEvent.KEYDOWN, key=key))
+
+
+def _undo_state(b):
+    """Alles, was Rückgängig zurücksetzen muss (ohne Zeitzähler)."""
+    return (list(b.rows), [list(r) for r in b.cells], b.score, b.lines, b.level,
+            b.combo, b.b2b, b.pieces, b.tetrises, b.tspins, b.hold_kind,
+            b.hold_used, b.kind, b.rot, b.x, b.y, b.active, b.dead,
+            tuple(b.queue.peek(6)), b.queue.rng.state)
+
+
+def _undo_turn(g):
+    """Ein Zug mit allem Drum und Dran: Soft Drop, Halten, Schieben, Hard Drop."""
+    b = g.boards[0]
+    for _ in range(3):
+        b.soft_step()
+    b.hold()
+    b.move(-1)
+    b.rotate(1)
+    g._hard_drop(0)
+    g.update(1 / 60)
+
+
+def audit_undo():
+    print("\nRückgängig (Solo, R)")
+    wipe_mem()
+    # 1) genau der Stand vor dem Stein, genau ein Schritt
+    g = to_play(game("solo", variant="marathon"))
+    b = g.boards[0]
+    check(b.undo_on and not b.can_undo(), "Solo: an, vor dem ersten Stein nichts zurückzunehmen")
+    start = _undo_state(b)
+    _key(g, "r")
+    check(g.undos == 0 and _undo_state(b) == start, "R ohne gesetzten Stein: nichts")
+    _undo_turn(g)
+    first = _undo_state(b)
+    v_before = b.version
+    check(b.pieces == 1 and b.hold_kind is not None and first != start,
+          "Zug gesetzt (Soft Drop, Halten, Schieben, Drehen, Hard Drop)")
+    _key(g, "r")
+    check(_undo_state(b) == start and g.undos == 1 and b.version > v_before,
+          "R: Feld, Punkte, Halten, Vorschau, Beutel wie vor dem Stein",
+          "undos=%d" % g.undos)
+    _key(g, "R")
+    check(_undo_state(b) == start and g.undos == 1, "zweites R ohne neuen Stein: nichts")
+    _undo_turn(g)
+    check(_undo_state(b) == first, "derselbe Zug ergibt exakt denselben Stand")
+    _undo_turn(g)
+    second = _undo_state(b)
+    _key(g, "r")
+    _key(g, "r")
+    check(_undo_state(b) == first and second != first and g.undos == 2,
+          "nach zwei Steinen: nur der letzte wird zurückgenommen")
+    g.update(1 / 60)
+    g.draw()
+    check(g.state == tg.PLAY, "nach Rückgängig läuft das Spiel weiter (Zeichnen ok)")
+
+    # 2) Zeilen, Level, Kristalle, tetris_b2b-Merker
+    g = to_play(game("solo", variant="marathon"))
+    events = []
+    g.ach_event = lambda eid, v=None: events.append(eid)
+    b = g.boards[0]
+    for y in range(H - 4, H):
+        b.rows[y] = 0b0111111111
+        b.cells[y] = ["G"] * 9 + [None]
+    b.lines = 9
+    put(b, "I", 1, 7, 22)
+    b.version += 1
+    b.enable_undo()
+    before = _undo_state(b)
+    g._coins_run = [0, 0]
+    g._hard_drop(0)
+    g.update(1 / 60)
+    check(b.lines == 13 and b.level == 2 and g._coins_run[0] == 8 and g._prev_four
+          and "tetris_four" in events,
+          "Tetris: 13 Zeilen, Level 2, 8 Kristalle, Erfolg",
+          "lines=%d level=%d coins=%s" % (b.lines, b.level, g._coins_run))
+    _key(g, "r")
+    check(_undo_state(b) == before and g._coins_run[0] == 0 and not g._prev_four,
+          "R: Zeilen, Level, Punkte, Feld und Kristalle zurück",
+          "coins=%s prev_four=%s" % (g._coins_run, g._prev_four))
+    g._hard_drop(0)
+    g.update(1 / 60)
+    check(g._coins_run[0] == 8 and "tetris_b2b" not in events and b.lines == 13,
+          "neu gesetzt: wieder 8 Kristalle (nicht 16), kein tetris_b2b per Trick",
+          "coins=%s events=%s" % (g._coins_run, events))
+    g._finish("topout")
+    check(any(r[0] == i18n.t("tetris.stat.undos") and r[1] == "1"
+              for r in g._result_content()[2]),
+          "Ergebnis zeigt die Zahl der Rückgängig-Schritte")
+
+    # 3) Hard Drop und R im selben Bild: nichts Fremdes zurückbuchen
+    g = to_play(game("solo", variant="marathon"))
+    b = g.boards[0]
+    g._coins_run = [7, 0]
+    g._prev_four = False
+    g._undo_extra = {"coins": 5, "prev_four": True}
+    g._hard_drop(0)
+    _key(g, "r")
+    check(b.pieces == 0 and g._coins_run[0] == 7 and g._prev_four is False,
+          "Hard Drop + R im selben Bild: Stein zurück, Kristalle/Merker unberührt")
+    g.update(1 / 60)
+    check(not b.events and b.pieces == 0, "verworfene Ereignisse lösen nichts mehr aus")
+
+    # 4) Sprint/Ultra: R = Rückgängig, Rücktaste = Neustart; Countdown
+    for variant in ("sprint", "ultra"):
+        g = to_play(game("solo", variant=variant))
+        g.elapsed = 5.0
+        g._hard_drop(0)
+        g.update(1 / 60)
+        _key(g, "r")
+        check(g.state == tg.PLAY and g.boards[0].pieces == 0 and g.elapsed >= 5.0,
+              "%s: R startet nicht neu, nimmt zurück, Uhr läuft weiter" % variant)
+        _key(g, "BackSpace")
+        check(g.state == tg.COUNT and g.undos == 0, "%s: Rücktaste = Sofort-Neustart" % variant)
+        _key(g, "r")
+        check(g.state == tg.COUNT and g.undos == 0, "%s: R im Countdown: nichts" % variant)
+    g = to_play(game("solo", variant="marathon"))
+    g.boards[0].score = 500
+    _key(g, "BackSpace")
+    check(g.state == tg.PLAY and g.boards[0].score == 500,
+          "Marathon: Rücktaste startet nicht neu")
+
+    # 5) Versus: kein Rückgängig
+    for mode in ("versus_ai", "multi"):
+        gv = to_play(game(mode))
+        gv._hard_drop(0)
+        gv.update(1 / 60)
+        _key(gv, "r")
+        check(not gv.boards[0].undo_on and gv.boards[0].pieces == 1 and gv.undos == 0,
+              "%s: R nimmt nichts zurück" % mode)
+
+    # 6) nach dem Spielende nicht mehr
+    g = to_play(game("solo", variant="marathon"))
+    g._hard_drop(0)
+    g.update(1 / 60)
+    g.boards[0]._die("topout")
+    g.update(1 / 60)
+    _key(g, "r")
+    check(g.state == tg.FINISH and g.boards[0].dead and g.undos == 0
+          and not g.boards[0].can_undo(), "Top Out: kein Rückgängig mehr")
+    # 7) R auf eine Aktion gelegt: dann ist R die Aktion, nicht Rückgängig
+    g = to_play(game("solo", variant="marathon"))
+    g.controls = {"p1": dict(g.controls.get("p1", {}), action="r")}
+    g._hard_drop(0)
+    g.update(1 / 60)
+    _key(g, "r")
+    check(g.undos == 0 and g.boards[0].pieces == 2,
+          "R als Aktion belegt: Hard Drop statt Rückgängig")
+
+
 # ---------------------------------------------------------- (10) Layout
 
 def _inside(r, w, h):
@@ -898,6 +1054,8 @@ def audit_layout():
                     texts = [(g._small, t) for t in (i18n.t("tetris.subtitle." + mode),)]
                     texts += [(g._tiny, i18n.t("tetris.setup_hint")),
                               (g._tiny, i18n.t("tetris.keys_solo")),
+                              (g._tiny, i18n.t("tetris.keys_solo") + " · "
+                               + i18n.t("tetris.keys_undo")),
                               (g._tiny, i18n.t("tetris.keys_p1")),
                               (g._tiny, i18n.t("tetris.keys_p2"))]
                     for fnt, text in texts:
@@ -951,6 +1109,7 @@ def audit_layout():
                         else:
                             gg.boards[0].lines = 40
                             gg.elapsed = 61.0
+                            gg.undos = 12      # mit Rückgängig-Zeile (größtes Panel)
                         gg.update(1 / 60)
                         lay = gg._results_layout()
                         p = lay["panel"]
@@ -1067,27 +1226,37 @@ def audit_web():
         return
     # Zufällige Eingaben vor jedem Stein, danach setzt die KI ihn ab ("ai") -
     # so überlebt die Partie lange und durchläuft Kicks, Hold, Soft Drop,
-    # Lock Delay, Müll und Wertung.
-    rng = random.Random(9)
-    script = []
+    # Lock Delay, Müll und Wertung. Zweiter Lauf: dieselbe Art Partie mit
+    # Rückgängig (Solo) nach etwa jedem siebten Stein - auch nach Müll.
     extras = ["left", "right", "cw", "ccw", "hold", "soft", "tick", "tick", "garbage"]
-    while len(script) < 1500:
-        for _ in range(rng.randint(0, 4)):
-            a = rng.choice(extras)
-            if a == "tick":
-                script.append(["tick", round(rng.uniform(0.01, 0.6), 3)])
-            elif a == "garbage":
-                if rng.random() < 0.35:
-                    script.append(["garbage", rng.randint(1, 4)])
-            else:
-                script.append([a])
-        script.append(["ai"])
-    ai_script = 250
-    seed = 123456789
 
-    def run_py():
+    def make_script(rng_seed, undo_p, garbage_p):
+        rng = random.Random(rng_seed)
+        urng = random.Random(rng_seed + 1)
+        script = []
+        while len(script) < 1500:
+            for _ in range(rng.randint(0, 4)):
+                a = rng.choice(extras)
+                if a == "tick":
+                    script.append(["tick", round(rng.uniform(0.01, 0.6), 3)])
+                elif a == "garbage":
+                    if rng.random() < garbage_p:
+                        script.append(["garbage", rng.randint(1, 4)])
+                else:
+                    script.append([a])
+            script.append(["ai"])
+            if undo_p and urng.random() < undo_p:
+                script.append(["undo"])
+        return script
+
+    ai_script = 250
+
+    def run_py(seed, script, undo):
         b = core.Board(seed)
+        if undo:
+            b.enable_undo()
         trace = []
+        undone = 0
         for step in script:
             if b.dead:
                 break
@@ -1098,13 +1267,15 @@ def audit_web():
                 b.receive(step[1])
             elif name == "soft":
                 b.soft_step()
+            elif name == "undo":
+                undone += 1 if b.undo() else 0
             elif name == "ai":
                 for act in ai.plan(b, 2, None):
                     ai.apply(b, act)
             else:
                 ai.apply(b, name)
             trace.append([b.score, b.lines, b.kind or "-", b.rot, b.x, b.y,
-                          b.pending_lines(), int(b.dead)])
+                          b.pending_lines(), int(b.dead), b.pieces, b.hold_kind or "-"])
         b2 = core.Board(seed + 1)
         rng2 = __import__("seedrand").Rand(5)
         for _ in range(ai_script):
@@ -1115,30 +1286,39 @@ def audit_web():
             if rng2.random() < 0.2:
                 b2.receive(rng2.randint(1, 3))
                 b2.tick(0.6)
-        return dict(trace=trace, rows=b.rows, score=b.score, lines=b.lines,
-                    ai_rows=b2.rows, ai_lines=b2.lines, ai_score=b2.score,
-                    ai_pieces=b2.pieces)
+        return undone, dict(trace=trace, rows=b.rows, score=b.score, lines=b.lines,
+                            ai_rows=b2.rows, ai_lines=b2.lines, ai_score=b2.score,
+                            ai_pieces=b2.pieces)
 
-    py = run_py()
-    inp = json.dumps(dict(seed=seed, script=script, ai_script=ai_script))
-    try:
-        out = subprocess.run([node, tool], input=inp, capture_output=True, text=True,
-                             timeout=120, encoding="utf-8")
-        js = json.loads(out.stdout)
-    except Exception as exc:     # noqa: BLE001
-        check(False, "Node-Nachspiel läuft", str(exc))
-        return
-    same = [k for k in py if py[k] != js.get(k)]
-    first = next((i for i, (a, b) in enumerate(zip(py["trace"], js["trace"])) if a != b),
-                 None)
-    check(len(py["trace"]) > 1200 and py["trace"] == js["trace"],
-          "%d Eingaben (%d Zeilen): gleicher Verlauf (Punkte, Zeilen, Stein, Lage, Müll)"
-          % (len(py["trace"]), py["lines"]),
-          "erste Abweichung bei %s: py=%s js=%s" % (
-              first, first is not None and py["trace"][first],
-              first is not None and js["trace"][first]))
-    check(not same, "gleiches Endfeld, gleiche KI-Partie (%d Steine, %d Zeilen)"
-          % (py["ai_pieces"], py["ai_lines"]), "abweichend: %s" % same)
+    runs = ((123456789, make_script(9, 0.0, 0.35), False, 1200, ""),
+            (987654321, make_script(17, 0.15, 0.35), True, 1200,
+             "mit Rückgängig, "))
+    for seed, script, undo, min_len, label in runs:
+        undone, py = run_py(seed, script, undo)
+        if undo:
+            check(undone > 30, "Eingabefolge nimmt %d Steine zurück" % undone)
+        inp = json.dumps(dict(seed=seed, script=script, ai_script=ai_script, undo=undo))
+        try:
+            out = subprocess.run([node, tool], input=inp, capture_output=True, text=True,
+                                 timeout=120, encoding="utf-8")
+            js = json.loads(out.stdout)
+        except Exception as exc:     # noqa: BLE001
+            check(False, "Node-Nachspiel läuft", str(exc))
+            return
+        same = [k for k in py if py[k] != js.get(k)]
+        first = next((i for i, (a, b) in enumerate(zip(py["trace"], js["trace"])) if a != b),
+                     None)
+        check(len(py["trace"]) > min_len and py["trace"] == js["trace"],
+              "%s%d Eingaben (%d Zeilen): gleicher Verlauf (Punkte, Zeilen, Stein, Lage, Müll)"
+              % (label, len(py["trace"]), py["lines"]),
+              "erste Abweichung bei %s: py=%s js=%s (Länge %d)" % (
+                  first, first is not None and py["trace"][first],
+                  first is not None and js["trace"][first], len(py["trace"])))
+        if not undo:
+            check(not same, "gleiches Endfeld, gleiche KI-Partie (%d Steine, %d Zeilen)"
+                  % (py["ai_pieces"], py["ai_lines"]), "abweichend: %s" % same)
+        else:
+            check(not same, "mit Rückgängig: gleiches Endfeld", "abweichend: %s" % same)
 
 
 if __name__ == "__main__":
@@ -1152,6 +1332,7 @@ if __name__ == "__main__":
     audit_das()
     audit_modes()
     audit_ai()
+    audit_undo()
     audit_layout()
     audit_draw()
     audit_perf()

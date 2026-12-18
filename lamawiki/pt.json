@@ -775,7 +775,8 @@
         "ultra",
         "maratona",
         "versus",
-        "lixo"
+        "lixo",
+        "desfazer"
       ],
       "sections": [
         {
@@ -795,7 +796,8 @@
             "- [C] ou [Shift] põe a peça na reserva (uma vez por peça), [Z] ou [Y] roda para a esquerda, [X] para a direita.",
             "- 2 jogadores: o jogador 1 guarda com [Q] e roda para a esquerda com [E]; o jogador 2 guarda com o [Shift] direito e roda para a esquerda com o [Ctrl] direito.",
             "- Estas teclas fixas só funcionam se não as tiveres atribuído tu próprio a uma ação.",
-            "No Sprint e no Ultra, [R] recomeça logo. No fim: [R] = outra vez, [S] = definições; as teclas de queda rápida de propósito não recomeçam nada.",
+            "No Solo, [R] desfaz a última peça colocada: o campo, os pontos, as linhas, a reserva e a pré-visualização voltam ao estado anterior a essa peça, e basta colocá-la de novo. Só se recua uma peça de cada vez e o relógio continua a contar. A partida conta normalmente; os cristais da peça desfeita são descontados. No versus não há desfazer.",
+            "No Sprint e no Ultra, [Backspace] recomeça logo. No fim: [R] = outra vez, [S] = definições; as teclas de queda rápida de propósito não recomeçam nada.",
             "Nas definições ajustas o DAS (atraso até ao movimento contínuo), o ARR (velocidade a seguir, 0 ms = direto à parede) e a peça fantasma."
           ]
         },

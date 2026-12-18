@@ -223,7 +223,13 @@ Einzelspieler.
   (feuert Laser), **P/Esc** = Pause.
 
 **Tetris**
-- **NEU - Replay der Partie**: Jede Runde wird mitgeschnitten - nach dem
+- **NEU - Letzten Stein rückgängig** (Solo): Verklickt? **R** nimmt den
+  zuletzt gesetzten Stein zurück - er erscheint wieder oben und kann neu gesetzt
+  werden. Genau ein Schritt: Feld, Punkte, Zeilen, Level, Combo, Back-to-Back,
+  Halten und Vorschau springen zurück, die Uhr läuft weiter. Kristalle des Steins
+  werden wieder abgezogen; das Ergebnis zeigt, wie oft Rückgängig benutzt wurde.
+  Nicht im Versus. Auf pygamez.com am Handy per Knopf **↶**.
+- **Replay der Partie**: Jede Runde wird mitgeschnitten - nach dem
   Ergebnis zeigt **P** die Wiederholung mit Feld, Vorschau, Hold, Müllbalken und
   Statistik (im Versus beide Felder), **S** legt sie ins Archiv, **E** teilt sie
   als `.lamapgzreplay`-Datei.
@@ -247,7 +253,8 @@ Einzelspieler.
   Hoch = rechts drehen, Runter = Soft Drop, Aktion = Hard Drop; **C**/Shift =
   Halten, **Z**/**Y** = links drehen, **X** = rechts drehen. Zu zweit hält P1 mit
   **Q** und dreht links mit **E**, P2 mit **Shift rechts** / **Strg rechts**.
-  Nach dem Spielende: **R** = nochmal, **S** = Setup.
+  Solo: **R** = letzten Stein rückgängig, **Rücktaste** = Sofort-Neustart
+  (Sprint/Ultra). Nach dem Spielende: **R** = nochmal, **S** = Setup.
 
 **Invaders** – zwei Modi (im Vorspiel wählbar):
 - **Klassik**: klassischer Alien-Block; danach im Setup-Screen wählbar:
@@ -1275,11 +1282,11 @@ Zusatzpakete) und auf einen modernen Launcher-Look getrimmt:
 - **„Zurück zum Menü"** beendet das Spiel und speichert den Highscore - ebenso
   der Wechsel in ein anderes Spiel über die Sidebar.
 - **Feste Zusatztasten**: Einige Spiele haben neben den fünf belegbaren Aktionen
-  eigene Tasten (z. B. Halten **C** und Links-Drehen **Z** in Tetris, Rückgängig
-  **U** in 2048, Schach und Sudoku). Sie greifen nur, wenn die Taste in den
-  Optionen keiner Aktion zugeordnet ist, und stehen im Setup-Hinweis sowie im
-  Wiki. Gehaltene Tasten werden sauber erkannt und bei Pause oder Alt-Tab
-  losgelassen - nichts „klemmt".
+  eigene Tasten (z. B. Halten **C**, Links-Drehen **Z** und Rückgängig **R** in
+  Tetris, Rückgängig **U** in 2048, Schach und Sudoku). Sie greifen nur, wenn
+  die Taste in den Optionen keiner Aktion zugeordnet ist, und stehen im
+  Setup-Hinweis sowie im Wiki. Gehaltene Tasten werden sauber erkannt und bei
+  Pause oder Alt-Tab losgelassen - nichts „klemmt".
 - **„Beenden"** schließt Pygame und Tkinter sauber.
 
 ### Optionen, Steuerung & Sound
@@ -1768,7 +1775,13 @@ pre-game screen (*Single-player / Multiplayer*); Tetris additionally offers
   (fires laser), **P/Esc** = pause.
 
 **Tetris**
-- **NEW - Replay of the game**: every round is recorded - after the results
+- **NEW - Undo the last piece** (Solo): misclicked? **R** takes back the
+  piece you placed last - it appears at the top again and can be placed anew.
+  Exactly one step: field, score, lines, level, combo, back-to-back, hold and
+  preview jump back, the clock keeps running. The piece's crystals are taken
+  away again; the results show how often undo was used. Not in versus. On
+  pygamez.com on mobile via the **↶** button.
+- **Replay of the game**: every round is recorded - after the results
   screen **P** shows the replay with field, preview, hold, garbage bar and stats
   (both fields in versus), **S** puts it into the archive, **E** shares it as a
   `.lamapgzreplay` file.
@@ -1792,7 +1805,8 @@ pre-game screen (*Single-player / Multiplayer*); Tetris additionally offers
   Up = rotate right, Down = soft drop, Action = hard drop; **C**/Shift = hold,
   **Z**/**Y** = rotate left, **X** = rotate right. In 2-player mode P1 holds with
   **Q** and rotates left with **E**, P2 with **Right Shift** / **Right Ctrl**.
-  After the game: **R** = play again, **S** = setup.
+  Solo: **R** = undo the last piece, **Backspace** = quick restart
+  (Sprint/Ultra). After the game: **R** = play again, **S** = setup.
 
 **Invaders** – two modes (selectable in the pre-game screen):
 - **Classic**: classic alien block; then selectable in the setup screen:
@@ -2785,10 +2799,11 @@ packages) and styled like a modern game launcher:
 - **"Back to menu"** ends the game and saves the high score - and so does
   switching to another game from the sidebar.
 - **Fixed extra keys**: besides the five bindable actions, some games have keys
-  of their own (e.g. hold **C** and rotate left **Z** in Tetris, undo **U** in
-  2048, Chess and Sudoku). They only work if that key isn't bound to an action in
-  the options, and they are listed in the setup hint and the wiki. Held keys are
-  detected cleanly and released on pause or Alt-Tab - nothing gets "stuck".
+  of their own (e.g. hold **C**, rotate left **Z** and undo **R** in Tetris, undo
+  **U** in 2048, Chess and Sudoku). They only work if that key isn't bound to an
+  action in the options, and they are listed in the setup hint and the wiki.
+  Held keys are detected cleanly and released on pause or Alt-Tab - nothing gets
+  "stuck".
 - **"Quit"** closes Pygame and Tkinter cleanly.
 
 ### Options, controls & sound

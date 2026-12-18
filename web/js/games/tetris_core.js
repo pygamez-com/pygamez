@@ -185,6 +185,11 @@
     }
   }
 
+  // Einfache Felder, die ein Rückgängig-Schnappschuss mitnimmt (wie _SNAP_PLAIN).
+  const SNAP_PLAIN = ["holdKind", "holdUsed", "level", "lines", "score", "pieces", "combo", "b2b",
+    "tetrises", "tspins", "attackSent", "garbageReceived", "dead", "deadReason", "active", "kind",
+    "rot", "x", "y", "lastRot", "lastKick", "lockTimer", "lockResets", "fallAcc", "lowest"];
+
   class Board {
     constructor(seed, level = 1, fixedLevel = false, garbageSeed = null) {
       this.rows = new Array(ROWS).fill(0);
@@ -214,6 +219,11 @@
       this.active = false;
       this.kind = null;
       this.rot = this.x = this.y = 0;
+      // Rückgängig (nur Solo, siehe enableUndo): Stand zu Beginn des
+      // laufenden Zugs und Stand vor dem zuletzt eingerasteten Stein.
+      this.undoOn = false;
+      this.turnSnap = null;
+      this.undoSnap = null;
       this.spawn();
     }
 
@@ -387,6 +397,7 @@
     }
 
     lock(drop = 0) {
+      if (this.undoOn) this.undoSnap = this.turnSnap;
       const kind = this.kind;
       const spin = this.spinType();
       const cells = this.cellsOf();
@@ -477,8 +488,54 @@
       this.events.push(["lock", info]);
       if (levelUp) this.events.push(["level", this.level]);
       if (!lines) this.raiseGarbage();
-      if (!this.dead) this.spawn();
+      if (!this.dead) {
+        this.spawn();
+        if (this.undoOn && this.active) this.turnSnap = this.snapshot();
+      }
       return info;
+    }
+
+    // ----- Rückgängig (Solo) ---------------------------------------------------
+    // Ein "Zug" beginnt, wenn nach dem Einrasten der nächste Stein erscheint.
+    // Sein Anfangsstand wird festgehalten; rastet der Stein ein, wird dieser
+    // Stand zum Rückgängig-Punkt. Halten gehört zum Zug (hold() spawnt ohne
+    // neuen Schnappschuss). Genau EIN Schritt - wie tetris_core.py.
+    enableUndo() {
+      this.undoOn = true;
+      this.undoSnap = null;
+      this.turnSnap = this.active ? this.snapshot() : null;
+    }
+    snapshot() {
+      const snap = {};
+      for (const k of SNAP_PLAIN) snap[k] = this[k];
+      snap.rows = this.rows.slice();
+      snap.cells = this.cells.map((r) => r.slice());
+      snap.pending = this.pending.map((p) => p.slice());
+      snap.qItems = this.queue.items.slice();
+      snap.qState = this.queue.rng.state;
+      snap.gState = this.grng.state;
+      return snap;
+    }
+    canUndo() {
+      return this.undoOn && this.undoSnap !== null && !this.dead;
+    }
+    undo() {
+      if (!this.canUndo()) return false;
+      const snap = this.undoSnap;
+      for (const k of SNAP_PLAIN) this[k] = snap[k];
+      this.rows = snap.rows.slice();
+      this.cells = snap.cells.map((r) => r.slice());
+      this.pending = snap.pending.map((p) => p.slice());
+      this.queue.items = snap.qItems.slice();
+      this.queue.rng.state = snap.qState;
+      this.grng.state = snap.gState;
+      // Version und Steinnummer laufen weiter (Zeichen-Cache, Replay, KI).
+      this.version++;
+      this.pieceId++;
+      this.events = [];
+      this.turnSnap = snap;
+      this.undoSnap = null;
+      return true;
     }
 
     // ----- Müll --------------------------------------------------------------

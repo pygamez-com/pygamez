@@ -776,7 +776,8 @@
         "ultra",
         "marathon",
         "versus",
-        "garbage"
+        "garbage",
+        "undo"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] or [Shift] puts the piece into hold (once per piece), [Z] or [Y] rotates left, [X] rotates right.",
             "- 2 Players: player 1 holds with [Q] and rotates left with [E], player 2 holds with right [Shift] and rotates left with right [Ctrl].",
             "- These fixed keys only work if you haven't assigned them to an action yourself.",
-            "In Sprint and Ultra, [R] restarts instantly. After a game: [R] = play again, [S] = setup - the hard drop keys deliberately don't restart anything.",
+            "In Solo, [R] undoes the piece you placed last: the field, score, lines, hold and preview jump back to how they were before that piece, and you simply place it again. It only goes back one piece at a time, and the clock keeps running. The round still counts as normal; crystals earned by the undone piece are taken back. There is no undo in versus.",
+            "In Sprint and Ultra, [Backspace] restarts instantly. After a game: [R] = play again, [S] = setup - the hard drop keys deliberately don't restart anything.",
             "In the setup you adjust DAS (delay before auto-shift), ARR (speed after that, 0 ms = straight to the wall) and the ghost piece."
           ]
         },

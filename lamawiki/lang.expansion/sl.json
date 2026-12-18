@@ -776,7 +776,8 @@
         "ultra",
         "maraton",
         "versus",
-        "smeti"
+        "smeti",
+        "razveljavi"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] ali [Shift] da kocko v shrambo (enkrat na kocko), [Z] ali [Y] zasuka levo, [X] desno.",
             "- 2 igralca: igralec 1 shranjuje s [Q] in suče levo z [E], igralec 2 shranjuje z desnim [Shift] in suče levo z desnim [Ctrl].",
             "- Te stalne tipke delujejo le, če jih nisi sam dodelil nobenemu dejanju.",
-            "V Šprintu in Ultri [R] takoj začne znova. Po igri: [R] = znova, [S] = nastavitve - tipke za trdi spust namenoma ničesar ne zaženejo znova.",
+            "V načinu Solo [R] razveljavi nazadnje postavljeno kocko: polje, točke, vrstice, shramba in predogled se vrnejo v stanje pred to kocko, ti pa jo preprosto postaviš znova. Vedno gre nazaj le za eno kocko, ura pa teče naprej. Igra šteje povsem normalno; kristali za razveljavljeno kocko se odštejejo. V načinu versus razveljavitve ni.",
+            "V Šprintu in Ultri [Backspace] takoj začne znova. Po igri: [R] = znova, [S] = nastavitve - tipke za trdi spust namenoma ničesar ne zaženejo znova.",
             "V nastavitvah nastaviš DAS (zamik pred neprekinjenim premikom), ARR (hitrost nato, 0 ms = takoj do roba) in senco kocke."
           ]
         },

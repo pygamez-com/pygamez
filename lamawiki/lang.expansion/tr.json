@@ -775,7 +775,8 @@
         "ultra",
         "maraton",
         "versus",
-        "çöp"
+        "çöp",
+        "geri al"
       ],
       "sections": [
         {
@@ -795,7 +796,8 @@
             "- [C] veya [Shift] parçayı saklama alanına koyar (parça başına bir kez), [Z] veya [Y] sola, [X] sağa çevirir.",
             "- 2 Oyuncu: 1. oyuncu [Q] ile saklar ve [E] ile sola çevirir, 2. oyuncu sağ [Shift] ile saklar ve sağ [Ctrl] ile sola çevirir.",
             "- Bu sabit tuşlar yalnızca onları kendin bir eyleme atamadıysan çalışır.",
-            "Sprint ve Ultra'da [R] anında yeniden başlatır. Oyun bitince: [R] = tekrar, [S] = ayarlar - sert düşüş tuşları bilerek hiçbir şeyi yeniden başlatmaz.",
+            "Tek Kişilik modda [R] son yerleştirdiğin parçayı geri alır: alan, puan, satırlar, saklama alanı ve önizleme o parçadan önceki hâline döner, sen de parçayı yeniden yerleştirirsin. Her seferinde yalnızca bir parça geri gidilir, süre işlemeye devam eder. Tur yine normal sayılır; geri alınan parçanın kristalleri düşülür. Versus'ta geri alma yoktur.",
+            "Sprint ve Ultra'da [Backspace] anında yeniden başlatır. Oyun bitince: [R] = tekrar, [S] = ayarlar - sert düşüş tuşları bilerek hiçbir şeyi yeniden başlatmaz.",
             "Ayarlarda DAS'ı (sürekli harekete kadar gecikme), ARR'yi (sonrasındaki hız, 0 ms = doğrudan kenara) ve hayalet parçayı ayarlarsın."
           ]
         },

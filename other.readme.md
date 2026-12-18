@@ -226,6 +226,12 @@ propose en plus un **duel contre l'IA**. La version web est uniquement en solo.
   **Espace** lance la balle (tire le laser), **P/Échap** = pause.
 
 **Tetris**
+- **NOUVEAU - Annuler la dernière pièce** (Solo) : mauvais clic ? **R** reprend
+  la dernière pièce posée - elle réapparaît en haut et peut être reposée. Un
+  seul pas : terrain, points, lignes, niveau, combo, back-to-back, réserve et
+  aperçu reviennent en arrière, le chrono continue. Les cristaux de la pièce
+  sont retirés ; le résultat indique combien de fois tu as annulé. Pas en
+  versus. Sur pygamez.com sur mobile avec le bouton **↶**.
 - **Règles Guideline modernes** : terrain de 10x20, pièces tirées d'un **sac de
   7**, **système de rotation SRS** avec de vrais wall kicks (y compris pour la
   pièce I), rotation dans les deux sens, **réserve** (une fois par pièce),
@@ -245,12 +251,13 @@ propose en plus un **duel contre l'IA**. La version web est uniquement en solo.
   annoncés dans une barre d'alerte et **compensés** par tes propres attaques ;
   les deux terrains reçoivent la même suite de pièces. L'**IA** existe en 3
   niveaux et la vitesse augmente toutes les 40 secondes.
-- **Commandes** : Gauche/Droite avec **DAS/ARR** personnalisés (réglables dans le
-  setup), Haut = rotation à droite, Bas = soft drop, Action = hard drop ;
+- **Commandes** : Gauche/Droite avec **DAS/ARR** personnalisés (réglables dans
+  le setup), Haut = rotation à droite, Bas = soft drop, Action = hard drop ;
   **C**/Maj = réserve, **Z**/**Y** = rotation à gauche, **X** = rotation à
   droite. À deux, J1 met en réserve avec **Q** et tourne à gauche avec **E**, J2
-  avec **Maj droite** / **Ctrl droite**. Après la partie : **R** = rejouer,
-  **S** = setup.
+  avec **Maj droite** / **Ctrl droite**. En Solo : **R** = annuler la dernière
+  pièce, **Backspace** = redémarrage rapide (Sprint/Ultra). Après la partie :
+  **R** = rejouer, **S** = setup.
 
 **Invaders** – deux modes (sur l'écran de préparation) :
 - **Classique** : le bloc d'aliens classique ; ensuite dans le setup :
@@ -1683,6 +1690,12 @@ además **Versus contra la IA**. La versión web es solo para un jugador.
   (dispara láser), **P/Esc** = pausa.
 
 **Tetris**
+- **NUEVO - Deshacer la última pieza** (Solo): ¿clic equivocado? **R** retira la
+  última pieza colocada - vuelve a aparecer arriba y se puede colocar de nuevo.
+  Un solo paso: tablero, puntos, líneas, nivel, combo, back-to-back, reserva y
+  vista previa vuelven atrás, el reloj sigue. Los cristales de la pieza se
+  descuentan; el resultado muestra cuántas veces deshiciste. No en versus. En
+  pygamez.com en el móvil con el botón **↶**.
 - **Reglas Guideline modernas**: campo de 10x20, piezas de una **bolsa de 7**,
   **sistema de giro SRS** con wall kicks reales (también para la pieza I), giro
   en ambos sentidos, **reserva** (una vez por pieza), **vista previa de 5
@@ -1704,8 +1717,9 @@ además **Versus contra la IA**. La versión web es solo para un jugador.
   configuración), Arriba = girar a la derecha, Abajo = soft drop, Acción = hard
   drop; **C**/Mayús = reserva, **Z**/**Y** = girar a la izquierda, **X** = girar
   a la derecha. A dos jugadores, J1 reserva con **Q** y gira a la izquierda con
-  **E**, J2 con **Mayús derecha** / **Ctrl derecho**. Tras la partida: **R** =
-  otra vez, **S** = configuración.
+  **E**, J2 con **Mayús derecha** / **Ctrl derecho**. En Solo: **R** = deshacer
+  la última pieza, **Backspace** = reinicio rápido (Sprint/Ultra). Tras la
+  partida: **R** = otra vez, **S** = configuración.
 
 **Invaders** – dos modos (en la pantalla previa):
 - **Clásico**: bloque de aliens clásico; luego en el setup: **movimiento** (solo
@@ -3105,6 +3119,12 @@ oferece ainda **Versus contra a IA**. A versão web é apenas para um jogador.
   (dispara laser), **P/Esc** = pausa.
 
 **Tetris**
+- **NOVO - Desfazer a última peça** (Solo): clique errado? **R** retira a última
+  peça colocada - volta a aparecer em cima e pode ser colocada de novo. Um só
+  passo: campo, pontos, linhas, nível, combo, back-to-back, reserva e
+  pré-visualização voltam atrás, o relógio continua. Os cristais da peça são
+  descontados; o resultado mostra quantas vezes desfizeste. Não no versus. Em
+  pygamez.com no telemóvel com o botão **↶**.
 - **Regras Guideline modernas**: campo de 10x20, peças de um **saco de 7**,
   **sistema de rotação SRS** com wall kicks verdadeiros (também para a peça I),
   rotação nos dois sentidos, **reserva** (uma vez por peça), **pré-visualização
@@ -3123,11 +3143,12 @@ oferece ainda **Versus contra a IA**. A versão web é apenas para um jogador.
   mesma sequência de peças. A **IA** tem 3 níveis e a velocidade sobe a cada 40
   segundos.
 - **Controlos**: Esq/Dir com **DAS/ARR** próprios (ajustáveis nas definições),
-  Cima = rodar para a direita, Baixo = soft drop, Ação = hard drop; **C**/Shift =
-  reserva, **Z**/**Y** = rodar para a esquerda, **X** = rodar para a direita. A
-  dois, o J1 guarda com **Q** e roda para a esquerda com **E**, o J2 com **Shift
-  direito** / **Ctrl direito**. Depois do jogo: **R** = de novo, **S** =
-  definições.
+  Cima = rodar para a direita, Baixo = soft drop, Ação = hard drop; **C**/Shift
+  = reserva, **Z**/**Y** = rodar para a esquerda, **X** = rodar para a direita.
+  A dois, o J1 guarda com **Q** e roda para a esquerda com **E**, o J2 com
+  **Shift direito** / **Ctrl direito**. No Solo: **R** = desfazer a última peça,
+  **Backspace** = reinício rápido (Sprint/Ultra). Depois do jogo: **R** = de
+  novo, **S** = definições.
 
 **Invaders** – dois modos (no ecrã de preparação):
 - **Clássico**: o clássico bloco de aliens; depois no setup: **movimento** (só
@@ -4520,6 +4541,12 @@ jednoosobowa.
   wypuszcza piłkę (wystrzeliwuje laser), **P/Esc** = pauza.
 
 **Tetris**
+- **NOWOŚĆ — Cofnij ostatni klocek** (Solo): źle kliknięte? **R** cofa ostatnio
+  postawiony klocek - pojawia się znowu u góry i można go postawić od nowa.
+  Dokładnie jeden krok: pole, punkty, linie, poziom, combo, back-to-back,
+  schowek i podgląd wracają, zegar biegnie dalej. Kryształy z tego klocka są
+  odejmowane; wynik pokazuje, ile razy cofano. Nie w trybie versus. Na
+  pygamez.com na telefonie przyciskiem **↶**.
 - **Nowoczesne zasady Guideline**: pole 10x20, klocki z **worka 7**, **system
   obrotu SRS** z prawdziwymi wall kickami (także dla klocka I), obrót w obie
   strony, **schowek** (raz na klocek), **podgląd 5 klocków**, cień klocka i
@@ -4540,7 +4567,8 @@ jednoosobowa.
   Góra = obrót w prawo, Dół = soft drop, Akcja = hard drop; **C**/Shift =
   schowek, **Z**/**Y** = obrót w lewo, **X** = obrót w prawo. We dwoje gracz 1
   odkłada klocek **Q** i obraca w lewo **E**, gracz 2 **prawym Shiftem** /
-  **prawym Ctrl**. Po grze: **R** = jeszcze raz, **S** = konfiguracja.
+  **prawym Ctrl**. Solo: **R** = cofnij ostatni klocek, **Backspace** = szybki
+  restart (Sprint/Ultra). Po grze: **R** = jeszcze raz, **S** = konfiguracja.
 
 **Asteroids**
 - **Fizyka bezwładności**: góra = ciąg w kierunku patrzenia, lewo/prawo = obrót,
@@ -5998,6 +6026,12 @@ karşı Versus** sunar. Web sürümü yalnızca tek oyunculudur.
   (lazer ateşler), **P/Esc** = duraklat.
 
 **Tetris**
+- **YENİ - Son parçayı geri al** (Solo): yanlış mı tıkladın? **R** son
+  yerleştirilen parçayı geri alır - parça yeniden yukarıda belirir ve tekrar
+  yerleştirilebilir. Tam bir adım: alan, puan, satırlar, seviye, kombo,
+  back-to-back, saklama ve önizleme geri döner, süre işlemeye devam eder.
+  Parçanın kristalleri geri düşülür; sonuç ekranı kaç kez geri alındığını
+  gösterir. Versus'ta yok. pygamez.com'da telefonda **↶** düğmesiyle.
 - **Modern Guideline kuralları**: 10x20 alan, **7'li torbadan** gelen parçalar,
   gerçek wall kick'li **SRS dönüş sistemi** (I parçası dahil), iki yöne dönüş,
   **saklama** (parça başına bir kez), **5 parça önizleme**, gölge parça ve **lock
@@ -6014,11 +6048,12 @@ karşı Versus** sunar. Web sürümü yalnızca tek oyunculudur.
   saldırılarınla **mahsup edilir**; iki alan da aynı parça sırasını alır. **Yapay
   zekâ** 3 seviyelidir ve hız her 40 saniyede artar.
 - **Kontroller**: kendi **DAS/ARR** değerleriyle Sol/Sağ (ayarlardan
-  değiştirilebilir), Yukarı = sağa çevir, Aşağı = soft drop, Aksiyon = hard drop;
-  **C**/Shift = saklama, **Z**/**Y** = sola çevir, **X** = sağa çevir. İki
+  değiştirilebilir), Yukarı = sağa çevir, Aşağı = soft drop, Aksiyon = hard
+  drop; **C**/Shift = saklama, **Z**/**Y** = sola çevir, **X** = sağa çevir. İki
   kişilikte 1. oyuncu **Q** ile saklar ve **E** ile sola çevirir, 2. oyuncu
-  **sağ Shift** / **sağ Ctrl** ile. Oyun bitince: **R** = tekrar, **S** =
-  ayarlar.
+  **sağ Shift** / **sağ Ctrl** ile. Solo: **R** = son parçayı geri al,
+  **Backspace** = hızlı yeniden başlatma (Sprint/Ultra). Oyun bitince: **R** =
+  tekrar, **S** = ayarlar.
 
 **Invaders** – iki mod (oyun öncesi ekranda seçilebilir):
 - **Klasik**: klasik uzaylı bloğu; ardından setup ekranında seçilebilir:
@@ -7456,6 +7491,12 @@ Webversionen er kun til én spiller.
   bolden (affyrer laser), **P/Esc** = pause.
 
 **Tetris**
+- **NYT - Fortryd den sidste brik** (Solo): klikket forkert? **R** tager den
+  senest placerede brik tilbage - den dukker op øverst igen og kan placeres på
+  ny. Præcis ét skridt: felt, point, linjer, niveau, combo, back-to-back,
+  reserve og forhåndsvisning går tilbage, uret kører videre. Brikkens krystaller
+  trækkes fra igen; resultatet viser, hvor mange gange du fortrød. Ikke i
+  versus. På pygamez.com på mobilen med knappen **↶**.
 - **Moderne Guideline-regler**: 10x20-felt, brikker fra en **7-pose**,
   **SRS-rotationssystemet** med ægte wall kicks (også for I-brikken), drejning i
   begge retninger, **reserve** (én gang pr. brik), **forhåndsvisning af 5
@@ -7475,8 +7516,9 @@ Webversionen er kun til én spiller.
   opsætningen), Op = drej til højre, Ned = soft drop, Handling = hard drop;
   **C**/Shift = reserve, **Z**/**Y** = drej til venstre, **X** = drej til højre.
   For to lægger spiller 1 i reserve med **Q** og drejer til venstre med **E**,
-  spiller 2 med **højre Shift** / **højre Ctrl**. Efter spillet: **R** = igen,
-  **S** = opsætning.
+  spiller 2 med **højre Shift** / **højre Ctrl**. Solo: **R** = fortryd den
+  sidste brik, **Backspace** = hurtig genstart (Sprint/Ultra). Efter spillet:
+  **R** = igen, **S** = opsætning.
 
 **Invaders** – to tilstande (vælges på forspils-skærmen):
 - **Klassisk**: den klassiske alienblok; derefter valgbart på setup-skærmen:
@@ -8900,6 +8942,12 @@ rett i forspillskjermen (*Énspiller / Flerspiller*); Tetris har i tillegg
   skyter ut ballen (fyrer laser), **P/Esc** = pause.
 
 **Tetris**
+- **NYTT - Angre den siste brikken** (Solo): trykket feil? **R** tar tilbake den
+  sist plasserte brikken - den dukker opp øverst igjen og kan plasseres på nytt.
+  Nøyaktig ett steg: brett, poeng, linjer, nivå, combo, back-to-back, reserve og
+  forhåndsvisning går tilbake, klokka går videre. Brikkens krystaller trekkes
+  fra igjen; resultatet viser hvor mange ganger du angret. Ikke i versus. På
+  pygamez.com på mobilen med knappen **↶**.
 - **Moderne Guideline-regler**: 10x20-felt, brikker fra en **7-pose**,
   **SRS-rotasjonssystemet** med ekte wall kicks (også for I-brikken), rotasjon i
   begge retninger, **reserve** (én gang per brikke), **forhåndsvisning av 5
@@ -8917,10 +8965,11 @@ rett i forspillskjermen (*Énspiller / Flerspiller*); Tetris har i tillegg
   **KI-en** finnes i 3 nivåer, og tempoet øker hvert 40. sekund.
 - **Styring**: Venstre/Høyre med egen **DAS/ARR** (kan stilles inn i oppsettet),
   Opp = roter mot høyre, Ned = soft drop, Handling = hard drop; **C**/Shift =
-  reserve, **Z**/**Y** = roter mot venstre, **X** = roter mot høyre. For to legger
-  spiller 1 i reserve med **Q** og roterer mot venstre med **E**, spiller 2 med
-  **høyre Shift** / **høyre Ctrl**. Etter spillet: **R** = igjen, **S** =
-  oppsett.
+  reserve, **Z**/**Y** = roter mot venstre, **X** = roter mot høyre. For to
+  legger spiller 1 i reserve med **Q** og roterer mot venstre med **E**, spiller
+  2 med **høyre Shift** / **høyre Ctrl**. Solo: **R** = angre den siste brikken,
+  **Backspace** = rask omstart (Sprint/Ultra). Etter spillet: **R** = igjen,
+  **S** = oppsett.
 
 **Invaders** – to moduser (valgbare i forspillskjermen):
 - **Klassisk**: den klassiske alienblokken; deretter valgbart i oppsettskjermen:
@@ -10342,6 +10391,12 @@ Webbversionen är endast för en spelare.
   (avfyrar lasern), **P/Esc** = paus.
 
 **Tetris**
+- **NYTT - Ångra den senaste biten** (Solo): felklick? **R** tar tillbaka den
+  senast placerade biten - den dyker upp högst upp igen och kan placeras på
+  nytt. Exakt ett steg: plan, poäng, rader, nivå, combo, back-to-back, reserv
+  och förhandsvisning går tillbaka, klockan fortsätter. Bitens kristaller dras
+  av igen; resultatet visar hur många gånger du ångrade. Inte i versus. På
+  pygamez.com i mobilen med knappen **↶**.
 - **Moderna Guideline-regler**: 10x20-plan, bitar ur en **7-påse**, **SRS-rotationssystemet** med äkta
   wall kicks (även för I-biten), rotation åt båda hållen, **reserv** (en gång per bit),
   **förhandsvisning av 5 bitar**, skuggbit och **lock delay** (0,5 s, högst 15 nollställningar).
@@ -10354,11 +10409,13 @@ Webbversionen är endast för en spelare.
 - **Versus med skräprader**: rensade rader skickar skräp till motståndaren (Tetris = 4, T-Spin Double
   = 4 …), inkommande skräp varslas i en varningsstapel och **kvittas** mot dina egna attacker; båda
   planen får samma bitordning. **AI:n** finns i 3 nivåer och tempot ökar var 40:e sekund.
-- **Styrning**: Vänster/Höger med egen **DAS/ARR** (ställs in i inställningarna), Upp = rotera åt
-  höger, Ner = soft drop, Åtgärd = hard drop; **C**/Shift = reserv, **Z**/**Y** = rotera åt vänster,
-  **X** = rotera åt höger. Två spelare: spelare 1 lägger i reserv med **Q** och roterar åt vänster med
-  **E**, spelare 2 med **höger Shift** / **höger Ctrl**. Efter spelet: **R** = igen, **S** =
-  inställningar.
+- **Styrning**: Vänster/Höger med egen **DAS/ARR** (ställs in i
+  inställningarna), Upp = rotera åt höger, Ner = soft drop, Åtgärd = hard drop;
+  **C**/Shift = reserv, **Z**/**Y** = rotera åt vänster, **X** = rotera åt
+  höger. Två spelare: spelare 1 lägger i reserv med **Q** och roterar åt vänster
+  med **E**, spelare 2 med **höger Shift** / **höger Ctrl**. Solo: **R** = ångra
+  den senaste biten, **Backspace** = snabb omstart (Sprint/Ultra). Efter spelet:
+  **R** = igen, **S** = inställningar.
 
 **Invaders** – två lägen (valbara på förspelsskärmen):
 - **Klassiskt**: det klassiska alien-blocket; sedan valbart i setup-skärmen:
@@ -11727,6 +11784,12 @@ pelkkää yksinpeliä.
   (ampuu laserin), **P/Esc** = tauko.
 
 **Tetris**
+- **UUSI - Peru viimeinen pala** (Solo): väärä klikkaus? **R** ottaa viimeksi
+  asetetun palan takaisin - se ilmestyy taas ylös ja sen voi asettaa uudelleen.
+  Tasan yksi askel: kenttä, pisteet, rivit, taso, combo, back-to-back, varasto
+  ja esikatselu palaavat, kello käy edelleen. Palan kristallit vähennetään;
+  tulos näyttää, kuinka monta kertaa peruit. Ei versuksessa. pygamez.comissa
+  puhelimella **↶**-painikkeella.
 - **Modernit Guideline-säännöt**: 10x20-kenttä, palat **7 palan pussista**,
   **SRS-kiertojärjestelmä** aidoilla wall kickeillä (myös I-palalle), kierto
   kumpaankin suuntaan, **varasto** (kerran palaa kohden), **5 palan esikatselu**,
@@ -11744,12 +11807,13 @@ pelkkää yksinpeliä.
   **kuittautuu** omilla hyökkäyksilläsi; molemmat kentät saavat saman
   palajärjestyksen. **Tekoälyssä** on 3 tasoa, ja vauhti kiihtyy 40 sekunnin
   välein.
-- **Ohjaus**: Vasen/Oikea omalla **DAS/ARR**-säädöllä (asetuksissa), Ylös = kierto
-  oikealle, Alas = pehmeä pudotus, Toiminto = kova pudotus; **C**/Shift = varasto,
-  **Z**/**Y** = kierto vasemmalle, **X** = kierto oikealle. Kaksinpelissä pelaaja 1
-  varastoi **Q**:lla ja kiertää vasemmalle **E**:llä, pelaaja 2 **oikealla
-  Shiftillä** / **oikealla Ctrl:llä**. Pelin jälkeen: **R** = uudestaan, **S** =
-  asetukset.
+- **Ohjaus**: Vasen/Oikea omalla **DAS/ARR**-säädöllä (asetuksissa), Ylös =
+  kierto oikealle, Alas = pehmeä pudotus, Toiminto = kova pudotus; **C**/Shift =
+  varasto, **Z**/**Y** = kierto vasemmalle, **X** = kierto oikealle.
+  Kaksinpelissä pelaaja 1 varastoi **Q**:lla ja kiertää vasemmalle **E**:llä,
+  pelaaja 2 **oikealla Shiftillä** / **oikealla Ctrl:llä**. Soolossa: **R** =
+  peru viimeinen pala, **Backspace** = pikauudelleenkäynnistys (Sprint/Ultra).
+  Pelin jälkeen: **R** = uudestaan, **S** = asetukset.
 
 **Invaders** – kaksi tilaa (valittavissa esinäytöllä):
 - **Klassinen**: perinteinen alien-lohko; sen jälkeen asetusnäytöllä valittavissa:
@@ -13228,6 +13292,12 @@ Webová verze je jen pro jednoho hráče.
   **Mezerník** vypustí míček (vystřelí laser), **P/Esc** = pauza.
 
 **Tetris**
+- **NOVÉ - Vrátit poslední kostku** (Sólo): špatné kliknutí? **R** vezme
+  naposledy položenou kostku zpět - znovu se objeví nahoře a lze ji položit
+  znovu. Přesně jeden krok: pole, body, řádky, úroveň, kombo, back-to-back,
+  odložená kostka i náhled se vrátí, čas běží dál. Krystaly za kostku se
+  odečtou; výsledek ukáže, kolikrát jsi vracel(a). Ne ve versus. Na pygamez.com
+  v mobilu tlačítkem **↶**.
 - **Moderní pravidla Guideline**: pole 10x20, kostky ze **sáčku po 7**, **systém
   otáčení SRS** se skutečnými wall kicky (i pro kostku I), otáčení oběma směry,
   **odložení kostky** (jednou za kostku), **náhled 5 kostek**, stín kostky a
@@ -13248,7 +13318,8 @@ Webová verze je jen pro jednoho hráče.
   Nahoru = otočit doprava, Dolů = soft drop, Akce = hard drop; **C**/Shift =
   odložit, **Z**/**Y** = otočit doleva, **X** = otočit doprava. Ve dvou hráč 1
   odkládá klávesou **Q** a otáčí doleva **E**, hráč 2 **pravým Shiftem** /
-  **pravým Ctrl**. Po hře: **R** = znovu, **S** = nastavení.
+  **pravým Ctrl**. Sólo: **R** = vrátit poslední kostku, **Backspace** = rychlý
+  restart (Sprint/Ultra). Po hře: **R** = znovu, **S** = nastavení.
 
 **Invaders** – dva režimy (na výběr na přípravné obrazovce):
 - **Klasický**: klasický blok mimozemšťanů; poté v nastavení na výběr: **pohyb**
@@ -14666,6 +14737,12 @@ ponuja še **Versus proti UI**. Spletna različica je samo za enega igralca.
   žogico (sproži laser), **P/Esc** = pavza.
 
 **Tetris**
+- **NOVO - Razveljavi zadnjo kocko** (Solo): napačen klik? **R** vzame nazaj
+  nazadnje postavljeno kocko - spet se pojavi zgoraj in jo lahko postaviš znova.
+  Natanko en korak: igrišče, točke, vrstice, raven, kombo, back-to-back, shramba
+  in predogled se vrnejo, ura teče naprej. Kristali te kocke se odštejejo;
+  rezultat pokaže, kolikokrat si razveljavil(a). Ne v dvoboju. Na pygamez.com na
+  telefonu z gumbom **↶**.
 - **Sodobna pravila Guideline**: igrišče 10x20, kocke iz **vrečke po 7**, **sistem
   vrtenja SRS** s pravimi wall kicki (tudi za kocko I), vrtenje v obe smeri,
   **shramba** (enkrat na kocko), **predogled 5 kock**, senčna kocka in **lock
@@ -14686,7 +14763,8 @@ ponuja še **Versus proti UI**. Spletna različica je samo za enega igralca.
   gor = vrtenje desno, dol = mehki spust, akcija = trdi spust; **C**/Shift =
   shramba, **Z**/**Y** = vrtenje levo, **X** = vrtenje desno. V dvoje igralec 1
   shranjuje s **Q** in vrti levo z **E**, igralec 2 z **desnim Shiftom** /
-  **desnim Ctrl**. Po igri: **R** = znova, **S** = nastavitve.
+  **desnim Ctrl**. Solo: **R** = razveljavi zadnjo kocko, **Backspace** = hiter
+  ponovni začetek (Sprint/Ultra). Po igri: **R** = znova, **S** = nastavitve.
 
 **Invaders** – dva načina (izbirna na predigralnem zaslonu):
 - **Klasični**: klasičen blok vesoljcev; nato izbirno v setupu: **gibanje** (samo
@@ -16123,6 +16201,12 @@ Web-inačica je samo za jednog igrača.
   loptu (ispaljuje laser), **P/Esc** = pauza.
 
 **Tetris**
+- **NOVO - Poništi zadnju kocku** (Solo): krivi klik? **R** vraća zadnju
+  postavljenu kocku - ponovno se pojavljuje gore i može se postaviti iznova.
+  Točno jedan korak: polje, bodovi, redovi, razina, combo, back-to-back,
+  spremište i pregled vraćaju se, sat teče dalje. Kristali te kocke se
+  oduzimaju; rezultat pokazuje koliko ste puta poništili. Ne u versusu. Na
+  pygamez.com na mobitelu gumbom **↶**.
 - **Moderna Guideline pravila**: polje 10x20, kocke iz **vrećice od 7**, **SRS
   sustav rotacije** sa stvarnim wall kickovima (i za kocku I), okretanje u oba
   smjera, **spremište** (jednom po kocki), **pregled 5 kocki**, sjena kocke i
@@ -16143,7 +16227,9 @@ Web-inačica je samo za jednog igrača.
   Gore = okretanje udesno, Dolje = soft drop, Akcija = hard drop; **C**/Shift =
   spremište, **Z**/**Y** = okretanje ulijevo, **X** = okretanje udesno. U dvoje
   igrač 1 sprema tipkom **Q** i okreće ulijevo tipkom **E**, igrač 2 **desnim
-  Shiftom** / **desnim Ctrlom**. Nakon igre: **R** = ponovno, **S** = postavke.
+  Shiftom** / **desnim Ctrlom**. Solo: **R** = poništi zadnju kocku,
+  **Backspace** = brzi restart (Sprint/Ultra). Nakon igre: **R** = ponovno,
+  **S** = postavke.
 
 **Invaders** – dva moda (odabir na zaslonu pripreme):
 - **Klasično**: klasični blok vanzemaljaca; zatim se u setup zaslonu bira:

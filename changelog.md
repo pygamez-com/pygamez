@@ -8,6 +8,34 @@
 
 ## 🇩🇪 Deutsch
 
+### Tetris: letzten Stein rückgängig (Solo) – 2026-12-18
+
+Stein verklickt? Im Tetris-Solo nimmt **R** jetzt den zuletzt gesetzten Stein
+zurück – er erscheint wieder oben und kann neu gesetzt werden, statt dass man
+gleich von vorn anfangen will. In Python, Web, Rust und auf pygamez.com, in 14
+Sprachen und im LamaWiki.
+
+#### Neu
+- **R = Rückgängig** in allen Solo-Varianten (Marathon, Sprint 40, Ultra 2:00):
+  genau ein Schritt zurück. Feld, Punkte (auch Soft-Drop-Punkte), Zeilen, Level,
+  Combo, Back-to-Back, Halten (auch ein in diesem Zug benutztes Halten),
+  Vorschau und Steinzähler springen auf den Stand vor dem Stein; die Uhr läuft
+  weiter. Mit Einblendung „RÜCKGÄNGIG“.
+- Das Ergebnisfenster zeigt, wie oft Rückgängig benutzt wurde (nur wenn > 0).
+- pygamez.com (Handy): Knopf **↶** in der Werkzeugleiste – auch im
+  Nur-Gesten-Modus.
+
+#### Geändert
+- Der Sofort-Neustart in Sprint/Ultra liegt jetzt auf der **Rücktaste**
+  (bisher R). Nach dem Spielende bleibt **R** = nochmal.
+- Kristalle eines zurückgenommenen Steins werden wieder abgezogen, und ein
+  zurückgenommenes Tetris zählt nicht für „Back-to-Back-Tetris“ – Runden mit
+  Rückgängig zählen sonst ganz normal (Highscore, Bestzeit, Bestwert, Erfolge).
+- Nicht im Versus (KI / 2 Spieler), nicht im Countdown, nicht nach dem
+  Spielende. Ist R in den Optionen einer Aktion zugeordnet, gilt die Aktion.
+
+---
+
 ### Skin-Update: 12 Skins je Shop, alle detaillierter – 2026-12-13
 
 Alle 14 Skin-Shops haben jetzt **12 statt 8 Skins** – und alle 168 Looks sind
@@ -1981,6 +2009,34 @@ einen einheitlichen Stand gebracht (Optik, Konsistenz, Übersetzungen, Bugfixes)
 <a name="-english"></a>
 
 ## 🇬🇧 English
+
+### Tetris: undo the last piece (Solo) – 2026-12-18
+
+Misplaced a piece? In Tetris Solo **R** now takes back the piece you placed
+last – it appears at the top again and can be placed anew, instead of making
+you want to start from zero. In Python, web, Rust and on pygamez.com, in 14
+languages and in the LamaWiki.
+
+#### New
+- **R = undo** in every Solo variant (Marathon, Sprint 40, Ultra 2:00): exactly
+  one step back. Field, score (soft-drop points too), lines, level, combo,
+  back-to-back, hold (including a hold used during that turn), preview and the
+  piece counter jump back to before the piece; the clock keeps running. With an
+  "UNDO" callout.
+- The results screen shows how often undo was used (only if > 0).
+- pygamez.com (mobile): an **↶** button in the tool bar – also in gestures-only
+  mode.
+
+#### Changed
+- The quick restart in Sprint/Ultra is now on **Backspace** (was R). After the
+  game **R** still means play again.
+- Crystals of an undone piece are taken away again, and an undone Tetris does
+  not count towards "Back-to-Back Tetris" – otherwise runs with undo count as
+  usual (high score, best time, best score, achievements).
+- Not in versus (AI / 2 players), not during the countdown, not after the game
+  is over. If R is bound to an action in the options, the action wins.
+
+---
 
 ### Skin update: 12 skins per shop, all more detailed – 2026-12-13
 

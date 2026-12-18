@@ -775,7 +775,8 @@
         "ultra",
         "maratón",
         "versus",
-        "basura"
+        "basura",
+        "deshacer"
       ],
       "sections": [
         {
@@ -795,7 +796,8 @@
             "- [C] o [Shift] guarda la pieza en la reserva (una vez por pieza), [Z] o [Y] gira a la izquierda, [X] a la derecha.",
             "- 2 jugadores: el jugador 1 guarda con [Q] y gira a la izquierda con [E]; el jugador 2 guarda con [Shift] derecho y gira a la izquierda con [Ctrl] derecho.",
             "- Estas teclas fijas solo funcionan si no las has asignado tú mismo a una acción.",
-            "En Sprint y Ultra, [R] reinicia al momento. Al terminar: [R] = otra vez, [S] = ajustes; las teclas de caída rápida a propósito no reinician nada.",
+            "En Solo, [R] deshace la última pieza colocada: el tablero, los puntos, las líneas, la reserva y la vista previa vuelven a como estaban antes de esa pieza, y simplemente la colocas de nuevo. Solo se retrocede una pieza cada vez y el reloj sigue corriendo. La partida cuenta con normalidad; los cristales de la pieza deshecha se descuentan. En versus no se puede deshacer.",
+            "En Sprint y Ultra, [Backspace] reinicia al momento. Al terminar: [R] = otra vez, [S] = ajustes; las teclas de caída rápida a propósito no reinician nada.",
             "En los ajustes regulas el DAS (retardo hasta el movimiento continuo), el ARR (velocidad después, 0 ms = directo a la pared) y la pieza fantasma."
           ]
         },

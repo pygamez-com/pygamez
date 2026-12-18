@@ -775,7 +775,8 @@
         "ultra",
         "maraton",
         "versus",
-        "odpad"
+        "odpad",
+        "zpět"
       ],
       "sections": [
         {
@@ -795,7 +796,8 @@
             "- [C] nebo [Shift] kostku odloží (jednou za kostku), [Z] nebo [Y] otáčí doleva, [X] doprava.",
             "- 2 hráči: hráč 1 odkládá klávesou [Q] a otáčí doleva klávesou [E], hráč 2 odkládá pravým [Shift] a otáčí doleva pravým [Ctrl].",
             "- Tyto pevné klávesy fungují jen tehdy, když jsi je sám nepřiřadil žádné akci.",
-            "Ve Sprintu a Ultra [R] hned začne znovu. Po hře: [R] = znovu, [S] = nastavení - klávesy tvrdého pádu schválně nic nerestartují.",
+            "V Sólu vrátí [R] naposledy položenou kostku: pole, body, řady, odložená kostka i náhled se vrátí do stavu před touto kostkou a ty ji prostě položíš znovu. Vracet jde vždy jen o jednu kostku a čas běží dál. Hra se počítá normálně; krystaly za vrácenou kostku se zase odečtou. Ve versus se vracet nedá.",
+            "Ve Sprintu a Ultra [Backspace] hned začne znovu. Po hře: [R] = znovu, [S] = nastavení - klávesy tvrdého pádu schválně nic nerestartují.",
             "V nastavení upravíš DAS (prodleva před plynulým pohybem), ARR (rychlost potom, 0 ms = rovnou ke stěně) a stín kostky."
           ]
         },

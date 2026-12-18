@@ -778,7 +778,8 @@
         "ultra",
         "marathon",
         "versus",
-        "müll"
+        "müll",
+        "rückgängig"
       ],
       "sections": [
         {
@@ -798,7 +799,8 @@
             "- [C] oder [Shift] legt den Stein in den Halten-Speicher (einmal pro Stein), [Z] oder [Y] dreht nach links, [X] nach rechts.",
             "- 2 Spieler: Spieler 1 hält mit [Q] und dreht links mit [E], Spieler 2 hält mit [Shift] rechts und dreht links mit [Strg] rechts.",
             "- Diese festen Tasten wirken nur, wenn du sie nicht selbst einer Aktion zugeordnet hast.",
-            "Sprint und Ultra startest du mit [R] sofort neu. Nach dem Spielende: [R] = nochmal, [S] = Setup - die Hard-Drop-Tasten starten bewusst nichts neu.",
+            "Im Solo macht [R] den zuletzt gesetzten Stein rückgängig: Feld, Punkte, Zeilen, Halten und Vorschau springen auf den Stand vor diesem Stein, und du setzt ihn einfach neu. Das geht immer nur einen Stein zurück, die Uhr läuft weiter. Die Runde zählt trotzdem ganz normal; Kristalle für den zurückgenommenen Stein werden wieder abgezogen. Im Versus gibt es kein Rückgängig.",
+            "Sprint und Ultra startest du mit [Rücktaste] sofort neu. Nach dem Spielende: [R] = nochmal, [S] = Setup - die Hard-Drop-Tasten starten bewusst nichts neu.",
             "Im Setup stellst du DAS (Verzögerung bis zur Dauerbewegung), ARR (Tempo danach, 0 ms = sofort an den Rand) und den Landeschatten ein."
           ]
         },

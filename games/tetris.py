@@ -20,7 +20,9 @@ den Optionen, Tasten-Wiederholungen des Systems werden ignoriert), hoch =
 rechts drehen, runter = Soft Drop, Aktion = Hard Drop.
 Feste Zusatztasten (nur wenn keiner Aktion zugeordnet):
 - Solo/Versus KI: C oder Shift = Halten, Z/Y oder Strg rechts = links drehen,
-  X = rechts drehen, R = sofortiger Neustart (nur Sprint/Ultra).
+  X = rechts drehen.
+- Nur Solo: R = den zuletzt gesetzten Stein rückgängig machen (ein Schritt,
+  die Uhr läuft weiter), Rücktaste = sofortiger Neustart (nur Sprint/Ultra).
 - 2 Spieler: Spieler 1 Q = Halten, E = links drehen;
   Spieler 2 Shift rechts = Halten, Strg rechts = links drehen.
 Nach dem Spielende: R = nochmal, S = Setup (kurze Sperre gegen versehentliches
@@ -81,7 +83,9 @@ KEYS_SOLO = dict(hold=("c", "C", "Shift_L", "Shift_R"),
                  ccw=("z", "Z", "y", "Y", "Control_R"), cw=("x", "X"))
 KEYS_P1 = dict(hold=("q", "Q"), ccw=("e", "E"), cw=())
 KEYS_P2 = dict(hold=("Shift_R",), ccw=("Control_R",), cw=())
-RESTART_KEYS = ("r", "R")
+RESTART_KEYS = ("r", "R")          # nach dem Spielende: nochmal
+UNDO_KEYS = ("r", "R")             # Solo im Spiel: letzten Stein zurücknehmen
+QUICK_RESTART_KEYS = ("BackSpace",)  # Sprint/Ultra: sofort neu starten
 SETUP_KEYS = ("s", "S")
 REPLAY_KEYS = ("p", "P")
 
@@ -377,6 +381,8 @@ class TetrisGame(Game):
         self.go_t = 0.0
         self.over_at = 0.0
         self._prev_four = False     # letzte Räumung war ein Tetris? (tetris_b2b)
+        self.undos = 0              # wie oft in dieser Runde Rückgängig
+        self._undo_extra = None     # was der letzte Stein außerhalb des Felds änderte
         self.setup_focus = 0
         self.setup_hover = None
         self.over_rects = {}
@@ -700,6 +706,10 @@ class TetrisGame(Game):
             self.boards = [core.Board(seed, self.start_level)]
         else:
             self.boards = [core.Board(seed, 1, fixed_level=True)]
+        if not self.versus:
+            self.boards[0].enable_undo()
+        self.undos = 0
+        self._undo_extra = None
         self.pads = [_Pad() for _ in self.boards]
         self.fx = [_Fx() for _ in self.boards]
         self.ai = _AIPlayer(self.ai_level, seed) if self.mode == "versus_ai" else None
@@ -745,10 +755,15 @@ class TetrisGame(Game):
         # Schneller Neustart nur in Sprint/Ultra - ein laufender Marathon würde
         # sonst seine Punkte verlieren, bevor main.py den Highscore sichert.
         if (self.mode == "solo" and self.variant != "marathon"
-                and key in RESTART_KEYS and self.key_is_free(key)):
+                and key in QUICK_RESTART_KEYS and self.key_is_free(key)):
             self._start()
             return
         live = self.state == PLAY
+        # Solo: R nimmt den zuletzt gesetzten Stein zurück (gegen Verklicker).
+        if self.mode == "solo" and key in UNDO_KEYS and self.key_is_free(key):
+            if live:
+                self._undo()
+            return
         for slot, player, extra in self._human_slots():
             self._play_key(slot, player, extra, key, live)
 
@@ -800,6 +815,41 @@ class TetrisGame(Game):
             f.trail_t = 0.0
         f.shake = max(f.shake, 0.12)
         b.hard_drop()
+
+    def _undo(self):
+        """Solo: den zuletzt gesetzten Stein zurücknehmen (ein Schritt).
+
+        Das Feld (tetris_core) springt auf den Stand vor diesem Stein; hier
+        werden zusätzlich seine Kristalle wieder abgezogen und der Merker für
+        den tetris_b2b-Erfolg zurückgesetzt - sonst ließe sich beides durch
+        Zurücknehmen und Neusetzen beliebig oft holen.
+        """
+        b = self.boards[0]
+        if not b.can_undo():
+            return False
+        # Hard Drop und R im selben Bild: _on_lock lief für diesen Stein noch
+        # nicht - dann gibt es auch nichts zurückzubuchen (und der Merker des
+        # vorigen Steins gilt nicht mehr).
+        unseen = any(kind == "lock" for kind, _data in b.events)
+        b.undo()
+        extra = {} if unseen else (self._undo_extra or {})
+        self._undo_extra = None
+        coins = extra.get("coins", 0)
+        buf = self.__dict__.get("_coins_run")
+        if coins and buf:
+            buf[0] = max(0, buf[0] - coins)
+        if "prev_four" in extra:
+            self._prev_four = extra["prev_four"]
+        self.undos += 1
+        f = self.fx[0]
+        f.clear_t = f.flash_t = f.trail_t = 9.0
+        f.clear_rows = []
+        f.shift = {}
+        f.shake = 0.0
+        f.rise_t = 9.0
+        self._callout(0, [(t("tetris.call.undo"), ui.mix(ui.TEXT, self.accent, 0.35))])
+        self.play_sound("click")
+        return True
 
     def _handle_over(self, event):
         if time.monotonic() - self.over_at < OVER_LOCK:
@@ -942,10 +992,14 @@ class TetrisGame(Game):
         lines = info["lines"]
         if human or lines:
             self.play_sound("lock" if not lines else "line")
+        coins = 0
         if human and lines:
             # Skin-Shop: 1 Kristall je Zeile, Tetris +4, T-Spin +3.
-            self.earn(lines + (4 if lines == 4 else 0) + (3 if info.get("spin") else 0),
-                      i if self.multiplayer else 0)
+            coins = lines + (4 if lines == 4 else 0) + (3 if info.get("spin") else 0)
+            self.earn(coins, i if self.multiplayer else 0)
+        if b.undo_on:
+            # Für Rückgängig: was dieser Stein außerhalb des Felds ändert.
+            self._undo_extra = {"coins": coins, "prev_four": self._prev_four}
         if lines:
             f.clear_t = 0.0
             f.clear_rows = [(r, info["cleared"][k]) for k, r in enumerate(info["rows"])]
@@ -2066,6 +2120,8 @@ class TetrisGame(Game):
             if self.variant == "marathon":
                 rows.append((t("tetris.stat.level"), str(s0["level"]), ui.TEXT))
             rows.append((t("tetris.stat.pps"), "%.2f" % s0["pps"], ui.TEXT))
+            if self.undos:
+                rows.append((t("tetris.stat.undos"), str(self.undos), ui.TEXT_DIM))
             return title, color, rows, badge, None
         w = res["winner"]
         if w is None:
@@ -2272,7 +2328,10 @@ class TetrisGame(Game):
         img = self._fit_render(t("tetris.setup_hint"), self._tiny, ui.TEXT_FAINT, W - 20)
         s.blit(img, img.get_rect(midtop=(cx, y1)))
         if self.mode != "multi":
-            img = self._fit_render(t("tetris.keys_solo"), self._tiny,
+            keys = t("tetris.keys_solo")
+            if self.mode == "solo":
+                keys += " · " + t("tetris.keys_undo")
+            img = self._fit_render(keys, self._tiny,
                                    ui.mix(self.accent, ui.TEXT, 0.45), W - 20)
             s.blit(img, img.get_rect(midtop=(cx, y2)))
 

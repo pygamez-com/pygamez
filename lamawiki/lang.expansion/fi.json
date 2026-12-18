@@ -776,7 +776,8 @@
         "ultra",
         "maraton",
         "versus",
-        "roskarivit"
+        "roskarivit",
+        "peru"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] tai [Shift] siirtää palan varastoon (kerran palaa kohden), [Z] tai [Y] kääntää vasemmalle, [X] oikealle.",
             "- 2 pelaajaa: pelaaja 1 käyttää varastoa [Q] -näppäimellä ja kääntää vasemmalle [E] -näppäimellä, pelaaja 2 käyttää varastoa oikealla [Shift] -näppäimellä ja kääntää vasemmalle oikealla [Ctrl] -näppäimellä.",
             "- Nämä kiinteät näppäimet toimivat vain, jos et ole itse liittänyt niitä mihinkään toimintoon.",
-            "Sprintissä ja Ultrassa [R] aloittaa heti alusta. Pelin jälkeen: [R] = uudestaan, [S] = asetukset - kovan pudotuksen näppäimet eivät tarkoituksella aloita mitään uudelleen.",
+            "Yksinpelissä [R] peruu viimeksi asettamasi palan: kenttä, pisteet, rivit, varasto ja esikatselu palaavat siihen, mitä ne olivat ennen sitä palaa, ja asetat sen vain uudelleen. Kerralla pääsee taaksepäin vain yhden palan, ja kello käy koko ajan. Kierros lasketaan aivan normaalisti; perutun palan kristallit vähennetään. Versus-pelissä perumista ei ole.",
+            "Sprintissä ja Ultrassa [Backspace] aloittaa heti alusta. Pelin jälkeen: [R] = uudestaan, [S] = asetukset - kovan pudotuksen näppäimet eivät tarkoituksella aloita mitään uudelleen.",
             "Asetuksissa säädät DAS-viiveen (viive ennen jatkuvaa liikettä), ARR-nopeuden (tahti sen jälkeen, 0 ms = suoraan reunaan) ja haamupalan."
           ]
         },

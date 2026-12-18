@@ -776,7 +776,8 @@
         "ultra",
         "maraton",
         "versus",
-        "smeće"
+        "smeće",
+        "poništi"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] ili [Shift] sprema kocku u spremište (jednom po kocki), [Z] ili [Y] okreće ulijevo, [X] udesno.",
             "- 2 igrača: igrač 1 sprema s [Q] i okreće ulijevo s [E], igrač 2 sprema desnim [Shift] i okreće ulijevo desnim [Ctrl].",
             "- Te fiksne tipke rade samo ako ih nisi sam dodijelio nekoj radnji.",
-            "U Sprintu i Ultri [R] odmah kreće ispočetka. Nakon igre: [R] = ponovno, [S] = postavke - tipke za tvrdo spuštanje namjerno ništa ne pokreću ispočetka.",
+            "U načinu Solo [R] poništava zadnju postavljenu kocku: polje, bodovi, redovi, spremište i pregled vraćaju se na stanje prije te kocke, a ti je jednostavno postaviš ponovno. Uvijek se vraća samo jedna kocka, a sat teče dalje. Igra se broji sasvim normalno; kristali za poništenu kocku se oduzimaju. U versusu poništavanja nema.",
+            "U Sprintu i Ultri [Backspace] odmah kreće ispočetka. Nakon igre: [R] = ponovno, [S] = postavke - tipke za tvrdo spuštanje namjerno ništa ne pokreću ispočetka.",
             "U postavkama podešavaš DAS (kašnjenje do neprekidnog kretanja), ARR (brzina nakon toga, 0 ms = odmah do ruba) i sjenu kocke."
           ]
         },

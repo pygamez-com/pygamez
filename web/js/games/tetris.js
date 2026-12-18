@@ -12,7 +12,8 @@
  * Steuerung: links/rechts (eigenes DAS/ARR), hoch = rechts drehen,
  * runter = Soft Drop, Aktion = Hard Drop; C/Shift = Halten,
  * Z/Y/Strg rechts = links drehen, X = rechts drehen (nur wenn frei).
- * Sprint/Ultra: R = sofort neu. Nach dem Ende: R = nochmal, S = Setup.
+ * Solo: R = letzten Stein rückgängig (ein Schritt), Sprint/Ultra:
+ * Rücktaste = sofort neu. Nach dem Ende: R = nochmal, S = Setup.
  * Bestwerte in PG.store "tetris" (wie die mem.json-Section am PC).
  */
 (function () {
@@ -173,7 +174,9 @@
     ccw: ["z", "Z", "y", "Y", "Control_R"],
     cw: ["x", "X"],
   };
-  const RESTART_KEYS = ["r", "R"];
+  const RESTART_KEYS = ["r", "R"]; // nach dem Spielende: nochmal
+  const UNDO_KEYS = ["r", "R"]; // Solo im Spiel: letzten Stein zurücknehmen
+  const QUICK_RESTART_KEYS = ["BackSpace"]; // Sprint/Ultra: sofort neu starten
   const SETUP_KEYS = ["s", "S"];
   const REPLAY_KEYS = ["p", "P"];
   // Replay: Samples je Kapitel (30/s -> alle 10 s ein Schlüsselbild),
@@ -329,6 +332,8 @@
       this.elapsed = 0;
       this.goT = 0;
       this.overAt = 0;
+      this.undos = 0; // wie oft in dieser Runde Rückgängig
+      this.undoExtra = null; // was der letzte Stein außerhalb des Felds änderte
       this.setupFocus = 0;
       this.overRects = {};
       // Wiederholung der Runde (replay, siehe core/replay.js).
@@ -590,6 +595,9 @@
       } else {
         this.boards = [new core.Board(seed, 1, true)];
       }
+      if (!this.versus) this.boards[0].enableUndo();
+      this.undos = 0;
+      this.undoExtra = null;
       this.pads = this.boards.map(() => new Pad());
       this.fx = this.boards.map(() => newFx());
       this.ai = this.versus ? new AIPlayer(this.aiLevel, seed) : null;
@@ -625,11 +633,43 @@
       if (ev.kind !== "keydown" || ev.repeat) return;
       if (this.state !== COUNT && this.state !== PLAY) return;
       const key = ev.key;
-      if (this.mode === "solo" && this.variant !== "marathon" && RESTART_KEYS.includes(key) && this.keyIsFree(key)) {
+      // Schneller Neustart nur in Sprint/Ultra (Marathon würde seine Punkte verlieren).
+      if (this.mode === "solo" && this.variant !== "marathon" && QUICK_RESTART_KEYS.includes(key) && this.keyIsFree(key)) {
         this.start();
         return;
       }
+      // Solo: R nimmt den zuletzt gesetzten Stein zurück (gegen Verklicker).
+      if (this.mode === "solo" && UNDO_KEYS.includes(key) && this.keyIsFree(key)) {
+        if (this.state === PLAY) this.undo();
+        return;
+      }
       this.playKey(key, this.state === PLAY);
+    }
+
+    /**
+     * Solo: den zuletzt gesetzten Stein zurücknehmen (ein Schritt) - wie
+     * TetrisGame._undo in tetris.py. Das Feld springt auf den Stand vor dem
+     * Stein; seine Kristalle werden wieder abgezogen.
+     */
+    undo() {
+      const b = this.boards[0];
+      if (!b.canUndo()) return false;
+      // Hard Drop und R im selben Bild: onLock lief für diesen Stein noch nicht.
+      const unseen = b.events.some((e) => e[0] === "lock");
+      b.undo();
+      const extra = unseen ? {} : this.undoExtra || {};
+      this.undoExtra = null;
+      const coins = extra.coins || 0;
+      if (coins && this._coinsRun) this._coinsRun[0] = Math.max(0, this._coinsRun[0] - coins);
+      this.undos++;
+      const f = this.fx[0];
+      f.clearT = f.flashT = f.trailT = f.riseT = 9;
+      f.clearRows = [];
+      f.shift = new Map();
+      f.shake = 0;
+      this.callout(0, [[t("tetris.call.undo"), ui.mix(ui.TEXT, this.accent, 0.35)]]);
+      this.playSound("click");
+      return true;
     }
 
     playKey(key, live) {
@@ -809,7 +849,10 @@
       const lines = info.lines;
       if (human || lines) this.playSound(lines ? "line" : "lock");
       // Skin-Shop: 1 Kristall je Zeile, Tetris +4, T-Spin +3.
-      if (human && lines) this.earn(lines + (lines === 4 ? 4 : 0) + (info.spin ? 3 : 0));
+      const coins = human && lines ? lines + (lines === 4 ? 4 : 0) + (info.spin ? 3 : 0) : 0;
+      if (coins) this.earn(coins);
+      // Für Rückgängig: was dieser Stein außerhalb des Felds ändert.
+      if (this.boards[i].undoOn) this.undoExtra = { coins };
       if (lines) {
         f.clearT = 0;
         f.clearRows = info.rows.map((r, k) => [r, info.cleared[k]]);
@@ -1796,6 +1839,7 @@
         rows.push([t("tetris.stat.lines"), String(s0.lines), ui.TEXT]);
         if (this.variant === "marathon") rows.push([t("tetris.stat.level"), String(s0.level), ui.TEXT]);
         rows.push([t("tetris.stat.pps"), s0.pps.toFixed(2), ui.TEXT]);
+        if (this.undos) rows.push([t("tetris.stat.undos"), String(this.undos), ui.TEXT_DIM]);
         return { title, color, rows, badge, table: null };
       }
       const w = res.winner;
@@ -1945,7 +1989,9 @@
 
       const [y1, y2] = this.setupFooterY;
       this.fitText(ctx, t("tetris.setup_hint"), cx, y1, this.tiny, ui.TEXT_FAINT, W - 20, "midtop");
-      this.fitText(ctx, t("tetris.keys_solo"), cx, y2, this.tiny, ui.mix(this.accent, ui.TEXT, 0.45), W - 20, "midtop");
+      let keys = t("tetris.keys_solo");
+      if (this.mode === "solo") keys += " · " + t("tetris.keys_undo");
+      this.fitText(ctx, keys, cx, y2, this.tiny, ui.mix(this.accent, ui.TEXT, 0.45), W - 20, "midtop");
     }
 
     bestText() {

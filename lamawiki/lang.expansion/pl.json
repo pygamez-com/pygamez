@@ -776,7 +776,8 @@
         "ultra",
         "maraton",
         "versus",
-        "śmieci"
+        "śmieci",
+        "cofnij"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] lub [Shift] odkłada klocek do schowka (raz na klocek), [Z] lub [Y] obraca w lewo, [X] w prawo.",
             "- 2 graczy: gracz 1 odkłada klawiszem [Q] i obraca w lewo klawiszem [E], gracz 2 odkłada prawym [Shift] i obraca w lewo prawym [Ctrl].",
             "- Te stałe klawisze działają tylko wtedy, gdy nie przypisałeś ich samodzielnie do żadnej akcji.",
-            "W Sprincie i Ultra [R] od razu zaczyna od nowa. Po grze: [R] = jeszcze raz, [S] = ustawienia - klawisze twardego zrzutu celowo niczego nie restartują.",
+            "W trybie Solo [R] cofa ostatnio postawiony klocek: plansza, punkty, linie, schowek i podgląd wracają do stanu sprzed tego klocka, a ty po prostu stawiasz go jeszcze raz. Cofnąć można tylko jeden klocek naraz, a zegar biegnie dalej. Runda liczy się normalnie; kryształy za cofnięty klocek są odejmowane. W trybie versus cofania nie ma.",
+            "W Sprincie i Ultra [Backspace] od razu zaczyna od nowa. Po grze: [R] = jeszcze raz, [S] = ustawienia - klawisze twardego zrzutu celowo niczego nie restartują.",
             "W ustawieniach regulujesz DAS (opóźnienie do ciągłego ruchu), ARR (tempo potem, 0 ms = od razu do ściany) i cień klocka."
           ]
         },

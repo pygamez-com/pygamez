@@ -776,7 +776,8 @@
         "ultra",
         "maraton",
         "versus",
-        "affald"
+        "affald",
+        "fortryd"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] eller [Shift] lægger brikken i reserven (én gang pr. brik), [Z] eller [Y] drejer til venstre, [X] til højre.",
             "- 2 spillere: spiller 1 lægger i reserve med [Q] og drejer til venstre med [E], spiller 2 lægger i reserve med højre [Shift] og drejer til venstre med højre [Ctrl].",
             "- De faste taster virker kun, hvis du ikke selv har tildelt dem til en handling.",
-            "I Sprint og Ultra starter [R] straks forfra. Efter spillet: [R] = igen, [S] = opsætning - tasterne til hårdt fald starter bevidst ikke noget forfra.",
+            "I Solo fortryder [R] den brik, du sidst har placeret: banen, point, rækker, reserve og forhåndsvisning springer tilbage til, hvordan de var før den brik, og du placerer den bare igen. Det går kun én brik tilbage ad gangen, og uret kører videre. Runden tæller helt normalt; krystaller fra den fortrudte brik trækkes fra igen. I versus kan man ikke fortryde.",
+            "I Sprint og Ultra starter [Backspace] straks forfra. Efter spillet: [R] = igen, [S] = opsætning - tasterne til hårdt fald starter bevidst ikke noget forfra.",
             "I opsætningen indstiller du DAS (forsinkelse før vedvarende bevægelse), ARR (tempo derefter, 0 ms = direkte ind til kanten) og skyggebrikken."
           ]
         },

@@ -270,6 +270,11 @@ class Board:
         self.active = False
         self.kind = None
         self.rot = self.x = self.y = 0
+        # Rückgängig (nur Solo, siehe enable_undo): Stand zu Beginn des
+        # laufenden Zugs und Stand vor dem zuletzt eingerasteten Stein.
+        self.undo_on = False
+        self._turn = None
+        self._undo = None
         self.spawn()
 
     # ----- Stein erzeugen / Zustand -------------------------------------
@@ -450,6 +455,8 @@ class Board:
         return "mini"
 
     def _lock(self, drop=0):
+        if self.undo_on:
+            self._undo = self._turn
         kind = self.kind
         spin = self.spin_type()
         cells = self.cells_of()
@@ -542,7 +549,64 @@ class Board:
             self._raise_garbage()
         if not self.dead:
             self.spawn()
+            if self.undo_on and self.active:
+                self._turn = self._snapshot()
         return info
+
+    # ----- Rückgängig (Solo) --------------------------------------------------
+    # Ein "Zug" beginnt, wenn nach dem Einrasten der nächste Stein erscheint.
+    # Sein Anfangsstand wird festgehalten; rastet der Stein ein, wird dieser
+    # Stand zum Rückgängig-Punkt. Halten gehört zum Zug (hold() spawnt ohne
+    # neuen Schnappschuss) - Rückgängig nimmt also auch ein Halten zurück.
+    # Genau EIN Schritt: nach undo() ist erst wieder ein neu gesetzter Stein
+    # zurücknehmbar.
+
+    _SNAP_PLAIN = ("hold_kind", "hold_used", "level", "lines", "score", "pieces",
+                   "combo", "b2b", "tetrises", "tspins", "attack_sent",
+                   "garbage_received", "dead", "dead_reason", "active", "kind",
+                   "rot", "x", "y", "last_rot", "last_kick", "lock_timer",
+                   "lock_resets", "fall_acc", "lowest")
+
+    def enable_undo(self):
+        """Schaltet Rückgängig für dieses Feld ein (Solo)."""
+        self.undo_on = True
+        self._undo = None
+        self._turn = self._snapshot() if self.active else None
+
+    def _snapshot(self):
+        snap = {k: getattr(self, k) for k in self._SNAP_PLAIN}
+        snap["rows"] = list(self.rows)
+        snap["cells"] = [list(r) for r in self.cells]
+        snap["pending"] = [list(p) for p in self.pending]
+        snap["q_items"] = list(self.queue.items)
+        snap["q_state"] = self.queue.rng.state
+        snap["g_state"] = self._grng.state
+        return snap
+
+    def can_undo(self):
+        """True, wenn sich der zuletzt gesetzte Stein zurücknehmen lässt."""
+        return self.undo_on and self._undo is not None and not self.dead
+
+    def undo(self):
+        """Setzt das Feld auf den Stand vor dem zuletzt gesetzten Stein."""
+        if not self.can_undo():
+            return False
+        snap = self._undo
+        for k in self._SNAP_PLAIN:
+            setattr(self, k, snap[k])
+        self.rows = list(snap["rows"])
+        self.cells = [list(r) for r in snap["cells"]]
+        self.pending = [list(p) for p in snap["pending"]]
+        self.queue.items = list(snap["q_items"])
+        self.queue.rng.state = snap["q_state"]
+        self._grng.state = snap["g_state"]
+        # Version und Steinnummer laufen weiter (Zeichen-Cache, Replay, KI).
+        self.version += 1
+        self.piece_id += 1
+        self.events = []
+        self._turn = snap
+        self._undo = None
+        return True
 
     # ----- Müll -------------------------------------------------------------
     def receive(self, lines):

@@ -776,7 +776,8 @@
         "ultra",
         "maraton",
         "versus",
-        "søppel"
+        "søppel",
+        "angre"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] eller [Shift] legger brikken i reserven (én gang per brikke), [Z] eller [Y] roterer mot venstre, [X] mot høyre.",
             "- 2 spillere: spiller 1 legger i reserve med [Q] og roterer mot venstre med [E], spiller 2 legger i reserve med høyre [Shift] og roterer mot venstre med høyre [Ctrl].",
             "- Disse faste tastene virker bare hvis du ikke selv har tildelt dem en handling.",
-            "I Sprint og Ultra starter [R] på nytt med en gang. Etter spillet: [R] = igjen, [S] = oppsett - tastene for hardt fall starter med vilje ingenting på nytt.",
+            "I Solo angrer [R] brikken du plasserte sist: brettet, poeng, rader, reserve og forhåndsvisning hopper tilbake til slik de var før den brikken, og du plasserer den bare på nytt. Det går bare én brikke tilbake om gangen, og klokka går videre. Runden teller helt vanlig; krystaller fra den angrede brikken trekkes fra igjen. I versus kan man ikke angre.",
+            "I Sprint og Ultra starter [Backspace] på nytt med en gang. Etter spillet: [R] = igjen, [S] = oppsett - tastene for hardt fall starter med vilje ingenting på nytt.",
             "I oppsettet stiller du inn DAS (forsinkelse før vedvarende bevegelse), ARR (fart deretter, 0 ms = rett inn til kanten) og skyggebrikken."
           ]
         },

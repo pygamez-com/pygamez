@@ -3,7 +3,8 @@
  * tetris_replay.js - spielt eine Eingabefolge mit web/js/games/tetris_core.js nach
  * ===============================================================================
  * Gegenstück zu tests/audit_tetris.py (audit_web): Der Test schickt per stdin
- *   {"seed": n, "script": [["left"], ["tick", 0.2], ["garbage", 3], ...], "ai_script": n}
+ *   {"seed": n, "script": [["left"], ["tick", 0.2], ["garbage", 3], ["undo"], ...],
+ *    "ai_script": n, "undo": true}
  * und vergleicht die Ausgabe mit tetris_core.py - Verlauf, Endfeld und eine
  * komplette KI-Partie müssen bitgenau übereinstimmen.
  *
@@ -28,6 +29,7 @@ const ai = PG.tetrisAI;
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
 
 const b = new core.Board(input.seed);
+if (input.undo) b.enableUndo();
 const trace = [];
 for (const step of input.script) {
   if (b.dead) break;
@@ -35,9 +37,11 @@ for (const step of input.script) {
   if (name === "tick") b.tick(step[1]);
   else if (name === "garbage") b.receive(step[1]);
   else if (name === "soft") b.softStep();
+  else if (name === "undo") b.undo();
   else if (name === "ai") for (const act of ai.plan(b, 2, null)) ai.apply(b, act);
   else ai.apply(b, name);
-  trace.push([b.score, b.lines, b.kind || "-", b.rot, b.x, b.y, b.pendingLines(), b.dead ? 1 : 0]);
+  trace.push([b.score, b.lines, b.kind || "-", b.rot, b.x, b.y, b.pendingLines(), b.dead ? 1 : 0,
+    b.pieces, b.holdKind || "-"]);
 }
 
 const b2 = new core.Board(input.seed + 1);

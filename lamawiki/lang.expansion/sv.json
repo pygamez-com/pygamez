@@ -776,7 +776,8 @@
         "ultra",
         "maraton",
         "versus",
-        "skräp"
+        "skräp",
+        "ångra"
       ],
       "sections": [
         {
@@ -796,7 +797,8 @@
             "- [C] eller [Shift] lägger biten i reserven (en gång per bit), [Z] eller [Y] roterar åt vänster, [X] åt höger.",
             "- 2 spelare: spelare 1 lägger i reserven med [Q] och roterar åt vänster med [E], spelare 2 lägger i reserven med höger [Shift] och roterar åt vänster med höger [Ctrl].",
             "- De fasta tangenterna fungerar bara om du inte själv har kopplat dem till en handling.",
-            "I Sprint och Ultra börjar [R] om direkt. Efter spelet: [R] = igen, [S] = inställningar - tangenterna för hårt fall startar medvetet inte om något.",
+            "I Solo ångrar [R] biten du placerade sist: planen, poäng, rader, reserv och förhandsvisning hoppar tillbaka till hur de var före den biten, och du placerar den helt enkelt igen. Det går bara en bit tillbaka åt gången, och klockan fortsätter. Rundan räknas helt vanligt; kristaller från den ångrade biten dras av igen. I versus går det inte att ångra.",
+            "I Sprint och Ultra börjar [Backspace] om direkt. Efter spelet: [R] = igen, [S] = inställningar - tangenterna för hårt fall startar medvetet inte om något.",
             "I inställningarna ställer du in DAS (fördröjning före kontinuerlig rörelse), ARR (takt därefter, 0 ms = direkt till kanten) och skuggbiten."
           ]
         },
