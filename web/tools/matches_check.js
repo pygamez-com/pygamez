@@ -17,6 +17,8 @@
  *           (5) Crossy Road, Sudoku, Wordle: Archiv-Tage wie in Python.
  * Anzeige   (6) MatchScreen + Datums-Leisten/Picker zeichnen in 14 Sprachen
  *               fehlerfrei, im Bild und ohne Überlappung; Filter/Sortierung.
+ * Poker     (7) Fold mit besserer Hand -> "Verloren (hättest gewonnen)", Board
+ *               wird aufgedeckt (Gegenstück zu tests/audit_casino.py (19)).
  *
  *   node web/tools/matches_check.js
  *
@@ -748,8 +750,55 @@ function auditScreens() {
   check(src.split("\n").filter((l) => l.trim() === "const CAP = 250;").length === 1, "matches.js: 'const CAP = 250;' als eigene Zeile (pygamez.com-Patch)");
 }
 
+// ======================================================== (7) Poker: Fold mit besserer Hand
+// Gegenstück zu tests/audit_casino.py (19): "Verloren (hättest gewonnen)", Board wird aufgedeckt.
+function auditPokerFold() {
+  console.log("\nPoker: gefoldet, aber hätte gewonnen");
+  const C = PG.cards;
+  const PK = byId("PokerGame").cls;
+  const cards = (spec) => spec.map(([r, s]) => new C.Card(r, s, true));
+  const BOARD = [[13, 0], [9, 1], [5, 2], [3, 3], [11, 1]]; // K 9 5 3 J, kein Flush/keine Straße
+  const fold = (mode, mine, theirs, board = BOARD) => {
+    const g = quiet(new PK(800, 600, mode));
+    g.nOpponents = 1;
+    g.dealer = mode === "holdem" ? 0 : 1;
+    g._startHand();
+    if (g.phase !== "acting" || g.turn !== 0) throw new Error("Mensch ist nicht zuerst dran");
+    g.players[0].hole = cards(mine);
+    g.players[1].hole = theirs.map(([r, s]) => new C.Card(r, s, false)); // verdeckt wie bei der KI
+    g.deck = cards(board).reverse(); // pop() gibt board[0] zuerst
+    g._doAction("fold");
+    return g;
+  };
+  const WOULD = PG.t("poker.lost_would_win"), LOSE = PG.t("poker.you_lose");
+  let g = fold("holdem", [[1, 0], [1, 1]], [[7, 3], [2, 2]]);
+  check(g.phase === "showdown" && g.msg === WOULD && same(g.community.map((c) => [c.rank, c.suit]), BOARD) && g.winAmount === 0
+    && g.players[1].hole.every((c) => c.faceUp), "Fold preflop mit besserer Hand -> Board + Gegnerkarten offen, 'hättest gewonnen'", [g.msg, g.community.length]);
+  g = fold("holdem", [[1, 0], [7, 1]], [[1, 2], [7, 3]]);
+  check(g.msg === LOSE && g.community.length === 5, "Gleichstand nach Fold = normales 'Du verlierst.'", g.msg);
+  g = fold("holdem", [[7, 1], [2, 3]], [[1, 2], [1, 3]]);
+  check(g.msg === LOSE && g.community.length === 5, "schlechtere Hand nach Fold = 'Du verlierst.', Board trotzdem offen", g.msg);
+  const kings = [[13, 0], [13, 1], [9, 2], [5, 3], [2, 0]], high = [[1, 2], [11, 3], [8, 0], [6, 1], [4, 2]];
+  g = fold("draw", kings, high, [[2, 1], [2, 1], [2, 1], [2, 1], [2, 1]]);
+  check(g.msg === WOULD && g.community.length === 0 && g.players[1].hole.every((c) => c.faceUp), "5 Card Draw - Fold mit besserer Hand -> 'hättest gewonnen', kein Board", g.msg);
+  g = fold("draw", high, kings, [[2, 1], [2, 1], [2, 1], [2, 1], [2, 1]]);
+  check(g.msg === LOSE, "5 Card Draw - schlechtere Hand = 'Du verlierst.'", g.msg);
+  g = quiet(new PK(800, 600, "holdem"));
+  g.nOpponents = 2;
+  g._startHand();
+  g.players[0].hole = cards([[12, 0], [12, 1]]); // Damen
+  g.players[1].hole = cards([[13, 2], [13, 3]]); // Könige
+  g.players[2].hole = cards([[7, 2], [2, 1]]); // nichts
+  g.community = cards(BOARD);
+  g.players[0].folded = true;
+  const multi = [g._wouldHaveWon()];
+  g.players[1].folded = true;
+  multi.push(g._wouldHaveWon());
+  check(same(multi, [false, true]), "mehrere Gegner - Hinweis nur, wenn alle Verbliebenen geschlagen", multi);
+}
+
 const T0 = Date.now();
-const parts = [auditData, auditHook, auditManual, auditCore, auditCrossy, auditSudoku, auditWordle, auditScreens];
+const parts = [auditData, auditHook, auditManual, auditCore, auditCrossy, auditSudoku, auditWordle, auditScreens, auditPokerFold];
 for (const part of parts) {
   try {
     part();

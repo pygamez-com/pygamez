@@ -2077,7 +2077,8 @@
           "body": [
             "Podczas licytacji: [F] pas, [C] czekaj/sprawdź, [R] podbij, [A] all-in - albo klikaj przyciski.",
             "Przy wymianie/zatrzymywaniu: kliknij karty lub naciśnij [1]-[5], potem [Enter], aby dobrać.",
-            "[Enter]/[Space] rozdaje następne rozdanie."
+            "[Enter]/[Space] rozdaje następne rozdanie.",
+            "Jeśli spasujesz, choć twoja ręka by wygrała, wynik brzmi \"Przegrana (pula byłaby twoja)\". Odkrywane są wtedy karty wszystkich, którzy jeszcze grają, a w Hold'em także pozostałe karty wspólne - dokładnie te, które by przyszły. W 5 Card Draw liczą się ręce takie, jakie są; remis nie liczy się jako wygrana."
           ]
         },
         {

@@ -1813,6 +1813,7 @@ window.PG_LANG["pt"] = {
  "poker.hold_hint": "Clique nas cartas para manter (1-5), depois Comprar",
  "poker.jacks": "Valetes ou melhor",
  "poker.keep": "Manter",
+ "poker.lost_would_win": "Você perdeu (teria ganhado)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Video Poker",

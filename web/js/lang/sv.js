@@ -1813,6 +1813,7 @@ window.PG_LANG["sv"] = {
  "poker.hold_hint": "Klicka på kort för att hålla (1-5), tryck sedan Byt",
  "poker.jacks": "Knektar eller bättre",
  "poker.keep": "Behåll",
+ "poker.lost_would_win": "Förlorat (du hade vunnit)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Video Poker",

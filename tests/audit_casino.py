@@ -31,6 +31,8 @@ Layout     (16) 5 Auflösungen x 14 Sprachen x beide Modi: Texte passen,
                fehlerfrei (UI v4.2 und v1),
 Tempo      (17) 1280x960: Frame-Zeit beim Drehen,
 Texte      (18) alle Casino-Schlüssel in 14 Sprachen, Wiki-Seiten vorhanden.
+Poker      (19) Fold mit besserer Hand -> "Verloren (hättest gewonnen)" (Board
+               wird aufgedeckt; Gleichstand/schlechter = "Du verlierst.").
 
 Aufruf aus dem Repo-Root:  python tests/audit_casino.py
 Exit-Code 0 = alle Prüfungen bestanden.
@@ -429,6 +431,67 @@ p._video_deal()
 p._video_draw()
 check(events and events[-1][0] == "poker_rich" and events[-1][1] == 1000 + lamabank.ledger("poker")
       and events[-1][1] < 2000, "(14) poker_rich ignoriert Casino-Gewinne", events[-1:])
+
+# Poker: gefoldet, aber hätte gewonnen -> "Verloren (hättest gewonnen)"
+from games.cards import Card as PCard
+
+
+def pk_cards(*spec):
+    """(Rang, Farbe)-Paare -> Karten (Rang 1 = Ass, Farbe 0-3)."""
+    return [PCard(r, s, True) for r, s in spec]
+
+
+BOARD = [(13, 0), (9, 1), (5, 2), (3, 3), (11, 1)]       # K 9 5 3 J, kein Flush/keine Straße
+
+
+def pk_fold(mode, mine, theirs, board=BOARD):
+    """Heads-up, der Mensch handelt zuerst und foldet sofort."""
+    fresh_mem()
+    g = quiet(pkm.PokerGame(SURF, 800, 600, mode=mode, game_settings=GS))
+    g.n_opponents = 1
+    g.dealer = 0 if mode == "holdem" else 1
+    g._start_hand()
+    assert g.phase == pkm.ACTING and g.turn == 0
+    g.players[0].hole = pk_cards(*mine)
+    g.players[1].hole = [PCard(r, s, False) for r, s in theirs]   # verdeckt wie bei der KI
+    g.deck = list(reversed(pk_cards(*board)))  # pop() gibt board[0] zuerst
+    g._do_action("fold")
+    return g
+
+
+g = pk_fold("holdem", [(1, 0), (1, 1)], [(7, 3), (2, 2)])
+check(g.phase == pkm.SHOWDOWN and g.msg == i18n.t("poker.lost_would_win")
+      and [(c.rank, c.suit) for c in g.community] == BOARD and g.win_amount == 0
+      and all(c.face_up for c in g.players[1].hole),
+      "(19) Poker: Fold preflop mit besserer Hand -> Board + Gegnerkarten offen, 'hättest gewonnen'",
+      (g.msg, g.community))
+g = pk_fold("holdem", [(1, 0), (7, 1)], [(1, 2), (7, 3)])
+check(g.msg == i18n.t("poker.you_lose") and len(g.community) == 5,
+      "(19) Poker: Gleichstand nach Fold = normales 'Du verlierst.'", g.msg)
+g = pk_fold("holdem", [(7, 1), (2, 3)], [(1, 2), (1, 3)])
+check(g.msg == i18n.t("poker.you_lose") and len(g.community) == 5,
+      "(19) Poker: schlechtere Hand nach Fold = 'Du verlierst.', Board trotzdem offen", g.msg)
+g = pk_fold("draw", [(13, 0), (13, 1), (9, 2), (5, 3), (2, 0)],
+            [(1, 2), (11, 3), (8, 0), (6, 1), (4, 2)], board=[(2, 1)] * 5)
+check(g.msg == i18n.t("poker.lost_would_win") and not g.community and all(c.face_up for c in g.players[1].hole),
+      "(19) Poker: 5 Card Draw - Fold mit besserer Hand -> 'hättest gewonnen', kein Board", g.msg)
+g = pk_fold("draw", [(1, 2), (11, 3), (8, 0), (6, 1), (4, 2)],
+            [(13, 0), (13, 1), (9, 2), (5, 3), (2, 0)], board=[(2, 1)] * 5)
+check(g.msg == i18n.t("poker.you_lose"), "(19) Poker: 5 Card Draw - schlechtere Hand = 'Du verlierst.'", g.msg)
+# Mehrere Gegner: nur ein Sieg gegen JEDEN, der noch drin ist, zählt
+fresh_mem()
+g = quiet(pkm.PokerGame(SURF, 800, 600, mode="holdem", game_settings=GS))
+g.n_opponents = 2
+g._start_hand()
+g.players[0].hole = pk_cards((12, 0), (12, 1))               # Damen
+g.players[1].hole = pk_cards((13, 2), (13, 3))               # Könige
+g.players[2].hole = pk_cards((7, 2), (2, 1))                 # nichts
+g.community = pk_cards(*BOARD)
+g.players[0].folded = True
+multi = [g._would_have_won()]
+g.players[1].folded = True
+multi.append(g._would_have_won())
+check(multi == [False, True], "(19) Poker: mehrere Gegner - Hinweis nur, wenn alle Verbliebenen geschlagen", multi)
 
 # Roulette: Einsatz, Plein-Erfolg, Abbruch
 fresh_mem()

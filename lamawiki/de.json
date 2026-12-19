@@ -2079,7 +2079,8 @@
           "body": [
             "In den Setzrunden: [F] Fold, [C] Check/Call, [R] Raise, [A] All-In - oder die Buttons anklicken.",
             "Beim Tauschen/Halten: Karten anklicken oder [1]-[5], dann [Enter] zum Ziehen.",
-            "[Enter]/[Leertaste] gibt die nächste Hand."
+            "[Enter]/[Leertaste] gibt die nächste Hand.",
+            "Foldest du, obwohl deine Hand gewonnen hätte, steht am Ende \"Verloren (hättest gewonnen)\". Dafür werden die Karten aller aufgedeckt, die noch drin sind, und im Hold'em auch das restliche Board - genau die Karten, die noch gekommen wären. Bei 5 Card Draw zählen die Hände, wie sie gerade sind; ein Gleichstand zählt nicht als Sieg."
           ]
         },
         {

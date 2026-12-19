@@ -557,6 +557,11 @@ bouclier, amélioration d'arme), effets d'explosion, meilleur score.
 - Actions par boutons ou touches : **F** = se coucher, **C** = parole/suivre,
   **R** = relancer, **A** = tapis ; garder/échanger des cartes par clic ou avec
   **1-5**, **Entrée** tire ou distribue la main suivante.
+- **Couché avec la meilleure main ?** Le résultat affiche alors **« Perdu (tu
+  aurais gagné) »**. Au Hold'em, le reste du tableau (exactement les cartes qui
+  seraient venues) et les cartes de tous ceux encore en jeu sont dévoilés ; au 5
+  Card Draw, les mains comptent telles quelles. Seule une victoire nette compte,
+  pas une égalité.
 - **Jetons Lama** de la **Banque Lama** commune : au début d'une main, ton compte
   est posé sur la table comme tapis, et ce qui part au pot est débité aussitôt -
   quitter la table en pleine main ne coûte que ta part du pot. À sec (moins que
@@ -2001,6 +2006,11 @@ arma), efectos de explosión, récord.
 - Acciones con botones o teclas: **F** = retirarse, **C** = pasar/igualar, **R** =
   subir, **A** = all-in; mantener/cambiar cartas con clic o **1-5**, **Enter**
   roba o reparte la siguiente mano.
+- **¿Te retiraste con la mejor mano?** Entonces el resultado dice **«Perdiste
+  (habrías ganado)»**. En Hold'em se descubren el resto de la mesa (justo las
+  cartas que habrían salido) y las cartas de todos los que siguen en la mano; en
+  5 Card Draw cuentan las manos tal como están. Solo cuenta una victoria clara,
+  no un empate.
 - **Fichas Llama** del **Banco Llama** común: al empezar una mano tu cuenta está
   en la mesa como pila, y lo que va al bote se descuenta al instante; dejar la
   mesa a mitad de mano solo te cuesta tu parte del bote. Sin fondos (menos que la
@@ -3426,6 +3436,10 @@ melhoria de arma), efeitos de explosão, recorde.
 - Ações com botões ou teclas: **F** = desistir, **C** = passar/pagar, **R** =
   aumentar, **A** = all-in; guardar/trocar cartas com clique ou **1-5**, **Enter**
   compra ou dá a mão seguinte.
+- **Desististe com a melhor mão?** Então o resultado diz **«Você perdeu (teria
+  ganhado)»**. No Hold'em revelam-se o resto da mesa (exatamente as cartas que
+  viriam) e as cartas de todos os que continuam na mão; no 5 Card Draw contam as
+  mãos como estão. Só conta uma vitória clara, não um empate.
 - **Fichas Lama** do **Banco Lama** comum: no início de uma mão a tua conta fica
   na mesa como pilha, e o que vai para o pote é debitado logo - sair da mesa a meio
   da mão só custa a tua parte do pote. Sem fichas (menos do que o big blind de 20,
@@ -4838,6 +4852,10 @@ jednoosobowa.
 - Akcje przyciskami lub klawiszami: **F** = pas, **C** = czekaj/sprawdź, **R** =
   podbij, **A** = all-in; zatrzymywanie/wymiana kart kliknięciem lub **1-5**,
   **Enter** dobiera albo rozdaje kolejną rękę.
+- **Pas z najlepszą ręką?** Wtedy wynik brzmi **„Przegrana (pula byłaby
+  twoja)”**. W Hold'em odkrywane są pozostałe karty wspólne (dokładnie te, które
+  by przyszły) i karty wszystkich, którzy jeszcze grają; w 5 Card Draw liczą się
+  ręce takie, jakie są. Liczy się tylko wyraźna wygrana, nie remis.
 - **Żetony Lamy** ze wspólnego **Banku Lamy**: na początku rozdania twoje konto
   leży na stole jako stos, a to, co trafia do puli, jest od razu pobierane —
   wyjście od stołu w trakcie rozdania kosztuje tylko twój udział w puli.
@@ -6330,6 +6348,10 @@ patlama efektleri, yüksek skor.
 - Düğmeler ya da tuşlarla eylemler: **F** = pas (fold), **C** = kontrol/gör,
   **R** = artır, **A** = all-in; kartları tıklayarak ya da **1-5** ile tut/değiştir,
   **Enter** kart çeker ya da sonraki eli dağıtır.
+- **En iyi elle mi pas dedin?** O zaman sonuçta **"Kaybettin (kazanacaktın)"**
+  yazar. Hold'em'de masanın geri kalanı (tam olarak gelecek kartlar) ve hâlâ
+  elde olan herkesin kartları açılır; 5 Card Draw'da eller oldukları gibi
+  sayılır. Yalnızca açık bir galibiyet sayılır, beraberlik sayılmaz.
 - Ortak **Lama Bankası**'nın **Lama çipleri**: bir elin başında hesabın masada
   yığın olarak durur ve pota giden her şey hemen düşülür - eli yarıda bırakıp
   masadan kalkmak yalnızca pottaki payına mal olur. İflas (20'lik büyük blind'ın,
@@ -7786,6 +7808,10 @@ eksplosionseffekter, highscore.
 - Handlinger via knapper eller taster: **F** = fold, **C** = check/call, **R** =
   raise, **A** = all-in; hold/byt kort med klik eller **1-5**, **Enter** trækker
   eller giver næste hånd.
+- **Foldet med den bedste hånd?** Så står der **«Tabt (du ville have vundet)»**.
+  I Hold'em vendes resten af bordet (præcis de kort, der ville være kommet) og
+  kortene fra alle, der stadig er med; i 5 Card Draw tæller hænderne, som de er.
+  Kun en klar sejr tæller, ikke uafgjort.
 - **Lama-chips** fra den fælles **Lama-bank**: ved starten af en hånd ligger din
   konto på bordet som stak, og det, der går i potten, trækkes med det samme -
   forlader du bordet midt i en hånd, mister du kun din andel af potten. Pengene
@@ -9237,6 +9263,10 @@ våpenoppgradering), eksplosjonseffekter, rekord.
 - Handlinger via knapper eller taster: **F** = fold, **C** = check/call, **R** =
   raise, **A** = all-in; hold/bytt kort med klikk eller **1-5**, **Enter** trekker
   eller gir neste hånd.
+- **Kastet med den beste hånden?** Da står det **«Tapt (du ville ha vunnet)»**.
+  I Hold'em snus resten av bordet (nøyaktig de kortene som ville ha kommet) og
+  kortene til alle som fortsatt er med; i 5 Card Draw teller hendene slik de er.
+  Bare en klar seier teller, ikke uavgjort.
 - **Lama-sjetonger** fra den felles **Lama-banken**: ved starten av en hånd ligger
   kontoen din på bordet som stabel, og det som går i potten, trekkes med en gang –
   forlater du bordet midt i en hånd, taper du bare din andel av potten. Blakk
@@ -10659,6 +10689,10 @@ explosionseffekter, topplista.
   (*Jacks or Better*, solo mot vinsttabellen).
 - Handlingar via knappar eller tangenter: **F** = fold, **C** = check/call, **R** = raise, **A** =
   all-in; behåll/byt kort med klick eller **1-5**, **Enter** drar eller ger nästa hand.
+- **Lade du dig med den bästa handen?** Då står det **”Förlorat (du hade
+  vunnit)”**. I Hold'em vänds resten av bordet upp (exakt de kort som skulle ha
+  kommit) och korten för alla som fortfarande är kvar; i 5 Card Draw räknas
+  händerna som de är. Bara en klar vinst räknas, inte oavgjort.
 - **Lamamarker** från den gemensamma **Lamabanken**: i början av en hand ligger ditt konto på bordet
   som stack, och det som går till potten dras direkt - lämnar du bordet mitt i en hand förlorar du
   bara din andel av potten. Pank (under big blind på 20, under 10 i Video Poker) = banklån upp till
@@ -12091,6 +12125,11 @@ räjähdystehosteet, ennätys.
 - Toiminnot painikkeilla tai näppäimillä: **F** = luovuta, **C** = sökö/maksa,
   **R** = korota, **A** = all-in; korttien pito/vaihto klikkaamalla tai **1-5**,
   **Enter** vaihtaa kortit tai jakaa seuraavan käden.
+- **Luovutitko parhaalla kädellä?** Silloin tuloksena lukee **”Hävisit (olisit
+  voittanut)”**. Hold'emissa pöydän loput kortit (juuri ne, jotka olisivat
+  tulleet) ja kaikkien vielä mukana olevien kortit käännetään esiin; 5 Card
+  Drawssa kädet lasketaan sellaisinaan. Vain selvä voitto lasketaan, ei
+  tasapeli.
 - Yhteisen **Laamapankin** **laamamerkit**: käden alussa tilisi on pöydällä
   pinona, ja pottiin menevä summa veloitetaan heti – pöydästä poistuminen kesken
   käden maksaa vain osuutesi potista. Rahat loppu (alle 20:n ison blindin, Video
@@ -13594,6 +13633,10 @@ zbraně), efekty explozí, nejlepší skóre.
 - Akce tlačítky nebo klávesami: **F** = fold, **C** = check/call, **R** = raise,
   **A** = all-in; držení/výměna karet kliknutím nebo **1-5**, **Enter** dobírá
   nebo rozdá další ruku.
+- **Složeno s nejlepší rukou?** Pak výsledek ukáže **„Prohra (bank by byl
+  tvůj)“**. V Hold'emu se odkryjí zbylé společné karty (přesně ty, které by
+  přišly) a karty všech, kdo jsou ještě ve hře; v 5 Card Draw platí ruce tak,
+  jak jsou. Počítá se jen jasná výhra, ne remíza.
 - **Lama žetony** společné **Lama banky**: na začátku ruky leží tvůj účet na stole
   jako stack a co jde do banku, strhne se hned - odchod od stolu uprostřed ruky tě
   stojí jen tvůj podíl v banku. Bez peněz (méně než big blind 20, ve Video Pokeru
@@ -15034,6 +15077,10 @@ nadgradnja orožja), učinki eksplozij, rekord.
 - Dejanja z gumbi ali tipkami: **F** = odstop (fold), **C** = check/call, **R** =
   dvig, **A** = all-in; zadrži/zamenjaj karte s klikom ali **1-5**, **enter**
   dobi karte ali razdeli naslednjo roko.
+- **Odstop z najboljšo roko?** Potem piše **»Poraz (banka bi bila tvoja)«**. Pri
+  Hold'emu se odkrijejo preostale skupne karte (natanko tiste, ki bi prišle) in
+  karte vseh, ki so še v igri; pri 5 Card Draw štejejo roke, kakršne so. Šteje
+  le jasna zmaga, ne neodločen izid.
 - **Lama žetoni** skupne **Lama banke**: na začetku roke je tvoj račun na mizi kot
   kup, kar gre v pot, pa se takoj odšteje - če mizo zapustiš sredi roke, izgubiš
   le svoj delež v potu. Brez denarja (manj kot veliki blind 20, v Video Pokru manj
@@ -16504,6 +16551,10 @@ nadogradnja oružja), efekti eksplozije, rekord.
 - Radnje gumbima ili tipkama: **F** = fold, **C** = check/call, **R** = raise,
   **A** = all-in; zadržavanje/zamjena karata klikom ili **1-5**, **Enter** vuče
   karte ili dijeli sljedeću ruku.
+- **Odustajanje s najboljom rukom?** Tada piše **„Poraz (pot bi bio tvoj)“**. U
+  Hold'emu se otkriju preostale zajedničke karte (upravo one koje bi došle) i
+  karte svih koji su još u igri; u 5 Card Draw ruke vrijede kakve jesu. Računa
+  se samo jasna pobjeda, ne neriješeno.
 - **Lama žetoni** zajedničke **Lama banke**: na početku ruke vaš je račun na stolu
   kao hrpa, a ono što ide u pot odmah se skida - napustite li stol usred ruke,
   gubite samo svoj udio u potu. Bez novca (manje od big blinda od 20, u Video

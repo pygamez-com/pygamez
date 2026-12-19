@@ -1811,6 +1811,7 @@
   "poker.hold_hint": "Click cards to hold (1-5), then Draw",
   "poker.jacks": "Jacks or better",
   "poker.keep": "Keep",
+  "poker.lost_would_win": "Lost (you would have won)",
   "poker.mode.draw": "5 Card Draw",
   "poker.mode.holdem": "Texas Hold'em",
   "poker.mode.video": "Video Poker",

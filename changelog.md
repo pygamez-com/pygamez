@@ -8,6 +8,34 @@
 
 ## 🇩🇪 Deutsch
 
+### Poker: „Verloren (hättest gewonnen)“ – 2026-12-19
+
+Gefoldet, und am Ende wäre deine Hand die beste gewesen? Dann steht jetzt nicht
+mehr nur „Du verlierst.“ da, sondern **„Verloren (hättest gewonnen)“**. In
+Python, Web, Rust und auf pygamez.com – dort auch im Online-Poker 1 gegen 1 –,
+in 14 Sprachen und im LamaWiki.
+
+#### Neu
+- **„Verloren (hättest gewonnen)“** nach deinem Fold, wenn deine Hand jede Hand
+  geschlagen hätte, die noch im Spiel war. Nur ein klarer Sieg zählt – bei
+  Gleichstand bleibt es bei „Du verlierst.“.
+- **Texas Hold'em:** Endet die Hand nach deinem Fold vor dem River, wird das
+  restliche Board aufgedeckt – genau die Karten, die als Nächstes gekommen
+  wären. Dazu werden die Karten aller Gegner aufgedeckt, die noch drin sind. So
+  siehst du nach jedem Fold, was passiert wäre.
+- **5 Card Draw:** Verglichen werden die Hände, wie sie gerade sind (ohne
+  gedachtes Tauschen).
+- **Online-Poker (pygamez.com, 1 gegen 1):** Wer gefoldet hat, sieht
+  „Du foldest · Verloren (hättest gewonnen)“. Der Gegner und Zuschauer sehen den
+  Hinweis nicht, die Karten des Gegners und das restliche Board bleiben dort
+  geheim.
+
+#### Geändert
+- Chips, Poker-Bilanz, Highscore, Erfolge und Match-Verlauf bleiben unverändert.
+  Video Poker ist nicht betroffen.
+
+---
+
 ### Tetris: letzten Stein rückgängig (Solo) – 2026-12-18
 
 Stein verklickt? Im Tetris-Solo nimmt **R** jetzt den zuletzt gesetzten Stein
@@ -2009,6 +2037,31 @@ einen einheitlichen Stand gebracht (Optik, Konsistenz, Übersetzungen, Bugfixes)
 <a name="-english"></a>
 
 ## 🇬🇧 English
+
+### Poker: "Lost (you would have won)" – 2026-12-19
+
+Folded, and your hand would have been the best in the end? Then the result no
+longer just says "You lose." but **"Lost (you would have won)"**. In Python,
+web, Rust and on pygamez.com – there in online poker 1 vs 1 too –, in 14
+languages and in the LamaWiki.
+
+#### New
+- **"Lost (you would have won)"** after your fold if your hand would have beaten
+  every hand still in play. Only a clear win counts – a tie stays "You lose.".
+- **Texas Hold'em:** if the hand ends before the river after your fold, the rest
+  of the board is revealed – exactly the cards that would have come next. The
+  cards of every opponent still in the hand are revealed as well, so after each
+  fold you see what would have happened.
+- **5 Card Draw:** the hands are compared as they are (no imagined draw).
+- **Online poker (pygamez.com, 1 vs 1):** whoever folded sees "You fold · Lost
+  (you would have won)". The opponent and spectators don't see the hint; the
+  opponent's cards and the rest of the board stay secret there.
+
+#### Changed
+- Chips, poker balance, high score, achievements and match history are
+  unchanged. Video Poker is not affected.
+
+---
 
 ### Tetris: undo the last piece (Solo) – 2026-12-18
 

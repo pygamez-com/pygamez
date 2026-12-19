@@ -2075,7 +2075,8 @@
           "body": [
             "Pendant les encheres : [F] se coucher, [C] checker/suivre, [R] relancer, [A] tapis - ou clique les boutons.",
             "Pour echanger/garder : clique les cartes ou tape [1]-[5], puis [Entree] pour piocher.",
-            "[Entree]/[Espace] distribue la main suivante."
+            "[Entree]/[Espace] distribue la main suivante.",
+            "Si tu te couches alors que ta main aurait gagné, le résultat affiche « Perdu (tu aurais gagné) ». Les cartes de tous ceux encore en jeu sont alors dévoilées, et au Hold'em le reste du tableau aussi - exactement les cartes qui seraient venues. Au 5 Card Draw, les mains comptent telles quelles ; une égalité ne compte pas comme une victoire."
           ]
         },
         {

@@ -1813,6 +1813,7 @@ window.PG_LANG["de"] = {
  "poker.hold_hint": "Karten zum Halten anklicken (1-5), dann Ziehen",
  "poker.jacks": "Buben oder besser",
  "poker.keep": "Behalten",
+ "poker.lost_would_win": "Verloren (hättest gewonnen)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Video Poker",

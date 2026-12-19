@@ -2077,7 +2077,8 @@
           "body": [
             "Under innsats: [F] kast, [C] sjekk/syn, [R] høyne, [A] all-in - eller klikk på knappene.",
             "Ved bytte/holding: klikk på kort eller trykk [1]-[5], deretter [Enter] for å trekke.",
-            "[Enter]/[Space] deler den neste hånden."
+            "[Enter]/[Space] deler den neste hånden.",
+            "Kaster du selv om hånden din ville ha vunnet, står det \"Tapt (du ville ha vunnet)\". Da snus kortene til alle som fortsatt er med, og i Hold'em også resten av bordet - nøyaktig de kortene som ville ha kommet. I 5 Card Draw teller hendene slik de er; uavgjort teller ikke som seier."
           ]
         },
         {

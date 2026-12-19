@@ -1813,6 +1813,7 @@ window.PG_LANG["tr"] = {
  "poker.hold_hint": "Tutmak için kartlara tıkla (1-5), sonra Çek",
  "poker.jacks": "Vale ya da üstü",
  "poker.keep": "Tut",
+ "poker.lost_would_win": "Kaybettin (kazanacaktın)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Video Poker",

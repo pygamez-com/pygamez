@@ -2077,7 +2077,8 @@
           "body": [
             "Med stavami: [F] odstop, [C] preveri/izenači, [R] zvišaj, [A] all-in - ali klikni gumbe.",
             "Pri menjavi/zadržanju: klikni karte ali pritisni [1]-[5], nato [Enter] za poteg.",
-            "[Enter]/[Space] razdeli naslednjo roko."
+            "[Enter]/[Space] razdeli naslednjo roko.",
+            "Če odstopiš, čeprav bi tvoja roka zmagala, piše \"Poraz (banka bi bila tvoja)\". Takrat se odkrijejo karte vseh, ki so še v igri, pri Hold'emu pa tudi preostale skupne karte - natanko tiste, ki bi prišle. Pri 5 Card Draw štejejo roke, kakršne so; neodločeno ne šteje kot zmaga."
           ]
         },
         {

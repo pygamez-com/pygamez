@@ -2075,7 +2075,8 @@
           "body": [
             "En las apuestas: [F] retirarse, [C] pasar/igualar, [R] subir, [A] all-in - o pulsa los botones.",
             "Al cambiar/mantener: haz clic en las cartas o pulsa [1]-[5], luego [Enter] para robar.",
-            "[Enter]/[Espacio] reparte la siguiente mano."
+            "[Enter]/[Espacio] reparte la siguiente mano.",
+            "Si te retiras aunque tu mano habría ganado, el resultado dice «Perdiste (habrías ganado)». Para ello se descubren las cartas de todos los que siguen en la mano y, en Hold'em, también el resto de la mesa - justo las cartas que habrían salido. En 5 Card Draw cuentan las manos tal como están; un empate no cuenta como victoria."
           ]
         },
         {

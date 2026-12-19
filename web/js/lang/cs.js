@@ -1813,6 +1813,7 @@ window.PG_LANG["cs"] = {
  "poker.hold_hint": "Klikni na karty k držení (1-5), pak Vyměnit",
  "poker.jacks": "Kluci nebo lepší",
  "poker.keep": "Nechat",
+ "poker.lost_would_win": "Prohra (bank by byl tvůj)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Video Poker",

@@ -2077,7 +2077,8 @@
           "body": [
             "Tijekom klađenja: [F] odustani, [C] check/call, [R] podigni, [A] all-in - ili klikni gumbe.",
             "Pri zamjeni/zadržavanju: klikni karte ili pritisni [1]-[5], zatim [Enter] za izvlačenje.",
-            "[Enter]/[Space] dijeli sljedeću ruku."
+            "[Enter]/[Space] dijeli sljedeću ruku.",
+            "Ako odustaneš iako bi tvoja ruka pobijedila, piše \"Poraz (pot bi bio tvoj)\". Tada se otkriju karte svih koji su još u igri, a u Hold'emu i preostale zajedničke karte - upravo one koje bi došle. U 5 Card Draw ruke vrijede kakve jesu; neriješeno se ne računa kao pobjeda."
           ]
         },
         {

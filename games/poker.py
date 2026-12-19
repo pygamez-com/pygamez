@@ -639,6 +639,29 @@ class PokerGame(Game):
         self._award(contenders, None)
         self.phase = SHOWDOWN
 
+    def _would_have_won(self):
+        """Nach dem eigenen Fold: hätte die eigene Hand gewonnen?
+
+        Hold'em: das Board wird zu Ende aufgedeckt - genau die nächsten Karten
+        vom Deck, die gekommen wären. 5 Card Draw: die Hände, wie sie gerade
+        sind. Die Karten aller, die noch drin sind, werden aufgedeckt, damit man
+        es am Tisch nachprüfen kann. Nur ein klarer Sieg gegen JEDEN von ihnen
+        zählt (Gleichstand = nein)."""
+        holdem = self.mode == "holdem"
+        if holdem:
+            while len(self.community) < 5 and self.deck:
+                self.community.append(self._draw())
+        for p in self.players:
+            if not p.folded:
+                for c in p.hole:
+                    c.face_up = True
+
+        def rank(p):
+            return best_hand(p.hole + self.community if holdem else p.hole)[0]
+
+        mine = rank(self.players[0])
+        return all(mine > rank(p) for p in self.players if not p.folded)
+
     def _award(self, winners, rank_tuple):
         share = self.pot // len(winners)
         rem = self.pot - share * len(winners)
@@ -659,7 +682,9 @@ class PokerGame(Game):
                 self.msg = t("poker.you_win")
             self.play_sound("win")
         else:
-            self.msg = t("poker.you_lose")
+            # Gefoldet, aber die beste Hand gehabt? Dann steht das da.
+            would = me.folded and self._would_have_won()
+            self.msg = t("poker.lost_would_win" if would else "poker.you_lose")
             self.play_sound("gameover")
         self.reveal = True
         self.rank_shown = rank_tuple

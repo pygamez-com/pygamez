@@ -2074,7 +2074,8 @@
           "body": [
             "Nas apostas: [F] desistir, [C] mesa/pagar, [R] aumentar, [A] all-in - ou clica nos botoes.",
             "Ao trocar/manter: clica nas cartas ou prime [1]-[5], depois [Enter] para comprar.",
-            "[Enter]/[Espaco] distribui a mao seguinte."
+            "[Enter]/[Espaco] distribui a mao seguinte.",
+            "Se desistires quando a tua mão teria ganho, o resultado diz \"Você perdeu (teria ganhado)\". Para isso revelam-se as cartas de todos os que continuam na mão e, no Hold'em, também o resto da mesa - exatamente as cartas que ainda viriam. No 5 Card Draw contam as mãos como estão; um empate não conta como vitória."
           ]
         },
         {

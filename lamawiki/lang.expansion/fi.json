@@ -2077,7 +2077,8 @@
           "body": [
             "Panostuksen aikana: [F] luovuta, [C] tsekkaa/maksa, [R] korota, [A] all-in - tai napsauta painikkeita.",
             "Vaihtaessa/pitäessä: napsauta kortteja tai paina [1]-[5], sitten [Enter] nostaaksesi.",
-            "[Enter]/[Space] jakaa seuraavan käden."
+            "[Enter]/[Space] jakaa seuraavan käden.",
+            "Jos luovutat, vaikka kätesi olisi voittanut, tuloksena lukee \"Hävisit (olisit voittanut)\". Silloin kaikkien vielä mukana olevien kortit käännetään esiin, Hold'emissa myös pöydän loput kortit - juuri ne, jotka olisivat tulleet. 5 Card Drawssa kädet lasketaan sellaisinaan; tasapeli ei ole voitto."
           ]
         },
         {

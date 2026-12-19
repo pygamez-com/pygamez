@@ -2078,7 +2078,8 @@
           "body": [
             "Under buddet: [F] fold, [C] check/call, [R] raise, [A] all-in - eller klik på knapperne.",
             "Ved bytte/hold: klik på kort eller tryk [1]-[5], og tryk derefter [Enter] for at trække.",
-            "[Enter]/[Space] giver den næste hånd."
+            "[Enter]/[Space] giver den næste hånd.",
+            "Folder du, selvom din hånd ville have vundet, står der \"Tabt (du ville have vundet)\". Så vendes kortene fra alle, der stadig er med, og i Hold'em også resten af bordet - præcis de kort, der ville være kommet. I 5 Card Draw tæller hænderne, som de er; uafgjort tæller ikke som sejr."
           ]
         },
         {

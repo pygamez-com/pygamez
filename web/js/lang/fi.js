@@ -1813,6 +1813,7 @@ window.PG_LANG["fi"] = {
  "poker.hold_hint": "Klikkaa pidettäviä kortteja (1-5), sitten Vaihda",
  "poker.jacks": "Jätkät tai parempi",
  "poker.keep": "Pidä",
+ "poker.lost_would_win": "Hävisit (olisit voittanut)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Videopokeri",

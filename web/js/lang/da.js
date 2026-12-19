@@ -1813,6 +1813,7 @@ window.PG_LANG["da"] = {
  "poker.hold_hint": "Klik på kort for at holde (1-5), tryk så Byt",
  "poker.jacks": "Knægte eller bedre",
  "poker.keep": "Behold",
+ "poker.lost_would_win": "Tabt (du ville have vundet)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Video Poker",

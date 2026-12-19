@@ -2077,7 +2077,8 @@
           "body": [
             "During betting: [F] fold, [C] check/call, [R] raise, [A] all-in - or click the buttons.",
             "When swapping/holding: click cards or press [1]-[5], then [Enter] to draw.",
-            "[Enter]/[Space] deals the next hand."
+            "[Enter]/[Space] deals the next hand.",
+            "If you fold although your hand would have won, the result reads \"Lost (you would have won)\". For this the cards of everyone still in the hand are revealed, and in Hold'em the rest of the board too - exactly the cards that would still have come. In 5 Card Draw the hands count as they are; a tie does not count as a win."
           ]
         },
         {

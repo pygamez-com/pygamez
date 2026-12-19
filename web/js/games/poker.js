@@ -623,6 +623,21 @@
       this.phase = SHOWDOWN;
     }
 
+    /**
+     * Nach dem eigenen Fold: hätte die eigene Hand gewonnen?
+     * Hold'em: das Board wird zu Ende aufgedeckt - genau die nächsten Karten vom Deck, die gekommen wären.
+     * 5 Card Draw: die Hände, wie sie gerade sind. Die Karten aller, die noch drin sind, werden aufgedeckt, damit man
+     * es am Tisch nachprüfen kann. Nur ein klarer Sieg gegen JEDEN von ihnen zählt (Gleichstand = nein).
+     */
+    _wouldHaveWon() {
+      const holdem = this.mode === "holdem";
+      if (holdem) while (this.community.length < 5 && this.deck.length) this.community.push(this._draw());
+      for (const p of this.players) if (!p.folded) for (const c of p.hole) c.faceUp = true;
+      const rank = (p) => bestHand(holdem ? p.hole.concat(this.community) : p.hole)[0];
+      const mine = rank(this.players[0]);
+      return this.players.every((p) => p.folded || cmpRank(mine, rank(p)) > 0);
+    }
+
     _award(winners, rankTuple) {
       const share = Math.floor(this.pot / winners.length);
       const rem = this.pot - share * winners.length;
@@ -640,7 +655,9 @@
         this.msg = rankTuple !== null ? t("poker.you_win_hand", { hand: t("poker.hand." + categoryKey(rankTuple)) }) : t("poker.you_win");
         this.playSound("win");
       } else {
-        this.msg = t("poker.you_lose");
+        // Gefoldet, aber die beste Hand gehabt? Dann steht das da.
+        const would = me.folded && this._wouldHaveWon();
+        this.msg = t(would ? "poker.lost_would_win" : "poker.you_lose");
         this.playSound("gameover");
       }
       this.reveal = true;

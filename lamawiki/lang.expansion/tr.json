@@ -2076,7 +2076,8 @@
           "body": [
             "Bahis sırasında: [F] pas, [C] görme/çağırma, [R] yükseltme, [A] all-in - veya düğmelere tıkla.",
             "Değiştirirken/tutarken: kartlara tıkla veya [1]-[5] tuşlarına bas, sonra çekmek için [Enter].",
-            "[Enter]/[Space] bir sonraki eli dağıtır."
+            "[Enter]/[Space] bir sonraki eli dağıtır.",
+            "Elin kazanacakken pas dersen sonuçta \"Kaybettin (kazanacaktın)\" yazar. Bunun için hâlâ elde olan herkesin kartları, Hold'em'de ayrıca masanın geri kalanı açılır - tam olarak gelecek olan kartlar. 5 Card Draw'da eller oldukları gibi sayılır; beraberlik galibiyet sayılmaz."
           ]
         },
         {

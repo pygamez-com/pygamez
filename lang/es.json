@@ -1811,6 +1811,7 @@
   "poker.hold_hint": "Haz clic en las cartas a mantener (1-5), luego Robar",
   "poker.jacks": "Jotas o mejor",
   "poker.keep": "Mantener",
+  "poker.lost_would_win": "Perdiste (habrías ganado)",
   "poker.mode.draw": "5 Card Draw",
   "poker.mode.holdem": "Texas Hold'em",
   "poker.mode.video": "Video Poker",

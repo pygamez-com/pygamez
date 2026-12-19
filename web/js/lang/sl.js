@@ -1813,6 +1813,7 @@ window.PG_LANG["sl"] = {
  "poker.hold_hint": "Klikni karte za zadržanje (1-5), nato Zamenjaj",
  "poker.jacks": "Fanti ali bolje",
  "poker.keep": "Zadrži",
+ "poker.lost_would_win": "Poraz (banka bi bila tvoja)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Video Poker",

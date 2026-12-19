@@ -534,6 +534,11 @@ Explosions-Effekte, Highscore.
 - Aktionen per Buttons oder Tasten: **F** = Fold, **C** = Check/Call, **R** =
   Raise, **A** = All-In; Karten halten/tauschen per Klick oder **1-5**, **Enter**
   zieht bzw. gibt die nächste Hand.
+- **Gefoldet, aber die beste Hand gehabt?** Dann steht am Ende **„Verloren
+  (hättest gewonnen)“**. Im Hold'em werden dafür das restliche Board (genau die
+  Karten, die gekommen wären) und die Karten aller, die noch drin sind,
+  aufgedeckt; bei 5 Card Draw zählen die Hände, wie sie gerade sind. Nur ein
+  klarer Sieg zählt, kein Gleichstand.
 - **Lama-Chips** der gemeinsamen **Lama-Bank**: Zu Beginn einer Hand liegt das
   Konto als Stapel am Tisch, was in den Pot geht, ist sofort abgebucht - wer den
   Tisch mitten in der Hand verlässt, verliert nur seinen Pot-Anteil. Pleite
@@ -2080,6 +2085,10 @@ explosion effects, high score.
 - Actions via buttons or keys: **F** = fold, **C** = check/call, **R** = raise,
   **A** = all-in; hold/swap cards by clicking or with **1-5**, **Enter** draws or
   deals the next hand.
+- **Folded with the best hand?** Then the result reads **"Lost (you would have
+  won)"**. In Hold'em the rest of the board (exactly the cards that would have
+  come) and the cards of everyone still in the hand are revealed; in 5 Card Draw
+  the hands count as they are. Only a clear win counts, not a tie.
 - **Llama chips** of the shared **Llama Bank**: at the start of a hand your
   account sits on the table as your stack, and whatever goes into the pot is
   taken immediately - leaving the table mid-hand only loses your share of the

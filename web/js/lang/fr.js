@@ -1813,6 +1813,7 @@ window.PG_LANG["fr"] = {
  "poker.hold_hint": "Cliquer les cartes à garder (1-5), puis Piocher",
  "poker.jacks": "Valets ou mieux",
  "poker.keep": "Garder",
+ "poker.lost_would_win": "Perdu (tu aurais gagné)",
  "poker.mode.draw": "5 Card Draw",
  "poker.mode.holdem": "Texas Hold'em",
  "poker.mode.video": "Vidéo Poker",

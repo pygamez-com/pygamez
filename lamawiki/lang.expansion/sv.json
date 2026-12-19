@@ -2077,7 +2077,8 @@
           "body": [
             "Under satsning: [F] lägg dig, [C] checka/syna, [R] höj, [A] all-in - eller klicka på knapparna.",
             "Vid byte/behåll: klicka på kort eller tryck [1]-[5], sedan [Enter] för att dra.",
-            "[Enter]/[Space] delar nästa hand."
+            "[Enter]/[Space] delar nästa hand.",
+            "Lägger du dig fast din hand hade vunnit, står det \"Förlorat (du hade vunnit)\". Då vänds korten för alla som fortfarande är kvar upp, och i Hold'em även resten av bordet - exakt de kort som skulle ha kommit. I 5 Card Draw räknas händerna som de är; oavgjort räknas inte som vinst."
           ]
         },
         {

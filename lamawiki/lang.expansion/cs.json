@@ -2076,7 +2076,8 @@
           "body": [
             "Během sázení: [F] složit, [C] dorovnat/čekat, [R] navýšit, [A] all-in - nebo klikni na tlačítka.",
             "Při výměně/podržení: klikni na karty nebo stiskni [1]-[5], poté [Enter] pro dobrání.",
-            "[Enter]/[Space] rozdá další hru."
+            "[Enter]/[Space] rozdá další hru.",
+            "Když složíš, ač by tvoje ruka vyhrála, výsledek ukáže \"Prohra (bank by byl tvůj)\". Odkryjí se pak karty všech, kdo jsou ještě ve hře, a v Hold'emu i zbylé společné karty - přesně ty, které by přišly. V 5 Card Draw platí ruce tak, jak jsou; remíza se nepočítá jako výhra."
           ]
         },
         {
